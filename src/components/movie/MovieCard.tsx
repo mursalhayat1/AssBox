@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Clapperboard } from 'lucide-react';
+import { Star } from 'lucide-react';
 import type { Movie } from '@/services/tmdb';
 import { tmdbImageUrl, tmdbBackdropUrl } from '@/services/tmdb';
 
@@ -44,8 +44,29 @@ export default function MovieCard({ movie, mediaType }: MovieCardProps) {
             onError={() => setImgError(true)}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-white/5">
-            <Clapperboard className="w-8 h-8 text-white/20" />
+          /* Title-treatment backdrop for releases that don't have artwork yet */
+          <div className="relative w-full h-full overflow-hidden">
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse at 15% 0%, rgba(14,116,144,0.60) 0%, rgba(14,116,144,0) 60%), linear-gradient(150deg, #0b1a22 0%, #050a0e 70%)',
+              }}
+            />
+            <span
+              aria-hidden="true"
+              className="absolute -right-2 -bottom-6 select-none text-[92px] font-black leading-none tracking-tighter text-white/[0.06]"
+            >
+              {(title.charAt(0) || '?').toUpperCase()}
+            </span>
+            <div className="relative z-10 flex h-full flex-col justify-end p-3 md:p-4">
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-white/40">
+                {typeBadge}
+              </span>
+              <p className="mt-1 text-sm md:text-base font-bold leading-tight text-white line-clamp-2">
+                {title}
+              </p>
+            </div>
           </div>
         )}
         {/* Hover ring */}
@@ -72,7 +93,7 @@ export default function MovieCard({ movie, mediaType }: MovieCardProps) {
           </span>
           {/* Year */}
           {year && (
-            <span style={{ color: 'rgba(255,255,255,0.45)' }}>{year}</span>
+            <span style={{ color: 'rgba(255,255,255,0.55)' }}>{year}</span>
           )}
           {/* Rating */}
           {movie.vote_average > 0 && (

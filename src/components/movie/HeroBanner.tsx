@@ -255,8 +255,8 @@ export default function HeroBanner({ movies, loading = false }: HeroBannerProps)
               </Link>
             </GlassButton>
             {/* Watchlist + */}
-            <GlassIconButton size={40}>
-              <Plus className="w-5 h-5" />
+            <GlassIconButton size={40} aria-label="Add to watchlist">
+              <Plus className="w-5 h-5" aria-hidden="true" />
             </GlassIconButton>
             {/* More info */}
             <GlassIconButton size={40} asChild>
@@ -270,18 +270,25 @@ export default function HeroBanner({ movies, loading = false }: HeroBannerProps)
 
       {/* ── Dot indicators — bottom-right inside hero ── */}
       {movies.length > 1 && (
-        <div className="absolute bottom-10 right-8 flex items-center gap-1.5" style={{ zIndex: 30 }}>
+        <div className="absolute bottom-10 right-8 flex items-center" style={{ zIndex: 30 }}>
           {Array.from({ length: Math.min(8, movies.length) }).map((_, i) => (
             <button
               key={i}
+              type="button"
               onClick={() => advanceTo(i)}
               aria-label={`Slide ${i + 1}`}
-              className={`rounded-full transition-all duration-300 ${
-                i === currentIndex
-                  ? 'bg-white w-5 h-1.5'
-                  : 'bg-white/35 w-1.5 h-1.5 hover:bg-white/65'
-              }`}
-            />
+              aria-current={i === currentIndex ? 'true' : undefined}
+              className="group flex items-center justify-center w-6 h-6 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            >
+              <span
+                aria-hidden="true"
+                className={`rounded-full transition-all duration-300 ${
+                  i === currentIndex
+                    ? 'bg-white w-5 h-1.5'
+                    : 'bg-white/35 w-1.5 h-1.5 group-hover:bg-white/65'
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}
