@@ -12,7 +12,8 @@
  *   - `WATCHBOX_MCP_CLIENT_ID` local-dev env var
  *   - TS identifiers such as WatchboxConfig / WatchboxRepository /
  *     createWatchboxHttpServer
- *   - the watchbox2.vercel.app deployment origin until the domain migration
+ *   - the legacy watchbox2.vercel.app origin (MCP now uses assbox.vercel.app;
+ *     the Vercel project slug itself is still `watchbox`)
  */
 
 export const BRAND = {

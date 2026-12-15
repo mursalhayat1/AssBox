@@ -4,7 +4,7 @@
     "servers": {
       "assbox": {
         "type": "remote",
-        "url": "https://watchbox2.vercel.app/mcp",
+        "url": "https://assbox.vercel.app/mcp",
         "oauth": {
           "client_id": "738114cf-04bf-4118-857e-54641fbbc22c",
           "scope": "openid profile email offline_access",

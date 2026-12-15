@@ -1,5 +1,5 @@
 ﻿{
-  "resource": "https://watchbox2.vercel.app/mcp",
+  "resource": "https://assbox.vercel.app/mcp",
   "authorization_servers": [
     "https://hveckbndlnkokfgzrztn.supabase.co/auth/v1"
   ],
