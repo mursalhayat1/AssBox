@@ -75,8 +75,16 @@
       "destination": "/api/runtime-config"
     },
     {
-      "source": "/sb/:path*",
-      "destination": "https://hveckbndlnkokfgzrztn.supabase.co/:path*"
+      "source": "/sb/auth/v1/:path*",
+      "destination": "https://hveckbndlnkokfgzrztn.supabase.co/auth/v1/:path*"
+    },
+    {
+      "source": "/sb/rest/v1/:path*",
+      "destination": "https://hveckbndlnkokfgzrztn.supabase.co/rest/v1/:path*"
+    },
+    {
+      "source": "/sb/storage/v1/:path*",
+      "destination": "https://hveckbndlnkokfgzrztn.supabase.co/storage/v1/:path*"
     },
     {
       "source": "/((?!api/|mcp/?$|\\.well-known/|_app/|assets/|sb/).*)",

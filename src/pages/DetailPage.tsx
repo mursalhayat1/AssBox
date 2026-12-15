@@ -162,6 +162,10 @@ function YouTubeModal({ videoKey, videoTitle, onClose }: { videoKey: string; vid
   // Also catches the older infoDelivery format just in case.
   useEffect(() => {
     const handler = (e: MessageEvent) => {
+      // Only trust messages coming from the YouTube iframe we created.
+      const frame = iframeRef.current;
+      if (!frame || e.source !== frame.contentWindow) return;
+      if (e.origin !== 'https://www.youtube-nocookie.com' && e.origin !== 'https://www.youtube.com') return;
       try {
         if (typeof e.data !== 'string') return;
         const msg = JSON.parse(e.data) as Record<string, unknown>;

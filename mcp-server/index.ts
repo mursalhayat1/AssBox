@@ -103,6 +103,15 @@ async function authenticateRequest(req: IncomingMessage) {
   return validateBearerToken(token);
 }
 
+// ── Public origin helper ─────────────────────────────────────────────────────
+// Prefer the configured canonical origin: the Host header is attacker-controllable
+// behind proxies and must not be echoed into OAuth discovery metadata.
+function getPublicBase(req: IncomingMessage): string {
+  const configured = process.env.MCP_PUBLIC_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, '');
+  return `http://${req.headers.host || 'localhost:3001'}`;
+}
+
 // ── HTTP Request Handler ──────────────────────────────────────────────────────
 const server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
   const correlationId = randomUUID().slice(0, 8);
@@ -133,7 +142,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
 
     // 3. OAuth 2.1 Metadata endpoints for ChatGPT / Claude
     if (pathname === '/.well-known/oauth-authorization-server' && req.method === 'GET') {
-      const publicBase = `http://${req.headers.host || 'localhost:3001'}`;
+      const publicBase = getPublicBase(req);
       sendJson(res, 200, {
         issuer: publicBase,
         authorization_endpoint: `${publicBase}/oauth/authorize`,
@@ -148,7 +157,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
     }
 
     if (pathname === '/.well-known/oauth-protected-resource' && req.method === 'GET') {
-      const publicBase = `http://${req.headers.host || 'localhost:3001'}`;
+      const publicBase = getPublicBase(req);
       sendJson(res, 200, {
         resource: `${publicBase}/mcp`,
         authorization_servers: [publicBase],
@@ -266,6 +275,17 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
     }
 
     if (pathname === '/messages' && req.method === 'POST') {
+      const authUser = await authenticateRequest(req);
+      if (!authUser) {
+        applyCors(res);
+        res.writeHead(401, {
+          'Content-Type': 'application/json',
+          'WWW-Authenticate': 'Bearer realm="watchbox-mcp"',
+        });
+        res.end(JSON.stringify({ error: 'unauthorized', message: 'Bearer token required for SSE messages.' }));
+        return;
+      }
+
       const sessionId = parsedUrl.searchParams.get('sessionId');
       if (!sessionId || !sseSessions.has(sessionId)) {
         sendJson(res, 404, { error: 'session_not_found', message: 'SSE session not found or expired.' });
@@ -273,6 +293,11 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
       }
 
       const session = sseSessions.get(sessionId)!;
+      if (session.userId !== authUser.id) {
+        sendJson(res, 403, { error: 'forbidden', message: 'Session is bound to a different user identity.' });
+        return;
+      }
+
       session.lastActive = Date.now();
       applyCors(res);
       await session.transport.handlePostMessage(req, res);
