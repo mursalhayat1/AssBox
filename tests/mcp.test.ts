@@ -11,9 +11,9 @@ import type { WatchboxRepository } from '../server/repository.js';
 const config = loadConfig({
   NODE_ENV: 'test',
   PORT: '8787',
-  SUPABASE_URL: 'https://watchbox-fixture.supabase.co',
+  SUPABASE_URL: 'https://assbox-fixture.supabase.co',
   SUPABASE_ANON_KEY: 'fixture-anon-key',
-  MCP_PUBLIC_URL: 'https://watchbox.example.test',
+  MCP_PUBLIC_URL: 'https://assbox.example.test',
   MCP_READ_CLIENT_IDS: 'reader-client,writer-client',
   MCP_WRITE_CLIENT_IDS: 'writer-client',
 });
@@ -70,7 +70,7 @@ const server = createWatchboxHttpServer({
 let baseUrl = '';
 
 async function connectClient(token: string) {
-  const client = new Client({ name: 'watchbox-protocol-fixture', version: '1.0.0' });
+  const client = new Client({ name: 'assbox-protocol-fixture', version: '1.0.0' });
   const transport = new StreamableHTTPClientTransport(new URL(`${baseUrl}/mcp`), {
     requestInit: { headers: { Authorization: `Bearer ${token}` } },
   });
@@ -97,13 +97,13 @@ afterAll(async () => {
   await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
 });
 
-describe('Watchbox Streamable HTTP MCP server', () => {
+describe('AssBox Streamable HTTP MCP server', () => {
   it('initializes through the official SDK client and discovers authenticated-user tools', async () => {
     const client = await connectClient('user-a-token');
     try {
       const tools = await client.listTools();
-      expect(tools.tools.map((tool) => tool.name)).toContain('watchbox_list_library');
-      expect(tools.tools.map((tool) => tool.name)).not.toContain('watchbox_update_library_item');
+      expect(tools.tools.map((tool) => tool.name)).toContain('assbox_list_library');
+      expect(tools.tools.map((tool) => tool.name)).not.toContain('assbox_update_library_item');
     } finally {
       await client.close();
     }
@@ -112,7 +112,7 @@ describe('Watchbox Streamable HTTP MCP server', () => {
   it("returns library results scoped to the verified user's identity", async () => {
     const client = await connectClient('user-a-token');
     try {
-      const result = await client.callTool({ name: 'watchbox_list_library', arguments: { limit: 5 } });
+      const result = await client.callTool({ name: 'assbox_list_library', arguments: { limit: 5 } });
       expect(result.isError).not.toBe(true);
       expect(repository.listLibrary).toHaveBeenCalledWith('fixture-user-a', expect.objectContaining({ limit: 5 }));
       expect(JSON.stringify(result)).toContain('fixture-user-a');
@@ -125,8 +125,8 @@ describe('Watchbox Streamable HTTP MCP server', () => {
     const client = await connectClient('user-a-token');
     try {
       const tools = await client.listTools();
-      expect(tools.tools.some((tool) => tool.name.startsWith('watchbox_update_'))).toBe(false);
-      expect(tools.tools.some((tool) => tool.name === 'watchbox_add_to_watchlist')).toBe(false);
+      expect(tools.tools.some((tool) => tool.name.startsWith('assbox_update_'))).toBe(false);
+      expect(tools.tools.some((tool) => tool.name === 'assbox_add_to_watchlist')).toBe(false);
     } finally {
       await client.close();
     }
@@ -136,9 +136,9 @@ describe('Watchbox Streamable HTTP MCP server', () => {
     const client = await connectClient('writer-token');
     try {
       const tools = await client.listTools();
-      expect(tools.tools.map((tool) => tool.name)).toContain('watchbox_update_library_item');
+      expect(tools.tools.map((tool) => tool.name)).toContain('assbox_update_library_item');
       const result = await client.callTool({
-        name: 'watchbox_update_library_item',
+        name: 'assbox_update_library_item',
         arguments: { tmdb_id: 42, media_type: 'movie', user_rating: 9.5 },
       });
       expect(result.isError).not.toBe(true);
@@ -151,7 +151,7 @@ describe('Watchbox Streamable HTTP MCP server', () => {
   it('does not let a caller-supplied user ID override the verified account identity', async () => {
     const client = await connectClient('user-b-token');
     try {
-      const result = await client.callTool({ name: 'watchbox_list_library', arguments: { limit: 3, user_id: 'fixture-user-a' } });
+      const result = await client.callTool({ name: 'assbox_list_library', arguments: { limit: 3, user_id: 'fixture-user-a' } });
       expect(JSON.stringify(result)).toContain('fixture-user-b');
       expect(repository.listLibrary).toHaveBeenCalledWith('fixture-user-b', expect.objectContaining({ limit: 3 }));
       expect(repository.listLibrary).not.toHaveBeenCalledWith('fixture-user-a', expect.anything());
@@ -163,7 +163,7 @@ describe('Watchbox Streamable HTTP MCP server', () => {
   it('scopes Watchlist reads to the authenticated account rather than a device session', async () => {
     const client = await connectClient('user-b-token');
     try {
-      const result = await client.callTool({ name: 'watchbox_list_watchlist', arguments: { limit: 10 } });
+      const result = await client.callTool({ name: 'assbox_list_watchlist', arguments: { limit: 10 } });
       expect(JSON.stringify(result)).toContain('fixture-user-b');
       expect(repository.listWatchlist).toHaveBeenCalledWith('fixture-user-b', undefined, 10);
     } finally {
@@ -175,7 +175,7 @@ describe('Watchbox Streamable HTTP MCP server', () => {
     const client = await connectClient('user-a-token');
     let rejected = false;
     try {
-      const result = await client.callTool({ name: 'watchbox_list_library', arguments: { limit: 0 } });
+      const result = await client.callTool({ name: 'assbox_list_library', arguments: { limit: 0 } });
       rejected = result.isError === true;
     } catch (error) {
       rejected = error instanceof Error;
@@ -190,7 +190,7 @@ describe('Watchbox Streamable HTTP MCP server', () => {
     const client = await connectClient('writer-token');
     let rejected = false;
     try {
-      const result = await client.callTool({ name: 'watchbox_remove_from_watchlist', arguments: { tmdb_id: 7, media_type: 'movie' } });
+      const result = await client.callTool({ name: 'assbox_remove_from_watchlist', arguments: { tmdb_id: 7, media_type: 'movie' } });
       rejected = result.isError === true;
     } catch (error) {
       rejected = error instanceof Error;
@@ -600,7 +600,7 @@ describe('Watchbox Streamable HTTP MCP server', () => {
       expect(response.headers.get('content-type')).toContain('application/json');
       const data = await response.json() as Record<string, unknown>;
       expect(data.openapi).toBe('3.1.0');
-      expect((data.info as Record<string, unknown>).title).toContain('Watchbox');
+      expect((data.info as Record<string, unknown>).title).toContain('AssBox');
       expect((data.paths as Record<string, unknown>)['/api/actions/get_watchlist']).toBeDefined();
     });
 

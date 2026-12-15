@@ -9,7 +9,7 @@ if (existsSync('.env') && !process.env.SUPABASE_URL && !process.env.VITE_SUPABAS
   try {
     process.loadEnvFile('.env');
   } catch {
-    console.error('[watchbox] Could not load the local .env file. Set the required runtime variables in the process environment.');
+    console.error('[assbox] Could not load the local .env file. Set the required runtime variables in the process environment.');
     process.exitCode = 1;
   }
 }

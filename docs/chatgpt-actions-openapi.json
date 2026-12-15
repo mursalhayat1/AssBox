@@ -1,14 +1,14 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Watchbox API for ChatGPT",
+    "title": "AssBox API for ChatGPT",
     "version": "1.0.0",
-    "description": "Watchbox integration API for ChatGPT Custom GPT Actions. Allows searching movies/TV, checking watchlists, logging watch history, rating titles, managing favorites, and tracking viewing progress."
+    "description": "AssBox integration API for ChatGPT Custom GPT Actions. Allows searching movies/TV, checking watchlists, logging watch history, rating titles, managing favorites, and tracking viewing progress."
   },
   "servers": [
     {
-      "url": "https://your-watchbox-url.com",
-      "description": "Watchbox Production Server (replace with your published URL)"
+      "url": "https://your-assbox-url.com",
+      "description": "AssBox Production Server (replace with your published URL)"
     }
   ],
   "security": [

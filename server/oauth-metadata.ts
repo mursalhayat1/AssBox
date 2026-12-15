@@ -9,7 +9,7 @@ export function protectedResourceMetadata(config: WatchboxConfig): Record<string
     authorization_servers: [authIssuer(config.supabaseUrl)],
     bearer_methods_supported: ['header'],
     scopes_supported: ['openid', 'profile', 'email'],
-    resource_name: 'Watchbox',
+    resource_name: 'AssBox',
   };
 }
 
@@ -18,7 +18,7 @@ export function challengeHeader(config: WatchboxConfig, invalidToken: boolean): 
     ? new URL('/.well-known/oauth-protected-resource/mcp', config.publicOrigin).href
     : null;
   const parameters = [
-    'realm="watchbox"',
+    'realm="assbox"',
     ...(metadataUrl ? [`resource_metadata="${metadataUrl}"`] : []),
     ...(invalidToken ? ['error="invalid_token"'] : []),
   ];
@@ -27,6 +27,6 @@ export function challengeHeader(config: WatchboxConfig, invalidToken: boolean): 
 
 export function rateMetadataProblem(config: WatchboxConfig): Record<string, unknown> {
   if (!config.publicOrigin) return { error: 'OAuth protected-resource metadata is not ready; configure MCP_PUBLIC_URL to the published HTTPS origin.' };
-  if (!config.supabaseUrl) return { error: 'OAuth protected-resource metadata is not ready; configure the existing Watchbox Supabase URL.' };
+  if (!config.supabaseUrl) return { error: 'OAuth protected-resource metadata is not ready; configure the existing AssBox Supabase URL.' };
   return { error: 'OAuth protected-resource metadata is temporarily unavailable.' };
 }

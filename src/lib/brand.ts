@@ -8,8 +8,11 @@
  * surface (backward compatibility + test contracts):
  *   - `window.__WATCHBOX_CONFIG__` runtime-config global
  *   - `watchbox_embed_provider` localStorage key
- *   - `watchbox_*` MCP tool names and `service: 'watchbox'` health payloads
  *   - Supabase env var names (VITE_SUPABASE_*, etc.)
+ *   - `WATCHBOX_MCP_CLIENT_ID` local-dev env var
+ *   - TS identifiers such as WatchboxConfig / WatchboxRepository /
+ *     createWatchboxHttpServer
+ *   - the watchbox2.vercel.app deployment origin until the domain migration
  */
 
 export const BRAND = {

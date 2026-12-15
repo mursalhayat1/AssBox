@@ -37,9 +37,9 @@ describe('navigation URL validation', () => {
   });
 
   it('allows same-origin and explicitly approved external navigation only', () => {
-    const base = 'https://watchbox.example/detail/movie/550';
+    const base = 'https://assbox.example/detail/movie/550';
     expect(validateNavigationUrl('/library', base)?.href)
-      .toBe('https://watchbox.example/library');
+      .toBe('https://assbox.example/library');
     expect(validateNavigationUrl('https://www.imdb.com/title/tt123', base)?.origin)
       .toBe('https://www.imdb.com');
     expect(validateNavigationUrl('https://attacker.example', base)).toBeNull();

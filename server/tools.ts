@@ -19,8 +19,8 @@ class ToolFailure extends Error {
 
 function safeError(error: unknown): string {
   if (error instanceof ToolFailure) return error.message;
-  if (error instanceof Error && error.name === 'WatchboxDataError') return error.message;
-  return 'The Watchbox request could not be completed. Check the server configuration and your account permissions.';
+  if (error instanceof Error && error.name === 'AssBoxDataError') return error.message;
+  return 'The AssBox request could not be completed. Check the server configuration and your account permissions.';
 }
 
 function result(value: unknown, isError = false): CallToolResult {
@@ -47,7 +47,7 @@ function addReadTool<T extends z.AnyZodObject>(
     inputSchema: inputSchema.shape,
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   }, async (args: Record<string, unknown>) => {
-    if (!isReadClientAllowed(auth.clientId, config)) return result({ error: 'This OAuth client is not authorized to read Watchbox data.' }, true);
+    if (!isReadClientAllowed(auth.clientId, config)) return result({ error: 'This OAuth client is not authorized to read AssBox data.' }, true);
     const parsed = inputSchema.safeParse(args);
     if (!parsed.success) return result({ error: 'Invalid tool arguments.', issues: parsed.error.issues.map(({ path, message }) => ({ path, message })) }, true);
     try {
@@ -76,7 +76,7 @@ function addWriteTool<T extends z.AnyZodObject>(
     inputSchema: inputSchema.shape,
     annotations: { readOnlyHint: false, destructiveHint: destructive, idempotentHint: false, openWorldHint: false },
   }, async (args: Record<string, unknown>) => {
-    if (!isWriteClientAllowed(auth.clientId, config)) return result({ error: 'This OAuth client is read-only. Watchbox writes are not authorized for this client.' }, true);
+    if (!isWriteClientAllowed(auth.clientId, config)) return result({ error: 'This OAuth client is read-only. AssBox writes are not authorized for this client.' }, true);
     const parsed = inputSchema.safeParse(args);
     if (!parsed.success) return result({ error: 'Invalid tool arguments.', issues: parsed.error.issues.map(({ path, message }) => ({ path, message })) }, true);
     try {
@@ -88,7 +88,7 @@ function addWriteTool<T extends z.AnyZodObject>(
 }
 
 function tmdbKey(config: WatchboxConfig): string {
-  if (!config.tmdbApiKey) throw new ToolFailure('TMDB search is not configured on the Watchbox server.');
+  if (!config.tmdbApiKey) throw new ToolFailure('TMDB search is not configured on the AssBox server.');
   return config.tmdbApiKey;
 }
 
@@ -152,12 +152,12 @@ export function createWatchboxMcpServer(
 ): McpServer {
   const { config } = dependencies;
   const fetcher = dependencies.fetcher ?? fetch;
-  const server = new McpServer({ name: 'watchbox-mcp', version: '1.0.0' }, {
+  const server = new McpServer({ name: 'assbox-mcp', version: '1.0.0' }, {
     capabilities: { tools: {} },
-    instructions: 'Use only the authenticated user’s Watchbox data. User identity is obtained from the verified OAuth access token; tool arguments never accept a user ID. A client must be explicitly allow-listed for writes. Watchbox uses title status values Watching, Completed, Plan to Watch, On Hold, and Dropped; ratings are 0–10 with one decimal place.',
+    instructions: 'Use only the authenticated user’s AssBox data. User identity is obtained from the verified OAuth access token; tool arguments never accept a user ID. A client must be explicitly allow-listed for writes. AssBox uses title status values Watching, Completed, Plan to Watch, On Hold, and Dropped; ratings are 0–10 with one decimal place.',
   });
 
-  addReadTool(server, auth, repo, config, 'watchbox_list_library', 'List library', 'List titles in the authenticated user’s Watchbox library. Filter by status or media type; use sort_by=user_rating to find highly rated items. Results are limited to at most 100 rows.', z.object({
+  addReadTool(server, auth, repo, config, 'assbox_list_library', 'List library', 'List titles in the authenticated user’s AssBox library. Filter by status or media type; use sort_by=user_rating to find highly rated items. Results are limited to at most 100 rows.', z.object({
     media_type: Media.optional(),
     status: Status.optional(),
     sort_by: z.enum(['updated_at', 'added_at', 'user_rating', 'title']).default('updated_at'),
@@ -166,7 +166,7 @@ export function createWatchboxMcpServer(
     items: await repo.listLibrary(auth.userId, { mediaType: media_type, status, sortBy: sort_by, limit }),
   }));
 
-  addReadTool(server, auth, repo, config, 'watchbox_search_library', 'Search library', 'Search the authenticated user’s library by title, optionally filtering status or movie/TV type.', z.object({
+  addReadTool(server, auth, repo, config, 'assbox_search_library', 'Search library', 'Search the authenticated user’s library by title, optionally filtering status or movie/TV type.', z.object({
     query: z.string().trim().min(1).max(120),
     media_type: Media.optional(),
     status: Status.optional(),
@@ -176,26 +176,26 @@ export function createWatchboxMcpServer(
     items: await repo.searchLibrary(auth.userId, query, { mediaType: media_type, status, limit }),
   }));
 
-  addReadTool(server, auth, repo, config, 'watchbox_list_watchlist', 'List watchlist', 'List titles in the authenticated user’s separate Watchlist table, optionally filtered to movies or TV.', z.object({
+  addReadTool(server, auth, repo, config, 'assbox_list_watchlist', 'List watchlist', 'List titles in the authenticated user’s separate Watchlist table, optionally filtered to movies or TV.', z.object({
     media_type: Media.optional(),
     limit: Limit,
   }).strict(), async ({ media_type, limit }) => ({ items: await repo.listWatchlist(auth.userId, media_type, limit) }));
 
-  addReadTool(server, auth, repo, config, 'watchbox_list_favorites', 'List favorites', 'List the authenticated user’s favorite movies and TV shows.', z.object({
+  addReadTool(server, auth, repo, config, 'assbox_list_favorites', 'List favorites', 'List the authenticated user’s favorite movies and TV shows.', z.object({
     media_type: Media.optional(),
     limit: Limit,
   }).strict(), async ({ media_type, limit }) => ({ items: await repo.listFavorites(auth.userId, media_type, limit) }));
 
-  addReadTool(server, auth, repo, config, 'watchbox_get_statistics', 'Get library statistics', 'Return counts for the authenticated user’s library, watchlist, favorites and each library status. Average rating uses the most recently updated 1,000 rated entries at most; the sample limit is included in the response.', z.object({}).strict(), async () => repo.getStatistics(auth.userId));
+  addReadTool(server, auth, repo, config, 'assbox_get_statistics', 'Get library statistics', 'Return counts for the authenticated user’s library, watchlist, favorites and each library status. Average rating uses the most recently updated 1,000 rated entries at most; the sample limit is included in the response.', z.object({}).strict(), async () => repo.getStatistics(auth.userId));
 
-  addReadTool(server, auth, repo, config, 'watchbox_get_episode_progress', 'Get episode progress', 'Read the authenticated user’s TV episode progress, optionally for one TMDB TV ID.', z.object({
+  addReadTool(server, auth, repo, config, 'assbox_get_episode_progress', 'Get episode progress', 'Read the authenticated user’s TV episode progress, optionally for one TMDB TV ID.', z.object({
     tv_id: z.number().int().positive().optional(),
     limit: Limit,
   }).strict(), async ({ tv_id, limit }) => ({
     episodes: await repo.listEpisodeProgress(auth.userId, tv_id, limit),
   }));
 
-  addReadTool(server, auth, repo, config, 'watchbox_search_tmdb', 'Search movie and TV metadata', 'Search TMDB metadata for a title. This does not read or change library data.', z.object({
+  addReadTool(server, auth, repo, config, 'assbox_search_tmdb', 'Search movie and TV metadata', 'Search TMDB metadata for a title. This does not read or change library data.', z.object({
     query: z.string().trim().min(1).max(120),
     media_type: Media.optional(),
     limit: z.number().int().min(1).max(20).default(10),
@@ -206,7 +206,7 @@ export function createWatchboxMcpServer(
     return { query, results: results.map((row) => toTmdbTitle(row, media_type)) };
   });
 
-  addReadTool(server, auth, repo, config, 'watchbox_discover_titles', 'Discover movies or TV', 'Discover TMDB titles by original language, genre IDs and sort order. Set original_language=ko and genre_ids=18 with media_type=tv to browse Korean dramas. Set only_untracked=true to omit items already tracked outside Plan to Watch in the user’s library.', z.object({
+  addReadTool(server, auth, repo, config, 'assbox_discover_titles', 'Discover movies or TV', 'Discover TMDB titles by original language, genre IDs and sort order. Set original_language=ko and genre_ids=18 with media_type=tv to browse Korean dramas. Set only_untracked=true to omit items already tracked outside Plan to Watch in the user’s library.', z.object({
     media_type: Media,
     original_language: z.string().trim().min(2).max(8).default('ko'),
     genre_ids: z.string().trim().regex(/^\d+(?:,\d+)*$/).max(80),
@@ -227,7 +227,7 @@ export function createWatchboxMcpServer(
     return { results, count: results.length, media_type, original_language, genre_ids };
   });
 
-  addReadTool(server, auth, repo, config, 'watchbox_find_unwatched_korean_thrillers', 'Find unwatched Korean thrillers', 'Discover Korean movies and TV thrillers (TMDB genre 53, original language ko) and omit titles already tracked in the user’s library as Watching, Completed, On Hold or Dropped. Plan to Watch titles may remain in the results. Returns up to the requested number of popular matches.', z.object({
+  addReadTool(server, auth, repo, config, 'assbox_find_unwatched_korean_thrillers', 'Find unwatched Korean thrillers', 'Discover Korean movies and TV thrillers (TMDB genre 53, original language ko) and omit titles already tracked in the user’s library as Watching, Completed, On Hold or Dropped. Plan to Watch titles may remain in the results. Returns up to the requested number of popular matches.', z.object({
     limit: z.number().int().min(1).max(40).default(20),
   }).strict(), async ({ limit }) => {
     const [movies, shows, tracked] = await Promise.all([
@@ -242,7 +242,7 @@ export function createWatchboxMcpServer(
     return { results, count: results.length, filters: { original_language: 'ko', tmdb_genre_id: 53 } };
   });
 
-  addReadTool(server, auth, repo, config, 'watchbox_top_rated_korean_dramas', 'Find highest-rated Korean dramas', 'Inspect the authenticated user’s 100 highest user-rated TV titles, fetch TMDB metadata, keep only Korean-language dramas (TMDB TV genre 18), and return them in the user-rating order.', z.object({
+  addReadTool(server, auth, repo, config, 'assbox_top_rated_korean_dramas', 'Find highest-rated Korean dramas', 'Inspect the authenticated user’s 100 highest user-rated TV titles, fetch TMDB metadata, keep only Korean-language dramas (TMDB TV genre 18), and return them in the user-rating order.', z.object({
     limit: z.number().int().min(1).max(20).default(10),
   }).strict(), async ({ limit }) => {
     const items = await repo.topRatedTvItems(auth.userId, 100) as Array<Record<string, unknown>>;
@@ -470,7 +470,7 @@ export function createWatchboxMcpServer(
     });
 
     // ── Legacy Aliases ────────────────────────────────────────────────────────
-    addWriteTool(server, auth, repo, config, 'watchbox_add_to_watchlist', 'Add to watchlist', 'Add or update one movie/TV title in the authenticated user’s Watchlist. The account identity is always taken from the validated OAuth token.', z.object({
+    addWriteTool(server, auth, repo, config, 'assbox_add_to_watchlist', 'Add to watchlist', 'Add or update one movie/TV title in the authenticated user’s Watchlist. The account identity is always taken from the validated OAuth token.', z.object({
       tmdb_id: z.number().int().positive(),
       media_type: Media,
       title: z.string().trim().min(1).max(300),
@@ -479,7 +479,7 @@ export function createWatchboxMcpServer(
       release_date: z.string().max(32).nullable().optional(),
     }).strict(), async (args) => ({ item: await repo.addToWatchlist(auth.userId, args as unknown as Record<string, unknown>) }));
 
-    addWriteTool(server, auth, repo, config, 'watchbox_remove_from_watchlist', 'Remove one watchlist title', 'Permanently remove one matching title from the authenticated user’s Watchlist. This single-record destructive action requires confirm_remove=true; no bulk-delete or clear-history operation is available.', z.object({
+    addWriteTool(server, auth, repo, config, 'assbox_remove_from_watchlist', 'Remove one watchlist title', 'Permanently remove one matching title from the authenticated user’s Watchlist. This single-record destructive action requires confirm_remove=true; no bulk-delete or clear-history operation is available.', z.object({
       tmdb_id: z.number().int().positive(),
       media_type: Media,
       confirm_remove: z.literal(true).describe('Explicit confirmation to remove exactly this title from the authenticated user’s Watchlist.'),
@@ -490,7 +490,7 @@ export function createWatchboxMcpServer(
       media_type,
     }), true);
 
-    addWriteTool(server, auth, repo, config, 'watchbox_add_to_library', 'Add to library', 'Add or update one movie/TV title in the authenticated user’s library with one of Watchbox’s existing statuses.', z.object({
+    addWriteTool(server, auth, repo, config, 'assbox_add_to_library', 'Add to library', 'Add or update one movie/TV title in the authenticated user’s library with one of AssBox’s existing statuses.', z.object({
       tmdb_id: z.number().int().positive(),
       media_type: Media,
       title: z.string().trim().min(1).max(300),
@@ -501,7 +501,7 @@ export function createWatchboxMcpServer(
       release_date: z.string().max(32).nullable().optional(),
     }).strict(), async (args) => ({ item: await repo.addToLibrary(auth.userId, args as unknown as Record<string, unknown>) }));
 
-    addWriteTool(server, auth, repo, config, 'watchbox_update_library_item', 'Update library item', 'Update a single existing library title by TMDB ID and media type. Supports a Watchbox status, note (null clears it) and/or user rating from 0 to 10 in 0.1 increments. It will not add a missing item.', z.object({
+    addWriteTool(server, auth, repo, config, 'assbox_update_library_item', 'Update library item', 'Update a single existing library title by TMDB ID and media type. Supports a AssBox status, note (null clears it) and/or user rating from 0 to 10 in 0.1 increments. It will not add a missing item.', z.object({
       tmdb_id: z.number().int().positive(),
       media_type: Media,
       status: Status.optional(),
@@ -516,7 +516,7 @@ export function createWatchboxMcpServer(
       return { item: await repo.updateLibraryItem(auth.userId, tmdb_id, media_type, updates) };
     });
 
-    addWriteTool(server, auth, repo, config, 'watchbox_update_episode_progress', 'Update episode progress', 'Upsert progress for exactly one TV episode in the authenticated user’s progress table. All episode and duration positions are non-negative integers.', z.object({
+    addWriteTool(server, auth, repo, config, 'assbox_update_episode_progress', 'Update episode progress', 'Upsert progress for exactly one TV episode in the authenticated user’s progress table. All episode and duration positions are non-negative integers.', z.object({
       tv_id: z.number().int().positive(),
       season_number: z.number().int().min(0).max(999),
       episode_number: z.number().int().min(0).max(9999),

@@ -1,18 +1,18 @@
-# Supabase OAuth for Watchbox MCP: implementation references
+# Supabase OAuth for AssBox MCP: implementation references
 
-This note records the current official Supabase documentation that informs the Watchbox MCP design. It does not assert that the production Supabase Auth settings are enabled.
+This note records the current official Supabase documentation that informs the AssBox MCP design. It does not assert that the production Supabase Auth settings are enabled.
 
 ## MCP OAuth integration
 
 [Supabase MCP Authentication](https://supabase.com/docs/guides/auth/oauth-server/mcp-authentication) documents using the existing Supabase Auth user base for MCP, with OAuth 2.1 Authorization Code + PKCE, discovery, optional dynamic client registration, explicit user approval, and existing Row Level Security. It recommends the Supabase middleware helpers `withOAuthProtectedResource()` and `withSupabase({ auth: 'user' })` for Edge Functions or fetch-style runtimes so tools receive a user-scoped client. The guide says OAuth Server must first be enabled in the owning Supabase project.
 
-[OAuth Server setup](https://supabase.com/docs/guides/auth/oauth-server/getting-started) documents the project endpoints, site URL plus configured authorization path, Supabase JS authorization consent methods (`getAuthorizationDetails`, `approveAuthorization`, `denyAuthorization`), and optional Dynamic Client Registration. A Watchbox consent page must retain `authorization_id` through login and clearly show the requesting application before approval.
+[OAuth Server setup](https://supabase.com/docs/guides/auth/oauth-server/getting-started) documents the project endpoints, site URL plus configured authorization path, Supabase JS authorization consent methods (`getAuthorizationDetails`, `approveAuthorization`, `denyAuthorization`), and optional Dynamic Client Registration. A AssBox consent page must retain `authorization_id` through login and clearly show the requesting application before approval.
 
 ## Permission model
 
 [Token Security and Row Level Security](https://supabase.com/docs/guides/auth/oauth-server/token-security) states that the standard OAuth scopes (`openid`, `email`, `profile`, `phone`) govern identity claims and UserInfo—not database/table access. Supabase OAuth access tokens contain `client_id`, and RLS can use that claim to apply client-specific data permissions. It also documents Custom Access Token Hooks as a way to add trusted client-specific claims. Accordingly, MCP read/write authorization cannot be inferred from OIDC scopes alone; it must be enforced by the server and RLS using a trusted client permission mapping or an equivalent verified mechanism.
 
-[OAuth flows](https://supabase.com/docs/guides/auth/oauth-server/oauth-flows) documents the authorization-code/PKCE and refresh-token flow, token claims, discovery documents, JWKS, and server-side token validation guidance. Watchbox's remote tool server must still enforce its own audience/resource expectations and use the authenticated user token rather than a caller-supplied user ID.
+[OAuth flows](https://supabase.com/docs/guides/auth/oauth-server/oauth-flows) documents the authorization-code/PKCE and refresh-token flow, token claims, discovery documents, JWKS, and server-side token validation guidance. AssBox's remote tool server must still enforce its own audience/resource expectations and use the authenticated user token rather than a caller-supplied user ID.
 
 ## Configuration not yet verified
 

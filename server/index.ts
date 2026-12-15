@@ -6,7 +6,7 @@ export function startServer(): ReturnType<typeof createWatchboxHttpServer> {
   const config = loadConfig();
   const server = createWatchboxHttpServer({ config });
   server.listen(config.port, config.host, () => {
-    console.info(`[watchbox] HTTP service listening on ${config.host}:${config.port}`);
+    console.info(`[assbox] HTTP service listening on ${config.host}:${config.port}`);
   });
   return server;
 }

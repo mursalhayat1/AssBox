@@ -11,19 +11,19 @@ export interface LibraryFilters {
   sortBy: 'updated_at' | 'added_at' | 'user_rating' | 'title';
 }
 
-export class WatchboxDataError extends Error {
+export class AssBoxDataError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = 'WatchboxDataError';
+    this.name = 'AssBoxDataError';
   }
 }
 
 function ensureNoError(error: { code?: string; message?: string } | null): void {
   if (!error) return;
-  if (error.code === 'PGRST116') throw new WatchboxDataError('No matching Watchbox item was found for your account.');
-  if (error.code === '23505') throw new WatchboxDataError('That title already exists in this Watchbox list.');
-  if (error.code === '23514' || error.code === '22P02') throw new WatchboxDataError('The requested Watchbox values are not valid for the existing database schema.');
-  throw new WatchboxDataError('Watchbox could not complete the database request. Check the project schema and account permissions.');
+  if (error.code === 'PGRST116') throw new AssBoxDataError('No matching AssBox item was found for your account.');
+  if (error.code === '23505') throw new AssBoxDataError('That title already exists in this AssBox list.');
+  if (error.code === '23514' || error.code === '22P02') throw new AssBoxDataError('The requested AssBox values are not valid for the existing database schema.');
+  throw new AssBoxDataError('AssBox could not complete the database request. Check the project schema and account permissions.');
 }
 
 export class WatchboxRepository {
@@ -153,7 +153,7 @@ export class WatchboxRepository {
       rows.push(...batch);
       if (batch.length < pageSize) return rows;
     }
-    throw new WatchboxDataError('The library is larger than this discovery operation can safely inspect.');
+    throw new AssBoxDataError('The library is larger than this discovery operation can safely inspect.');
   }
 
   async topRatedTvItems(userId: string, limit = 100): Promise<unknown[]> {
@@ -176,7 +176,7 @@ export class WatchboxRepository {
       .select('*')
       .single();
     ensureNoError(error);
-    if (!data) throw new WatchboxDataError('Watchlist item was not returned after saving.');
+    if (!data) throw new AssBoxDataError('Watchlist item was not returned after saving.');
     return data;
   }
 
@@ -189,7 +189,7 @@ export class WatchboxRepository {
       .eq('media_type', mediaType)
       .select('title');
     ensureNoError(error);
-    if (!data?.length) throw new WatchboxDataError('No matching watchlist title was found for your account.');
+    if (!data?.length) throw new AssBoxDataError('No matching watchlist title was found for your account.');
     return { title: (data[0] as { title?: string | null }).title ?? null };
   }
 
@@ -200,7 +200,7 @@ export class WatchboxRepository {
       .select('*')
       .single();
     ensureNoError(error);
-    if (!data) throw new WatchboxDataError('Library item was not returned after saving.');
+    if (!data) throw new AssBoxDataError('Library item was not returned after saving.');
     return data;
   }
 
@@ -214,7 +214,7 @@ export class WatchboxRepository {
       .select('*')
       .maybeSingle();
     ensureNoError(error);
-    if (!data) throw new WatchboxDataError('No matching library title was found for your account.');
+    if (!data) throw new AssBoxDataError('No matching library title was found for your account.');
     return data;
   }
 
@@ -259,7 +259,7 @@ export class WatchboxRepository {
       .select('*')
       .single();
     ensureNoError(error);
-    if (!data) throw new WatchboxDataError('Favorite item was not returned after saving.');
+    if (!data) throw new AssBoxDataError('Favorite item was not returned after saving.');
     return data;
   }
 
@@ -272,7 +272,7 @@ export class WatchboxRepository {
       .eq('media_type', mediaType)
       .select('id');
     ensureNoError(error);
-    if (!data?.length) throw new WatchboxDataError('No matching favorite title was found for your account.');
+    if (!data?.length) throw new AssBoxDataError('No matching favorite title was found for your account.');
     return { removed: true };
   }
 
@@ -283,7 +283,7 @@ export class WatchboxRepository {
       .select('*')
       .single();
     ensureNoError(error);
-    if (!data) throw new WatchboxDataError('Favorite actor was not returned after saving.');
+    if (!data) throw new AssBoxDataError('Favorite actor was not returned after saving.');
     return data;
   }
 
@@ -295,7 +295,7 @@ export class WatchboxRepository {
       .eq('person_id', personId)
       .select('id');
     ensureNoError(error);
-    if (!data?.length) throw new WatchboxDataError('No matching favorite actor was found for your account.');
+    if (!data?.length) throw new AssBoxDataError('No matching favorite actor was found for your account.');
     return { removed: true };
   }
 
@@ -309,7 +309,7 @@ export class WatchboxRepository {
       .select('*')
       .single();
     ensureNoError(error);
-    if (!data) throw new WatchboxDataError('Episode progress was not returned after saving.');
+    if (!data) throw new AssBoxDataError('Episode progress was not returned after saving.');
     return data;
   }
 }

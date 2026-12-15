@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Watchbox Production MCP Server
+ * AssBox Production MCP Server
  *
  * Implements the Model Context Protocol (MCP) over Streamable HTTP and SSE transports.
- * Connects AI assistants (ChatGPT, Claude, Cursor, etc.) directly to the user's Watchbox database.
+ * Connects AI assistants (ChatGPT, Claude, Cursor, etc.) directly to the user's AssBox database.
  * Enforces per-user authentication and database Row Level Security (RLS).
  */
 
@@ -131,7 +131,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
     if (pathname === '/health' && req.method === 'GET') {
       sendJson(res, 200, {
         status: 'healthy',
-        service: 'watchbox-mcp',
+        service: 'assbox-mcp',
         version: '1.0.0',
         active_streamable_sessions: streamableSessions.size,
         active_sse_sessions: sseSessions.size,
@@ -174,12 +174,12 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
         applyCors(res);
         res.writeHead(401, {
           'Content-Type': 'application/json',
-          'WWW-Authenticate': 'Bearer realm="watchbox-mcp"',
+          'WWW-Authenticate': 'Bearer realm="assbox-mcp"',
         });
         res.end(
           JSON.stringify({
             error: 'unauthorized',
-            message: 'Missing or invalid Bearer token. Please provide your Watchbox/Supabase access token.',
+            message: 'Missing or invalid Bearer token. Please provide your AssBox/Supabase access token.',
           }),
         );
         return;
@@ -246,7 +246,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
         applyCors(res);
         res.writeHead(401, {
           'Content-Type': 'application/json',
-          'WWW-Authenticate': 'Bearer realm="watchbox-mcp"',
+          'WWW-Authenticate': 'Bearer realm="assbox-mcp"',
         });
         res.end(JSON.stringify({ error: 'unauthorized', message: 'Bearer token required for SSE stream.' }));
         return;
@@ -280,7 +280,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
         applyCors(res);
         res.writeHead(401, {
           'Content-Type': 'application/json',
-          'WWW-Authenticate': 'Bearer realm="watchbox-mcp"',
+          'WWW-Authenticate': 'Bearer realm="assbox-mcp"',
         });
         res.end(JSON.stringify({ error: 'unauthorized', message: 'Bearer token required for SSE messages.' }));
         return;
@@ -307,7 +307,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
     // 404 Fallback
     sendJson(res, 404, {
       error: 'not_found',
-      message: 'Watchbox MCP endpoint is available at /mcp (Streamable HTTP) or /sse (Server-Sent Events).',
+      message: 'AssBox MCP endpoint is available at /mcp (Streamable HTTP) or /sse (Server-Sent Events).',
     });
   } catch (err) {
     console.error(`[${correlationId}] Server error:`, err instanceof Error ? err.message : err);
@@ -319,7 +319,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
 
 // ── Graceful Shutdown ─────────────────────────────────────────────────────────
 function shutdown() {
-  console.log('\n[mcp] Shutting down Watchbox MCP Server...');
+  console.log('\n[mcp] Shutting down AssBox MCP Server...');
   for (const session of streamableSessions.values()) {
     session.transport.close().catch(() => {});
   }
@@ -340,7 +340,7 @@ process.on('SIGTERM', shutdown);
 // ── Server Start ──────────────────────────────────────────────────────────────
 server.listen(PORT, HOST, () => {
   console.log('════════════════════════════════════════════════════════════════════');
-  console.log(`🎬 Watchbox MCP Server is running!`);
+  console.log(`🎬 AssBox MCP Server is running!`);
   console.log(`   Host:            http://${HOST}:${PORT}`);
   console.log(`   MCP Endpoint:    http://${HOST}:${PORT}/mcp (Streamable HTTP)`);
   console.log(`   SSE Endpoint:    http://${HOST}:${PORT}/sse (Server-Sent Events)`);

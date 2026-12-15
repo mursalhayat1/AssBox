@@ -10,7 +10,7 @@ export interface AuthenticatedMcpUser {
 }
 
 export class AuthenticationError extends Error {
-  constructor(message = 'A valid Watchbox OAuth access token is required.') {
+  constructor(message = 'A valid AssBox OAuth access token is required.') {
     super(message);
     this.name = 'AuthenticationError';
   }
@@ -35,7 +35,7 @@ function hasAudience(value: unknown, expected: string): boolean {
 
 export function createUserScopedSupabase(config: WatchboxConfig, accessToken: string): SupabaseClient {
   if (!config.supabaseUrl || !config.supabaseAnonKey) {
-    throw new Error('Watchbox Supabase runtime configuration is incomplete.');
+    throw new Error('AssBox Supabase runtime configuration is incomplete.');
   }
 
   return createClient(config.supabaseUrl, config.supabaseAnonKey, {

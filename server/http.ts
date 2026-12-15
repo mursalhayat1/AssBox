@@ -179,10 +179,10 @@ export async function handleMcpPost(
   try {
     if (!authorization) throw new AuthenticationError();
     ({ auth: authContext, supabase } = await authenticate(authorization, config));
-    if (!isReadClientAllowed(authContext.clientId, config)) throw new AuthenticationError('This OAuth client is not authorized for Watchbox access.');
+    if (!isReadClientAllowed(authContext.clientId, config)) throw new AuthenticationError('This OAuth client is not authorized for AssBox access.');
   } catch (error) {
-    if (!(error instanceof AuthenticationError)) console.warn('[watchbox-mcp] authentication verification failed');
-    sendJson(res, 401, { error: 'Unauthorized', message: 'A valid Watchbox OAuth access token is required.' }, {
+    if (!(error instanceof AuthenticationError)) console.warn('[assbox-mcp] authentication verification failed');
+    sendJson(res, 401, { error: 'Unauthorized', message: 'A valid AssBox OAuth access token is required.' }, {
       'WWW-Authenticate': challengeHeader(config, invalidToken),
     });
     return;
@@ -220,7 +220,7 @@ export async function handleMcpPost(
     await mcp.connect(transport);
     await transport.handleRequest(req as never, res as never, requestBody as never);
   } catch (error) {
-    console.warn('[watchbox-mcp] protocol request failed');
+    console.warn('[assbox-mcp] protocol request failed');
     if (!res.headersSent) sendJson(res, 500, { error: 'MCP request could not be completed.' });
     else if (!res.writableEnded) res.destroy();
     await transport.close().catch(() => undefined);
@@ -241,9 +241,9 @@ async function handleRestAction(
   try {
     if (!authorization) throw new AuthenticationError();
     ({ auth: authContext, supabase } = await authenticate(authorization, config));
-    if (!isReadClientAllowed(authContext.clientId, config)) throw new AuthenticationError('This OAuth client is not authorized for Watchbox access.');
+    if (!isReadClientAllowed(authContext.clientId, config)) throw new AuthenticationError('This OAuth client is not authorized for AssBox access.');
   } catch {
-    sendJson(res, 401, { error: 'Unauthorized', message: 'A valid Watchbox OAuth access token is required.' });
+    sendJson(res, 401, { error: 'Unauthorized', message: 'A valid AssBox OAuth access token is required.' });
     return;
   }
 
@@ -258,7 +258,7 @@ async function handleRestAction(
 
   const mcp = createWatchboxMcpServer(authContext, createRepository(supabase), { config, fetcher });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
-  const client = new Client({ name: 'watchbox-chatgpt-bridge', version: '1.0.0' });
+  const client = new Client({ name: 'assbox-chatgpt-bridge', version: '1.0.0' });
 
   try {
     await Promise.all([
@@ -302,7 +302,7 @@ export function createWatchboxHttpServer(options: HttpServerOptions = {}) {
     const pathname = new URL(req.url ?? '/', 'http://localhost').pathname;
 
     if (pathname === '/_app/health') {
-      sendJson(res, 200, { status: 'ok', service: 'watchbox', protocol: 'mcp' });
+      sendJson(res, 200, { status: 'ok', service: 'assbox', protocol: 'mcp' });
       return;
     }
 

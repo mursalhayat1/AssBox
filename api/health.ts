@@ -8,5 +8,5 @@ export default function handler(req: IncomingMessage, res: ServerResponse): void
     return;
   }
 
-  sendJson(res, 200, { status: 'ok', service: 'watchbox', protocol: 'mcp' });
+  sendJson(res, 200, { status: 'ok', service: 'assbox', protocol: 'mcp' });
 }

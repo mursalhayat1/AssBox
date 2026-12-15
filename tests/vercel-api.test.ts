@@ -2,10 +2,10 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { afterAll, describe, expect, it } from 'vitest';
 
 process.env.NODE_ENV = 'test';
-process.env.SUPABASE_URL = 'https://watchbox-fixture.supabase.co';
+process.env.SUPABASE_URL = 'https://assbox-fixture.supabase.co';
 process.env.SUPABASE_ANON_KEY = 'fixture-anon-key';
 process.env.TMDB_API_KEY = 'fixture-tmdb-key';
-process.env.MCP_PUBLIC_URL = 'https://watchbox.example.test';
+process.env.MCP_PUBLIC_URL = 'https://assbox.example.test';
 process.env.MCP_READ_CLIENT_IDS = 'reader-client,writer-client';
 process.env.MCP_WRITE_CLIENT_IDS = 'writer-client';
 
@@ -74,15 +74,15 @@ describe('Vercel API adapters', () => {
     const response = await request(protectedResource, '/.well-known/oauth-protected-resource/mcp');
     expect(response.status).toBe(200);
     expect(JSON.parse(response.text)).toMatchObject({
-      resource: 'https://watchbox.example.test/mcp',
-      authorization_servers: ['https://watchbox-fixture.supabase.co/auth/v1'],
+      resource: 'https://assbox.example.test/mcp',
+      authorization_servers: ['https://assbox-fixture.supabase.co/auth/v1'],
     });
   });
 
   it('serves the health endpoint', async () => {
     const response = await request(health, '/_app/health');
     expect(response.status).toBe(200);
-    expect(JSON.parse(response.text)).toMatchObject({ status: 'ok', service: 'watchbox', protocol: 'mcp' });
+    expect(JSON.parse(response.text)).toMatchObject({ status: 'ok', service: 'assbox', protocol: 'mcp' });
   });
 
   it('rejects non-POST MCP requests', async () => {

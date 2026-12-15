@@ -7,7 +7,7 @@ import { createWatchboxHttpServer } from '../server/http';
 
 describe('custom server security headers', () => {
   it('serves the SPA with CSP and applies HSTS only behind HTTPS', async () => {
-    const staticRoot = await mkdtemp(join(tmpdir(), 'watchbox-security-'));
+    const staticRoot = await mkdtemp(join(tmpdir(), 'assbox-security-'));
     let server: ReturnType<typeof createWatchboxHttpServer> | null = null;
 
     try {
@@ -17,14 +17,14 @@ describe('custom server security headers', () => {
         config: loadConfig({
           NODE_ENV: 'test',
           PORT: '0',
-          SUPABASE_URL: 'https://watchbox-fixture.supabase.co',
+          SUPABASE_URL: 'https://assbox-fixture.supabase.co',
           SUPABASE_ANON_KEY: 'fixture-anon-key',
-          MCP_PUBLIC_URL: 'https://watchbox.example.test',
+          MCP_PUBLIC_URL: 'https://assbox.example.test',
           MCP_READ_CLIENT_IDS: 'reader-client',
           MCP_WRITE_CLIENT_IDS: '',
         }),
         env: {
-          SUPABASE_URL: 'https://watchbox-fixture.supabase.co',
+          SUPABASE_URL: 'https://assbox-fixture.supabase.co',
           SUPABASE_ANON_KEY: 'fixture-anon-key',
         },
         staticRoot,

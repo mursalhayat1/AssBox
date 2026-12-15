@@ -52,12 +52,12 @@ function formatMcpResponse(result: ToolResult) {
 }
 
 /**
- * Creates and configures a Watchbox MCP server instance for an authenticated user.
+ * Creates and configures a AssBox MCP server instance for an authenticated user.
  */
 export function createWatchboxMcpServer(userId: string, db: SupabaseClient): McpServer {
   const server = new McpServer(
     {
-      name: 'watchbox-mcp',
+      name: 'assbox-mcp',
       version: '1.0.0',
     },
     {
@@ -95,7 +95,7 @@ export function createWatchboxMcpServer(userId: string, db: SupabaseClient): Mcp
     'get_title_details',
     'Get complete details for a specific movie or TV show, including genres, runtime, user rating, watch status, notes, favorite state, and episode progress.',
     {
-      id: z.string().uuid().optional().describe('Watchbox library item UUID'),
+      id: z.string().uuid().optional().describe('AssBox library item UUID'),
       tmdb_id: z.number().int().optional().describe('TMDB ID of the title'),
       media_type: z.enum(['movie', 'tv']).optional().describe('Required if using tmdb_id'),
     },
@@ -203,7 +203,7 @@ export function createWatchboxMcpServer(userId: string, db: SupabaseClient): Mcp
     'remove_from_watchlist',
     'Remove a title from the user\'s watchlist or library. Specify by library item UUID or tmdb_id + media_type.',
     {
-      id: z.string().uuid().optional().describe('Watchbox library item UUID'),
+      id: z.string().uuid().optional().describe('AssBox library item UUID'),
       tmdb_id: z.number().int().optional().describe('TMDB ID (alternative to id)'),
       media_type: z.enum(['movie', 'tv']).optional().describe('Required if using tmdb_id'),
     },
@@ -218,7 +218,7 @@ export function createWatchboxMcpServer(userId: string, db: SupabaseClient): Mcp
     'update_watch_status',
     'Update a title\'s watch status to "Watching", "Completed", "Plan to Watch", "On Hold", or "Dropped". Preserves your existing ratings, notes, and progress.',
     {
-      id: z.string().uuid().optional().describe('Watchbox library item UUID'),
+      id: z.string().uuid().optional().describe('AssBox library item UUID'),
       tmdb_id: z.number().int().optional().describe('TMDB ID (alternative to id)'),
       media_type: z.enum(['movie', 'tv']).optional().describe('Required if using tmdb_id'),
       status: z.enum(LIBRARY_STATUSES).describe('Target status: Watching, Completed, Plan to Watch, On Hold, or Dropped'),
@@ -234,7 +234,7 @@ export function createWatchboxMcpServer(userId: string, db: SupabaseClient): Mcp
     'update_rating',
     'Set or update the user\'s rating for a movie or TV show. Scale is 0.0 to 10.0 (supports decimals like 9.5). Pass null to clear rating.',
     {
-      id: z.string().uuid().optional().describe('Watchbox library item UUID'),
+      id: z.string().uuid().optional().describe('AssBox library item UUID'),
       tmdb_id: z.number().int().optional().describe('TMDB ID (alternative to id)'),
       media_type: z.enum(['movie', 'tv']).optional().describe('Required if using tmdb_id'),
       rating: z.number().min(0).max(10).nullable().describe('Rating from 0 to 10, or null to clear'),
@@ -248,9 +248,9 @@ export function createWatchboxMcpServer(userId: string, db: SupabaseClient): Mcp
   // ── 12. update_notes ────────────────────────────────────────────────────────
   server.tool(
     'update_notes',
-    'Create or update personal notes for a title in your Watchbox library. Pass null or empty string to clear notes.',
+    'Create or update personal notes for a title in your AssBox library. Pass null or empty string to clear notes.',
     {
-      id: z.string().uuid().optional().describe('Watchbox library item UUID'),
+      id: z.string().uuid().optional().describe('AssBox library item UUID'),
       tmdb_id: z.number().int().optional().describe('TMDB ID (alternative to id)'),
       media_type: z.enum(['movie', 'tv']).optional().describe('Required if using tmdb_id'),
       notes: z.string().nullable().describe('Note text, or null to clear notes'),
@@ -282,7 +282,7 @@ export function createWatchboxMcpServer(userId: string, db: SupabaseClient): Mcp
   // ── 14. manage_favorites ────────────────────────────────────────────────────
   server.tool(
     'manage_favorites',
-    'Add or remove a movie/TV series or an actor from your Watchbox favorites.',
+    'Add or remove a movie/TV series or an actor from your AssBox favorites.',
     {
       action: z.enum(['add', 'remove']).describe('Action: "add" or "remove"'),
       // Title favorite fields
@@ -330,7 +330,7 @@ export function createWatchboxMcpServer(userId: string, db: SupabaseClient): Mcp
   // ── 16. get_my_profile ──────────────────────────────────────────────────────
   server.tool(
     'get_my_profile',
-    'Get the authenticated user\'s Watchbox profile details (username, display name, avatar, bio).',
+    'Get the authenticated user\'s AssBox profile details (username, display name, avatar, bio).',
     {},
     async () => {
       const res = await getMyProfileTool(db, userId);
