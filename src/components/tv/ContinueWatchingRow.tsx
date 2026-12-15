@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+﻿import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getContinueWatching, type ContinueWatchingRow as CWRow } from '@/lib/supabase/episodeProgress';
@@ -65,12 +65,12 @@ export default function ContinueWatchingRow() {
           <h2 className="text-lg font-bold text-white">Continue Watching</h2>
           {!loading && (
             <span className="text-xs px-2 py-0.5 rounded-full font-medium"
-              style={{ background: 'rgba(6,182,212,0.15)', border: '1px solid rgba(6,182,212,0.25)', color: 'rgb(34,211,238)' }}>
+              style={{ background: 'rgba(160,172,186,0.15)', border: '1px solid rgba(160,172,186,0.25)', color: 'rgb(34,211,238)' }}>
               {items.length} {items.length === 1 ? 'show' : 'shows'}
             </span>
           )}
         </div>
-        {/* Arrow buttons — only on desktop */}
+        {/* Arrow buttons â€” only on desktop */}
         <div className="hidden md:flex items-center gap-1">
           <button onClick={() => scroll('left')} disabled={!canLeft}
             className="w-7 h-7 rounded-full flex items-center justify-center transition-all disabled:opacity-20 hover:bg-white/10"
@@ -119,7 +119,7 @@ export default function ContinueWatchingRow() {
                   {/* Gradient overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
-                  {/* Play button — appears on hover */}
+                  {/* Play button â€” appears on hover */}
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                     <div className="w-11 h-11 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30">
                       <Play className="w-5 h-5 text-white fill-white" />
@@ -144,8 +144,8 @@ export default function ContinueWatchingRow() {
                       S{item.season_number} E{item.episode_number}
                       {hasProgress && (
                         <span className="ml-1 text-white/35">
-                          · {fmtProgress(item.position_secs, item.duration_secs)}
-                          {item.duration_secs > 0 && ` · ${fmtTime(item.duration_secs - item.position_secs)} left`}
+                          Â· {fmtProgress(item.position_secs, item.duration_secs)}
+                          {item.duration_secs > 0 && ` Â· ${fmtTime(item.duration_secs - item.position_secs)} left`}
                         </span>
                       )}
                     </p>

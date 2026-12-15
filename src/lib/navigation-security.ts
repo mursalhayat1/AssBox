@@ -1,4 +1,4 @@
-const PROVIDER_ORIGINS = new Set([
+﻿const PROVIDER_ORIGINS = new Set([
   'https://nxsha.space',
   'https://screenscape.me',
   'https://cinextream.cc',
@@ -120,7 +120,7 @@ export function installNavigationProtection(): () => void {
     const authorizedPopup = safeUrl ? authorizedPopupDestinations.delete(safeUrl.href) : false;
     const sameOriginSelfNavigation = safeUrl?.origin === window.location.origin && selfNavigation;
     if (!safeUrl || (!sameOriginSelfNavigation && !authorizedPopup)) {
-      console.warn('WatchBox blocked an untrusted popup destination.');
+      console.warn('AssBox blocked an untrusted popup destination.');
       return null;
     }
     return originalOpen.call(
@@ -152,7 +152,7 @@ export function installNavigationProtection(): () => void {
     }
     event.preventDefault();
     event.stopImmediatePropagation();
-    console.warn('WatchBox blocked an untrusted navigation destination.');
+    console.warn('AssBox blocked an untrusted navigation destination.');
   };
 
   Object.defineProperty(window, 'open', {

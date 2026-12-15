@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+﻿import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import AdminLayout from '@/components/admin/AdminLayout';
@@ -44,14 +44,14 @@ function SettingsSection({ title, description, rows }: { title: string; descript
 export default function AdminSettingsPage() {
   const supabaseUrl = publicRuntimeConfig.supabaseUrl ?? '';
   const siteUrl     = publicRuntimeConfig.siteUrl ?? window.location.origin;
-  const appId       = publicRuntimeConfig.appId ?? '—';
+  const appId       = publicRuntimeConfig.appId ?? 'â€”';
   const tmdbKey     = publicRuntimeConfig.tmdbApiKey ?? '';
 
   return (
     <AdminLayout title="Settings" breadcrumbs={[{ label: 'Settings' }]}>
       <div className="max-w-2xl space-y-5">
         <p className="text-xs text-muted-foreground">
-          This page shows actual WatchBox configuration. Secrets and API keys are never displayed.
+          This page shows actual AssBox configuration. Secrets and API keys are never displayed.
           To change environment variables, update your deployment configuration.
         </p>
 
@@ -69,8 +69,8 @@ export default function AdminSettingsPage() {
           title="Supabase"
           description="Backend database and auth configuration"
           rows={[
-            { label: 'Supabase URL',        value: supabaseUrl.replace('https://', '').slice(0, 40) + '…' },
-            { label: 'Anon Key',            value: '•••••',    sensitive: true  },
+            { label: 'Supabase URL',        value: supabaseUrl.replace('https://', '').slice(0, 40) + 'â€¦' },
+            { label: 'Anon Key',            value: 'â€¢â€¢â€¢â€¢â€¢',    sensitive: true  },
             { label: 'Auth',                value: 'Supabase Auth (email + OAuth)', badge: 'Enabled' },
             { label: 'Storage',             value: 'Supabase Storage', badge: 'Enabled' },
             { label: 'RLS',                 value: 'Row-Level Security on all tables', badge: 'Active' },
@@ -81,7 +81,7 @@ export default function AdminSettingsPage() {
           title="Content / APIs"
           description="Third-party content sources"
           rows={[
-            { label: 'TMDB API Key',        value: '•••••',    sensitive: true  },
+            { label: 'TMDB API Key',        value: 'â€¢â€¢â€¢â€¢â€¢',    sensitive: true  },
             { label: 'TMDB API Key Status', value: tmdbKey ? 'Configured' : 'Missing', badge: tmdbKey ? 'OK' : 'Missing' },
             { label: 'TMDB Image CDN',      value: 'https://image.tmdb.org/t/p/' },
           ]}

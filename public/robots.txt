@@ -1,22 +1,19 @@
+# AssBox robots policy
+# Public discovery/marketing pages may be indexed.
+# Private, user-specific areas are disallowed and also send noindex meta.
+
 User-agent: *
 Allow: /
-Allow: /detail/
-Allow: /person/
-Allow: /discover
-Allow: /for-you
-Allow: /search
 
-# Private user areas — do not index
+# Private / authenticated surfaces
 Disallow: /library
+Disallow: /for-you
 Disallow: /stats
 Disallow: /onboarding
+Disallow: /oauth/
 Disallow: /auth/
-Disallow: /login
 Disallow: /admin/
+Disallow: /connect
+Disallow: /sb/
 
-# Prevent low-value filter/pagination URLs from being indexed
-Disallow: /*?*page=
-Disallow: /*?*sort=
-Disallow: /*?*filter=
-
-Sitemap: https://watchbox.app/sitemap.xml
+Sitemap: https://assbox.vercel.app/sitemap.xml

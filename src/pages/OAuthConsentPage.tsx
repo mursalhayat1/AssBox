@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Check, Loader2, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
@@ -69,9 +69,9 @@ export default function OAuthConsentPage() {
         if (!active) return;
         setDetails(consent);
         setPermissions(access);
-        if (!access.read) setError('This registered client is not enabled for Watchbox read access. Contact the Watchbox administrator.');
+        if (!access.read) setError('This registered client is not enabled for AssBox read access. Contact the AssBox administrator.');
       } catch {
-        if (active) setError('We could not verify this authorization request. Check that you are signed into the correct Watchbox account, then return to your AI client and try again.');
+        if (active) setError('We could not verify this authorization request. Check that you are signed into the correct AssBox account, then return to your AI client and try again.');
       } finally {
         if (active) setLoading(false);
       }
@@ -94,7 +94,7 @@ export default function OAuthConsentPage() {
       if (!redirect) throw new Error('invalid_redirect');
       window.location.assign(redirect);
     } catch {
-      setError('Watchbox could not finish this authorization. Return to your AI client and try again.');
+      setError('AssBox could not finish this authorization. Return to your AI client and try again.');
       setSubmitting(null);
     }
   }
@@ -104,8 +104,8 @@ export default function OAuthConsentPage() {
       <PageMeta seo={noindexMetadata('Connect an AI client', '/oauth/consent')} />
       <div className="mx-auto w-full max-w-xl">
         <div className="mb-6 flex items-center justify-center gap-2 text-sm font-semibold tracking-wide text-foreground">
-          <img src="/images/logo/logo-glass.png" alt="" className="h-6 w-6 shrink-0" />
-          WatchBox
+          <img src="/brand/assbox-icon.png" alt="" width={24} height={24} className="h-6 w-6 shrink-0 object-contain" />
+          AssBox
         </div>
         <Card className="border-border/70 shadow-xl">
           <CardHeader className="space-y-3">
@@ -113,11 +113,11 @@ export default function OAuthConsentPage() {
               <ShieldCheck className="h-6 w-6" />
             </div>
             <CardTitle>Connect an AI client</CardTitle>
-            <CardDescription>Review the app identity and access Watchbox is asking you to authorize.</CardDescription>
+            <CardDescription>Review the app identity and access AssBox is asking you to authorize.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             {loading ? (
-              <div className="flex items-center gap-3 py-6 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Verifying the OAuth request…</div>
+              <div className="flex items-center gap-3 py-6 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Verifying the OAuth requestâ€¦</div>
             ) : error && !details ? (
               <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm" role="alert">
                 <div className="mb-2 flex items-center gap-2 font-medium text-destructive"><AlertCircle className="h-4 w-4" />Authorization could not be verified</div>
@@ -134,22 +134,22 @@ export default function OAuthConsentPage() {
 
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-sm font-semibold">Watchbox permissions</p>
+                    <p className="text-sm font-semibold">AssBox permissions</p>
                     <Badge variant={permissions.write ? 'default' : 'secondary'}>{permissions.write ? 'Read and write' : 'Read only'}</Badge>
                   </div>
                   <ul className="space-y-2 text-sm text-muted-foreground">
                     <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />Read your library, watchlist, favorites, ratings, notes and episode progress.</li>
                     {permissions.write && <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />Add titles and update status, ratings, notes and episode progress.</li>}
                     {permissions.write && <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />Remove a single watchlist title only when that specific action is explicitly confirmed.</li>}
-                    <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />The client cannot access other Watchbox accounts; your account identity is verified by Supabase.</li>
+                    <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />The client cannot access other AssBox accounts; your account identity is verified by Supabase.</li>
                   </ul>
-                  {permissions.write && <p className="text-xs text-muted-foreground">Write access is enabled for this registered client by Watchbox’s server configuration. A read-only client cannot make changes.</p>}
+                  {permissions.write && <p className="text-xs text-muted-foreground">Write access is enabled for this registered client by AssBoxâ€™s server configuration. A read-only client cannot make changes.</p>}
                 </div>
 
                 <div className="space-y-1 rounded-lg bg-muted/30 p-3 text-xs text-muted-foreground">
-                  <p className="font-medium text-foreground">Signed in as {user?.email ?? 'your Watchbox account'}</p>
+                  <p className="font-medium text-foreground">Signed in as {user?.email ?? 'your AssBox account'}</p>
                   {details.scope && <p>Identity scopes: {details.scope}</p>}
-                  <p>Approving allows this client to use your Watchbox account until you revoke its access from your authentication settings.</p>
+                  <p>Approving allows this client to use your AssBox account until you revoke its access from your authentication settings.</p>
                 </div>
 
                 {error && <p className="text-sm text-destructive" role="alert">{error}</p>}

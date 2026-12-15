@@ -1,20 +1,22 @@
 /**
- * SEO utility library for WatchBox
+ * SEO utility library for AssBox
  * Generates dynamic metadata for movies, TV shows, people, genres, and pages.
  *
- * Architecture note: WatchBox is a Vite + React CSR SPA using react-helmet-async.
+ * Architecture note: AssBox is a Vite + React CSR SPA using react-helmet-async.
  * All metadata is injected into <head> at runtime via Helmet.
  * TMDB API key lives only in VITE_TMDB_API_KEY — never exposed in meta tags.
+ * Brand strings flow from src/lib/brand.ts.
  */
 
 import type { MovieDetails, PersonDetails } from '@/services/tmdb';
 import { publicRuntimeConfig } from '@/lib/runtime-config';
+import { BRAND } from '@/lib/brand';
 
 // ── Site constants ─────────────────────────────────────────────────────────────
-export const SITE_NAME = 'WatchBox';
-export const SITE_DESCRIPTION =
-  'Discover, track, and organise movies and TV shows you love. Explore trending titles, browse by genre, and build your personal watchlist on WatchBox.';
-export const SITE_URL = publicRuntimeConfig.siteUrl ?? '';
+export const SITE_NAME = BRAND.name;
+export const SITE_DESCRIPTION = BRAND.seoDescription;
+export const SITE_URL =
+  publicRuntimeConfig.siteUrl?.replace(/\/$/, '') || BRAND.siteUrl;
 
 /** Absolute fallback OG image (served from /public) */
 export const FALLBACK_OG_IMAGE = `${SITE_URL}/images/og-fallback.jpg`;
@@ -295,7 +297,7 @@ export function generateGenreMetadata(
     mediaType === 'movie' ? 'Movies' : mediaType === 'tv' ? 'TV Shows' : 'Movies & TV Shows';
   const fullTitle = `${genreName} ${typeLabel} – ${SITE_NAME}`;
   const description = truncate(
-    `Browse the best ${genreName.toLowerCase()} ${typeLabel.toLowerCase()} on WatchBox. Discover trending titles, hidden gems, and top-rated picks updated regularly.`,
+    `Browse the best ${genreName.toLowerCase()} ${typeLabel.toLowerCase()} on ${SITE_NAME}. Discover trending titles, hidden gems, and top-rated picks updated regularly.`,
     200,
   );
 
@@ -322,7 +324,7 @@ export function generateGenreMetadata(
 // ── Homepage metadata ──────────────────────────────────────────────────────────
 
 export function generateHomepageMetadata(): PageSeoData {
-  const title = `${SITE_NAME} – Discover Movies & TV Shows`;
+  const title = `${SITE_NAME} — Movies & TV Shows`;
   const description = SITE_DESCRIPTION;
 
   const jsonLd: Record<string, unknown> = {
@@ -330,7 +332,13 @@ export function generateHomepageMetadata(): PageSeoData {
     '@type': 'WebSite',
     name: SITE_NAME,
     url: SITE_URL,
-    description,
+    description: BRAND.description,
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: `${SITE_URL}${BRAND.logo}`,
+    },
     potentialAction: {
       '@type': 'SearchAction',
       target: {
@@ -346,7 +354,7 @@ export function generateHomepageMetadata(): PageSeoData {
     description,
     canonical: canonicalUrl('/'),
     ogImage: FALLBACK_OG_IMAGE,
-    ogImageAlt: `${SITE_NAME} – Discover Movies & TV Shows`,
+    ogImageAlt: `${SITE_NAME} — Movies & TV Shows`,
     ogType: 'website',
     robots: 'index, follow',
     jsonLd,

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+﻿import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import PageMeta from '@/components/common/PageMeta';
 import { noindexMetadata } from '@/lib/seo';
@@ -19,7 +19,7 @@ import { useLibrary } from '@/hooks/useLibrary';
 import { tmdbImageUrl } from '@/services/tmdb';
 import type { LibraryItem } from '@/lib/libraryApi';
 
-// ── colour palette ────────────────────────────────────────────────────────────
+// â”€â”€ colour palette â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const STATUS_COLORS: Record<string, string> = {
   'Watching':      '#3b82f6',
   'Completed':     '#22c55e',
@@ -36,7 +36,7 @@ const STATUS_ICONS: Record<string, React.ElementType> = {
 };
 const CHART_COLORS = ['#06b6d4','#3b82f6','#a855f7','#f59e0b','#22c55e','#ef4444','#ec4899','#10b981'];
 
-// ── sub-components ────────────────────────────────────────────────────────────
+// â”€â”€ sub-components â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function StatCard({ label, value, icon: Icon, color }: {
   label: string; value: number | string;
   icon: React.ElementType; color?: string;
@@ -54,7 +54,7 @@ function StatCard({ label, value, icon: Icon, color }: {
   );
 }
 
-// ── activity heatmap (past 12 months) ─────────────────────────────────────────
+// â”€â”€ activity heatmap (past 12 months) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function ActivityHeatmap({ items }: { items: LibraryItem[] }) {
   const today = new Date();
   const startDate = new Date(today);
@@ -69,7 +69,7 @@ function ActivityHeatmap({ items }: { items: LibraryItem[] }) {
     return map;
   }, [items]);
 
-  // Build a 53×7 grid (ISO weeks × days)
+  // Build a 53Ã—7 grid (ISO weeks Ã— days)
   const weeks = useMemo(() => {
     const result: { date: string; count: number }[][] = [];
     const cur = new Date(startDate);
@@ -126,7 +126,7 @@ function ActivityHeatmap({ items }: { items: LibraryItem[] }) {
   );
 }
 
-// ── top-rated list ─────────────────────────────────────────────────────────────
+// â”€â”€ top-rated list â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function TopRatedList({ items }: { items: LibraryItem[] }) {
   const sorted = useMemo(() =>
     [...items].sort((a, b) => b.vote_average - a.vote_average).slice(0, 6),
@@ -165,7 +165,7 @@ function TopRatedList({ items }: { items: LibraryItem[] }) {
   );
 }
 
-// ── main page ─────────────────────────────────────────────────────────────────
+// â”€â”€ main page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export default function StatsPage() {
   const { user, profile, signOut } = useAuth();
   const navigate = useNavigate();
@@ -180,7 +180,7 @@ export default function StatsPage() {
   const displayName = providerName || getDisplayName(profile);
   const avatarUrl   = getAvatarUrl(profile);
 
-  // ── computed stats ──────────────────────────────────────────────────────────
+  // â”€â”€ computed stats â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const total      = items.length;
   const byStatus   = useMemo(() => {
     const m: Record<string, number> = {};
@@ -223,7 +223,7 @@ export default function StatsPage() {
           </p>
           <Link to="/login"
             className="px-6 py-2.5 rounded-xl text-sm font-semibold text-white"
-            style={{ background: 'linear-gradient(135deg,hsl(189,70%,32%),hsl(189,80%,22%))' }}>
+            style={{ background: 'linear-gradient(135deg,hsl(214,10%,42%),hsl(220,12%,26%))' }}>
             Sign In
           </Link>
         </div>
@@ -238,7 +238,7 @@ export default function StatsPage() {
 
       <main className="flex-1 max-w-screen-xl mx-auto w-full px-4 md:px-8 pt-24 pb-20 md:pb-16">
 
-        {/* ── Profile header ─────────────────────────────────────────────── */}
+        {/* â”€â”€ Profile header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
         <div className="flex items-center justify-between gap-4 mb-8 flex-wrap">
           <div className="flex items-center gap-4">
             <div className="relative w-14 h-14 rounded-full overflow-hidden shrink-0"
@@ -275,13 +275,13 @@ export default function StatsPage() {
           </button>
         </div>
 
-        {/* ── Section heading ─────────────────────────────────────────────── */}
+        {/* â”€â”€ Section heading â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
         <div className="flex items-center gap-2 mb-6">
-          <TrendingUp className="w-5 h-5 text-cyan-400" />
+          <TrendingUp className="w-5 h-5 text-slate-300" />
           <h2 className="text-lg font-bold text-white">Stats &amp; Insights</h2>
         </div>
 
-        {/* ── Summary stat cards ──────────────────────────────────────────── */}
+        {/* â”€â”€ Summary stat cards â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
         <div className="grid grid-cols-3 md:grid-cols-6 gap-3 mb-8">
           <StatCard label="Total"          value={total}                          icon={BookOpen}     color="#06b6d4" />
           <StatCard label="Watching"       value={byStatus['Watching'] ?? 0}      icon={Eye}          color="#3b82f6" />
@@ -307,7 +307,7 @@ export default function StatsPage() {
 
         {!loading && total > 0 && (
           <>
-            {/* ── Movies vs TV + Rating Distribution ──────────────────────── */}
+            {/* â”€â”€ Movies vs TV + Rating Distribution â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
 
               {/* Media type breakdown */}
@@ -316,12 +316,12 @@ export default function StatsPage() {
                 <h3 className="text-sm font-semibold text-white mb-4">Media Type</h3>
                 <div className="flex items-center gap-6">
                   <div className="flex flex-col items-center gap-1">
-                    <Film className="w-8 h-8 text-cyan-400" />
+                    <Film className="w-8 h-8 text-slate-300" />
                     <span className="text-2xl font-bold text-white">{movieCount}</span>
                     <span className="text-xs text-white/40">Movies</span>
                   </div>
                   <div className="flex-1 h-2 rounded-full overflow-hidden bg-white/8">
-                    <div className="h-full bg-cyan-500 rounded-full transition-all"
+                    <div className="h-full bg-slate-300 rounded-full transition-all"
                       style={{ width: total > 0 ? `${(movieCount / total) * 100}%` : '0%' }} />
                   </div>
                   <div className="flex flex-col items-center gap-1">
@@ -353,7 +353,7 @@ export default function StatsPage() {
               </div>
             </div>
 
-            {/* ── Library status donut + Top Rated ────────────────────────── */}
+            {/* â”€â”€ Library status donut + Top Rated â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
 
               {/* Status donut */}
@@ -385,7 +385,7 @@ export default function StatsPage() {
               </div>
             </div>
 
-            {/* ── Status breakdown row ─────────────────────────────────────── */}
+            {/* â”€â”€ Status breakdown row â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
               {Object.entries(STATUS_COLORS).map(([status, color]) => {
                 const Icon = STATUS_ICONS[status] ?? BookOpen;
@@ -403,7 +403,7 @@ export default function StatsPage() {
               })}
             </div>
 
-            {/* ── Activity heatmap ─────────────────────────────────────────── */}
+            {/* â”€â”€ Activity heatmap â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
             <div className="mb-4">
               <ActivityHeatmap items={items} />
             </div>

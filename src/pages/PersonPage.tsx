@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+﻿import { useState, useRef, useCallback, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Heart, MapPin, Calendar, User, ExternalLink, Film, Tv, ChevronLeft, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
@@ -14,7 +14,7 @@ import PageMeta from '@/components/common/PageMeta';
 import { generatePersonMetadata } from '@/lib/seo';
 import { formatDate } from '@/lib/format-date';
 
-// ── helpers ───────────────────────────────────────────────────────────────────
+// â”€â”€ helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function calcAge(birthday: string, deathday?: string | null) {
   const end = deathday ? new Date(deathday) : new Date();
   const birth = new Date(birthday);
@@ -35,7 +35,7 @@ function fmtDate(d: string) {
   return formatDate(d);
 }
 
-// ── Credit card in filmography grid ──────────────────────────────────────────
+// â”€â”€ Credit card in filmography grid â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function CreditCard({ credit }: { credit: PersonCredit }) {
   const title = credit.title ?? credit.name ?? 'Unknown';
   const year = (credit.release_date ?? credit.first_air_date ?? '').slice(0, 4);
@@ -77,7 +77,7 @@ function CreditCard({ credit }: { credit: PersonCredit }) {
   );
 }
 
-// ── Liquid-glass surface for scroll arrows ────────────────────────────────────
+// â”€â”€ Liquid-glass surface for scroll arrows â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const glassArrow: React.CSSProperties = {
   backdropFilter: 'blur(20px) saturate(180%)',
   WebkitBackdropFilter: 'blur(20px) saturate(180%)',
@@ -86,7 +86,7 @@ const glassArrow: React.CSSProperties = {
   boxShadow: '0 4px 24px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.28)',
 };
 
-// ── "Known For" horizontal row — large landscape cards ────────────────────────
+// â”€â”€ "Known For" horizontal row â€” large landscape cards â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function KnownForRow({ credits }: { credits: PersonCredit[] }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canLeft, setCanLeft] = useState(false);
@@ -121,7 +121,7 @@ function KnownForRow({ credits }: { credits: PersonCredit[] }) {
 
       {/* Hover-reveal side arrows */}
       <div className="relative group/kfr">
-        {/* ← Left */}
+        {/* â† Left */}
         <button
           onClick={() => scroll('left')} disabled={!canLeft} aria-label="Scroll left"
           className="absolute left-0 top-0 bottom-0 z-10 w-14 flex items-center justify-center
@@ -134,7 +134,7 @@ function KnownForRow({ credits }: { credits: PersonCredit[] }) {
           </div>
         </button>
 
-        {/* Scroll row — large landscape cards matching the reference */}
+        {/* Scroll row â€” large landscape cards matching the reference */}
         <div ref={scrollRef} onScroll={onScroll}
           className="flex gap-4 overflow-x-auto hide-scrollbar pb-2">
           {featured.map(credit => {
@@ -147,7 +147,7 @@ function KnownForRow({ credits }: { credits: PersonCredit[] }) {
                 to={`/detail/${credit.media_type}/${credit.id}`}
                 className="shrink-0 w-[200px] md:w-[240px] group"
               >
-                {/* Poster — 2:3 portrait, large */}
+                {/* Poster â€” 2:3 portrait, large */}
                 <div className="relative w-full rounded-2xl overflow-hidden border border-white/10"
                   style={{ aspectRatio: '2/3', background: 'rgba(255,255,255,0.06)' }}>
                   {poster && (
@@ -177,7 +177,7 @@ function KnownForRow({ credits }: { credits: PersonCredit[] }) {
           <div className="shrink-0 w-4 md:w-6" aria-hidden="true" />
         </div>
 
-        {/* → Right */}
+        {/* â†’ Right */}
         <button
           onClick={() => scroll('right')} disabled={!canRight} aria-label="Scroll right"
           className="absolute right-0 top-0 bottom-0 z-10 w-14 flex items-center justify-center
@@ -194,14 +194,14 @@ function KnownForRow({ credits }: { credits: PersonCredit[] }) {
   );
 }
 
-// ── Loading skeleton ──────────────────────────────────────────────────────────
+// â”€â”€ Loading skeleton â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function LoadingSkeleton() {
   return (
-    <div className="relative min-h-screen bg-[#050a0e] flex flex-col overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#050506] flex flex-col overflow-x-hidden">
       <div className="fixed inset-0 z-0 pointer-events-none">
-        <Silk color="#0e7490" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
+        <Silk color="#4a5562" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
         <div className="absolute inset-0" style={{
-          background: 'linear-gradient(160deg, rgba(0,18,26,0.82) 0%, rgba(0,12,20,0.88) 40%, rgba(0,8,16,0.92) 100%)',
+          background: 'linear-gradient(160deg, rgba(8,9,11,0.82) 0%, rgba(6,7,9,0.88) 40%, rgba(5,5,6,0.92) 100%)',
         }} />
       </div>
       <div className="relative z-10 flex flex-col min-h-screen">
@@ -222,7 +222,7 @@ function LoadingSkeleton() {
   );
 }
 
-// ── Main ──────────────────────────────────────────────────────────────────────
+// â”€â”€ Main â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export default function PersonPage() {
   const { id } = useParams<{ id: string }>();
   const personId = Number(id);
@@ -267,11 +267,11 @@ export default function PersonPage() {
 
   if (error || !person) {
     return (
-      <div className="relative min-h-screen bg-[#050a0e] flex flex-col overflow-x-hidden">
+      <div className="relative min-h-screen bg-[#050506] flex flex-col overflow-x-hidden">
         <div className="fixed inset-0 z-0 pointer-events-none">
-          <Silk color="#0e7490" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
+          <Silk color="#4a5562" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
           <div className="absolute inset-0" style={{
-            background: 'linear-gradient(160deg, rgba(0,18,26,0.82) 0%, rgba(0,12,20,0.88) 40%, rgba(0,8,16,0.92) 100%)',
+            background: 'linear-gradient(160deg, rgba(8,9,11,0.82) 0%, rgba(6,7,9,0.88) 40%, rgba(5,5,6,0.92) 100%)',
           }} />
         </div>
         <div className="relative z-10 flex flex-col min-h-screen">
@@ -279,7 +279,7 @@ export default function PersonPage() {
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center space-y-3">
               <p className="text-white/60 text-lg">Could not load this person.</p>
-              <Link to="/" className="text-white/40 hover:text-white text-sm underline">← Go back home</Link>
+              <Link to="/" className="text-white/40 hover:text-white text-sm underline">â† Go back home</Link>
             </div>
           </div>
         </div>
@@ -287,7 +287,7 @@ export default function PersonPage() {
     );
   }
 
-  // Filmography — deduplicate by id, sort by date desc
+  // Filmography â€” deduplicate by id, sort by date desc
   const allCredits: PersonCredit[] = [
     ...(person.combined_credits?.cast ?? []),
     ...(person.combined_credits?.crew ?? []),
@@ -318,40 +318,40 @@ export default function PersonPage() {
   // Bio truncation
   const BIO_LIMIT = 400;
   const shortBio = person.biography.length > BIO_LIMIT
-    ? person.biography.slice(0, BIO_LIMIT) + '…'
+    ? person.biography.slice(0, BIO_LIMIT) + 'â€¦'
     : person.biography;
 
   const seo = generatePersonMetadata(person, `/person/${person.id}`);
 
   return (
-    <div className="relative min-h-screen bg-[#050a0e] flex flex-col overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#050506] flex flex-col overflow-x-hidden">
       <PageMeta seo={seo} />
       <GlassFilterDef />
 
-      {/* ── Silk background — same as HomePage / DiscoverPage ── */}
+      {/* â”€â”€ Silk background â€” same as HomePage / DiscoverPage â”€â”€ */}
       <div className="fixed inset-0 z-0 pointer-events-none">
-        <Silk color="#0e7490" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
+        <Silk color="#4a5562" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
         <div className="absolute inset-0" style={{
-          background: 'linear-gradient(160deg, rgba(0,18,26,0.82) 0%, rgba(0,12,20,0.88) 40%, rgba(0,8,16,0.92) 100%)',
+          background: 'linear-gradient(160deg, rgba(8,9,11,0.82) 0%, rgba(6,7,9,0.88) 40%, rgba(5,5,6,0.92) 100%)',
         }} />
         {/* Subtle teal glow top-left */}
         <div className="absolute top-0 left-0 w-[500px] h-[350px] pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(14,116,144,0.18) 0%, transparent 70%)' }} />
+          style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(120,132,148,0.18) 0%, transparent 70%)' }} />
       </div>
 
-      {/* ── Page content ── */}
+      {/* â”€â”€ Page content â”€â”€ */}
       <div className="relative z-10 flex flex-col min-h-screen">
         <Navbar />
 
         <main className="flex-1 px-4 md:px-8 py-6 w-full max-w-screen-xl mx-auto">
 
-          {/* ← Back */}
+          {/* â† Back */}
           <Link to={-1 as unknown as string}
             className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white/90 transition-colors mb-6">
             <ArrowLeft className="w-4 h-4" /> Back
           </Link>
 
-          {/* ── Hero row: photo + bio info ── */}
+          {/* â”€â”€ Hero row: photo + bio info â”€â”€ */}
           <div className="flex flex-col md:flex-row gap-6 md:gap-8 mb-10">
 
             {/* Profile photo */}
@@ -445,7 +445,7 @@ export default function PersonPage() {
                       <p className="text-[10px] uppercase tracking-widest text-white/35 mb-0.5">IMDb</p>
                       <a href={`https://www.imdb.com/name/${imdbId}`} target="_blank" rel="noopener noreferrer"
                         className="text-white/80 text-sm hover:text-white transition-colors">
-                        {imdbId} ↗
+                        {imdbId} â†—
                       </a>
                     </div>
                   </div>
@@ -486,10 +486,10 @@ export default function PersonPage() {
             </div>
           </div>
 
-          {/* ── Known For — featured horizontal row ── */}
+          {/* â”€â”€ Known For â€” featured horizontal row â”€â”€ */}
           <KnownForRow credits={dedupedCredits} />
 
-          {/* ── Filmography ── */}
+          {/* â”€â”€ Filmography â”€â”€ */}
           <section>
             {/* Section header */}
             <div className="flex items-center justify-between mb-5">
@@ -523,7 +523,7 @@ export default function PersonPage() {
               </div>
             </div>
 
-            {/* Grid — same card size as media cards: ~160px mobile, ~185px desktop */}
+            {/* Grid â€” same card size as media cards: ~160px mobile, ~185px desktop */}
             <div className="grid gap-4"
               style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))' }}>
               {filteredCredits.map(credit => (

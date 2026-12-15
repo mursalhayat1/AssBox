@@ -1,36 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <!-- Core public pages -->
   <url>
-    <loc>https://watchbox.app/</loc>
+    <loc>https://assbox.vercel.app/</loc>
     <changefreq>daily</changefreq>
-    <priority>1.0</priority>
+    <priority>1.0</priority>>
   </url>
   <url>
-    <loc>https://watchbox.app/discover</loc>
+    <loc>https://assbox.vercel.app/discover</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://watchbox.app/for-you</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
+    <loc>https://assbox.vercel.app/about</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://watchbox.app/search</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
+    <loc>https://assbox.vercel.app/privacy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
-
-  <!--
-    Dynamic movie, TV show, and person pages are not enumerated here because
-    WatchBox uses TMDB data fetched at runtime. Search engines will discover
-    individual detail pages through internal links on the homepage, discover
-    page, and carousel rows. For large-scale sitemap coverage, generate a
-    server-side sitemap index via a Supabase Edge Function or build-time script
-    that iterates your library's tmdb_ids. See RECOMMENDED NEXT STEPS in the
-    SEO implementation report.
-  -->
-
+  <url>
+    <loc>https://assbox.vercel.app/terms</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://assbox.vercel.app/user-agreement</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
 </urlset>

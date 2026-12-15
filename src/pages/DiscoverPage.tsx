@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+﻿import { useState, useCallback, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Search, X, SlidersHorizontal, ChevronDown, ChevronUp,
@@ -21,7 +21,7 @@ import {
 import PageMeta from '@/components/common/PageMeta';
 import { generateStaticMetadata } from '@/lib/seo';
 
-// ── Types ─────────────────────────────────────────────────────────────────────
+// â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 type ContentType = 'all' | 'movies' | 'series' | 'anime';
 interface Filters {
   genre: string;
@@ -32,7 +32,7 @@ interface Filters {
 }
 const EMPTY_FILTERS: Filters = { genre: '', country: '', provider: '', year: '', sortBy: 'hottest' };
 
-// ── Static data ───────────────────────────────────────────────────────────────
+// â”€â”€ Static data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const PROVIDERS = [
   { value: '8',   label: 'Netflix' },
   { value: '9',   label: 'Prime Video' },
@@ -69,7 +69,7 @@ const SORT_OPTIONS = [
   { value: 'popularity.desc',   label: 'Trending' },
 ];
 
-// ── Glass pill chip ───────────────────────────────────────────────────────────
+// â”€â”€ Glass pill chip â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function Chip({ active, onClick, children }: {
   active: boolean; onClick: () => void; children: React.ReactNode;
 }) {
@@ -91,7 +91,7 @@ function Chip({ active, onClick, children }: {
   );
 }
 
-// ── Filter panel ──────────────────────────────────────────────────────────────
+// â”€â”€ Filter panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 interface FilterPanelProps {
   open: boolean;
   filters: Filters;
@@ -148,7 +148,7 @@ function FilterPanel({ open, filters, setFilter, onReset, movieGenres, tvGenres,
       <div className={sectionCls} style={sectionStyle}>
         <div className={headerCls} onClick={() => toggle('country')}>
           <span className="flex items-center gap-2 text-sm font-semibold text-white">
-            <span className="w-4 h-4 text-white/50 text-base leading-none">🌐</span> Country
+            <span className="w-4 h-4 text-white/50 text-base leading-none">ðŸŒ</span> Country
           </span>
           {expanded.country ? <ChevronUp className="w-4 h-4 text-white/40" /> : <ChevronDown className="w-4 h-4 text-white/40" />}
         </div>
@@ -188,7 +188,7 @@ function FilterPanel({ open, filters, setFilter, onReset, movieGenres, tvGenres,
       <div className={sectionCls} style={sectionStyle}>
         <div className={headerCls} onClick={() => toggle('year')}>
           <span className="flex items-center gap-2 text-sm font-semibold text-white">
-            <span className="w-4 h-4 text-white/50 text-base leading-none">📅</span> Year
+            <span className="w-4 h-4 text-white/50 text-base leading-none">ðŸ“…</span> Year
           </span>
           {expanded.year ? <ChevronUp className="w-4 h-4 text-white/40" /> : <ChevronDown className="w-4 h-4 text-white/40" />}
         </div>
@@ -208,7 +208,7 @@ function FilterPanel({ open, filters, setFilter, onReset, movieGenres, tvGenres,
       <div className={sectionCls} style={sectionStyle}>
         <div className={headerCls} onClick={() => toggle('sort')}>
           <span className="flex items-center gap-2 text-sm font-semibold text-white">
-            <span className="w-4 h-4 text-white/50 text-base leading-none">↕</span> Sort by
+            <span className="w-4 h-4 text-white/50 text-base leading-none">â†•</span> Sort by
           </span>
           {expanded.sort ? <ChevronUp className="w-4 h-4 text-white/40" /> : <ChevronDown className="w-4 h-4 text-white/40" />}
         </div>
@@ -237,7 +237,7 @@ function FilterPanel({ open, filters, setFilter, onReset, movieGenres, tvGenres,
   );
 }
 
-// ── Shared glass style ────────────────────────────────────────────────────────
+// â”€â”€ Shared glass style â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const glassSurface: React.CSSProperties = {
   background: 'rgba(255,255,255,0.06)',
   border: '1px solid rgba(255,255,255,0.12)',
@@ -245,7 +245,7 @@ const glassSurface: React.CSSProperties = {
   WebkitBackdropFilter: 'blur(20px) saturate(160%)',
 };
 
-// ── People row ────────────────────────────────────────────────────────────────
+// â”€â”€ People row â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function PeopleRow({ people }: { people: PersonSearchResult[] }) {
   if (people.length === 0) return null;
   return (
@@ -271,7 +271,7 @@ function PeopleRow({ people }: { people: PersonSearchResult[] }) {
   );
 }
 
-// ── Search results (real-time, infinite-scroll pages) ────────────────────────
+// â”€â”€ Search results (real-time, infinite-scroll pages) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function SearchResults({ query, tab }: { query: string; tab: ContentType }) {
   const [results, setResults]    = useState<Movie[]>([]);
   const [people, setPeople]      = useState<PersonSearchResult[]>([]);
@@ -368,7 +368,7 @@ function SearchResults({ query, tab }: { query: string; tab: ContentType }) {
   );
 }
 
-// ── Filter results (40 initial → +20 per scroll page) ────────────────────────
+// â”€â”€ Filter results (40 initial â†’ +20 per scroll page) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function FilteredResults({ filters, contentType, keywords }: { filters: Filters; contentType: ContentType; keywords?: string }) {
   const [items, setItems]      = useState<Movie[]>([]);
   const [loading, setLoading]  = useState(false);
@@ -489,7 +489,7 @@ function FilteredResults({ filters, contentType, keywords }: { filters: Filters;
   );
 }
 
-// ── Helper: filter multi-search results by tab ────────────────────────────────
+// â”€â”€ Helper: filter multi-search results by tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function filterByTab(items: (Movie & { media_type?: string })[], tab: ContentType) {
   if (tab === 'movies') return items.filter(r => r.media_type === 'movie');
   if (tab === 'series') return items.filter(r => r.media_type === 'tv');
@@ -497,7 +497,7 @@ function filterByTab(items: (Movie & { media_type?: string })[], tab: ContentTyp
   return items.filter(r => r.media_type !== 'person');
 }
 
-// ── Search suggestion dropdown (text-only, TMDB-style) ───────────────────────
+// â”€â”€ Search suggestion dropdown (text-only, TMDB-style) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 interface SuggestionItem {
   id: number;
   label: string;
@@ -554,7 +554,7 @@ function SearchSuggestions({ suggestions, onSelect, visible }: {
   );
 }
 
-// ── Default carousel rows per tab ─────────────────────────────────────────────
+// â”€â”€ Default carousel rows per tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function AllRows()    {
   const t  = useCallback(() => getTrending('all'),                            []);
   const th = useCallback(() => discoverFiltered({ mediaType: 'movie', sortBy: 'popularity.desc' }), []);
@@ -619,7 +619,7 @@ function AnimeRows() {
   );
 }
 
-// ── Tab button ────────────────────────────────────────────────────────────────
+// â”€â”€ Tab button â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function TabButton({ active, onClick, icon, label }: {
   active: boolean; onClick: () => void; icon: React.ReactNode; label: string;
 }) {
@@ -637,7 +637,7 @@ function TabButton({ active, onClick, icon, label }: {
   );
 }
 
-// ── Page ──────────────────────────────────────────────────────────────────────
+// â”€â”€ Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export default function DiscoverPage() {
   const navigate = useNavigate();
   const [tab,           setTab]           = useState<ContentType>('all');
@@ -690,7 +690,7 @@ export default function DiscoverPage() {
       ]).then(([multiRes, kwRes]) => {
         const items: SuggestionItem[] = [];
 
-        // ── Top media results as category rows (e.g. "Interstellar in Movies") ──
+        // â”€â”€ Top media results as category rows (e.g. "Interstellar in Movies") â”€â”€
         if (multiRes.status === 'fulfilled') {
           const raw = (multiRes.value.results ?? []).slice(0, 5) as
             (Movie & { media_type?: string; known_for_department?: string })[];
@@ -705,7 +705,7 @@ export default function DiscoverPage() {
           }
         }
 
-        // ── Keyword suggestions (search-icon rows, e.g. "High School Musical") ──
+        // â”€â”€ Keyword suggestions (search-icon rows, e.g. "High School Musical") â”€â”€
         if (kwRes.status === 'fulfilled') {
           const kws = (kwRes.value.results ?? []).slice(0, 5) as TMDBKeyword[];
           for (const kw of kws) {
@@ -784,34 +784,34 @@ export default function DiscoverPage() {
   const showDefault   = !showSearch && !showFiltered;
 
   return (
-    <div className="section-title-xl relative flex flex-col min-h-screen bg-[#050a0e] overflow-x-hidden">
+    <div className="section-title-xl relative flex flex-col min-h-screen bg-[#050506] overflow-x-hidden">
       <PageMeta seo={generateStaticMetadata({
         title: 'Discover',
-        description: 'Explore movies and TV shows by genre, year, rating, and language. Find your next favourite title on WatchBox.',
+        description: 'Explore movies and TV shows by genre, year, rating, and language. Find your next favourite title on AssBox.',
         path: '/discover',
       })} />
 
-      {/* ── Silk background ── */}
+      {/* â”€â”€ Silk background â”€â”€ */}
       <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
-        <Silk color="#0e7490" speed={3.5} scale={1.4} noiseIntensity={1.2} rotation={0.3} lightMode={false} />
+        <Silk color="#4a5562" speed={3.5} scale={1.4} noiseIntensity={1.2} rotation={0.3} lightMode={false} />
         <div className="absolute inset-0"
-          style={{ background: 'linear-gradient(160deg, rgba(0,18,26,0.84) 0%, rgba(0,12,20,0.90) 40%, rgba(0,8,16,0.94) 100%)' }} />
+          style={{ background: 'linear-gradient(160deg, rgba(8,9,11,0.84) 0%, rgba(6,7,9,0.90) 40%, rgba(5,5,6,0.94) 100%)' }} />
         <div className="absolute top-0 left-0 w-[600px] h-[400px]"
-          style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(6,182,212,0.12) 0%, transparent 70%)' }} />
+          style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(160,172,186,0.12) 0%, transparent 70%)' }} />
       </div>
 
       <Navbar />
 
       <main className="relative z-10 flex-1 pt-20 pb-20 md:pb-16 max-w-screen-2xl mx-auto w-full px-4 md:px-8">
 
-        {/* ── Row 1: Search bar (full width) ── */}
+        {/* â”€â”€ Row 1: Search bar (full width) â”€â”€ */}
         <div ref={searchWrapRef} className="relative mt-6 mb-3">
           <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl" style={glassSurface}>
             <Search className="w-4 h-4 shrink-0" style={{ color: 'rgba(255,255,255,0.40)' }} />
             <input
               ref={inputRef}
               type="text"
-              placeholder="Search movies, TV shows, anime, people, or keywords…"
+              placeholder="Search movies, TV shows, anime, people, or keywordsâ€¦"
               value={searchInput}
               onChange={e => {
                 setSearchInput(e.target.value);
@@ -834,7 +834,7 @@ export default function DiscoverPage() {
             />
             {isKeywordMode && (
               <span className="shrink-0 text-[10px] px-2 py-0.5 rounded-full font-medium"
-                style={{ background: 'rgba(6,182,212,0.2)', color: 'rgba(103,232,249,0.9)' }}>
+                style={{ background: 'rgba(160,172,186,0.2)', color: 'rgba(103,232,249,0.9)' }}>
                 keyword
               </span>
             )}
@@ -854,7 +854,7 @@ export default function DiscoverPage() {
           />
         </div>
 
-        {/* ── Row 2: Tabs + Filters button on same line ── */}
+        {/* â”€â”€ Row 2: Tabs + Filters button on same line â”€â”€ */}
         <div className="flex items-center gap-2 mb-3">
           <div className="flex items-center gap-1.5 overflow-x-auto flex-1 min-w-0 pb-1" style={{ scrollbarWidth: 'none' }}>
             <TabButton active={tab==='all'}    onClick={() => setTab('all')}    icon={<Sparkles className="w-3.5 h-3.5" />} label="All"    />
@@ -876,7 +876,7 @@ export default function DiscoverPage() {
             <span className="hidden md:inline">Filters</span>
             {activeFilterCount > 0 && (
               <span className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold"
-                style={{ background: filterOpen ? 'rgba(0,0,0,0.25)' : 'rgba(6,182,212,0.8)', color: '#fff' }}>
+                style={{ background: filterOpen ? 'rgba(0,0,0,0.25)' : 'rgba(160,172,186,0.8)', color: '#fff' }}>
                 {activeFilterCount}
               </span>
             )}
@@ -884,7 +884,7 @@ export default function DiscoverPage() {
           </button>
         </div>
 
-        {/* ── Collapsible filter panel ── */}
+        {/* â”€â”€ Collapsible filter panel â”€â”€ */}
         <FilterPanel
           open={filterOpen}
           filters={filters}
@@ -895,7 +895,7 @@ export default function DiscoverPage() {
           contentType={tab}
         />
 
-        {/* ── Content ── */}
+        {/* â”€â”€ Content â”€â”€ */}
         <div className="mt-6">
           {showSearch   && <SearchResults query={activeQuery} tab={tab} />}
           {showFiltered && (

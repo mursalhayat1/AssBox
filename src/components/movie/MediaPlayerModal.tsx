@@ -1,4 +1,4 @@
-// ── MediaPlayerModal ── progress-aware, auto-library, episode tracking ─────────
+﻿// â”€â”€ MediaPlayerModal â”€â”€ progress-aware, auto-library, episode tracking â”€â”€â”€â”€â”€â”€â”€â”€â”€
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { X, Tv, Film, Maximize2, RotateCcw, Play, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -18,7 +18,7 @@ import {
   type PlayerCommand,
 } from '@/lib/player-tracking';
 
-// ── Providers ─────────────────────────────────────────────────────────────────
+// â”€â”€ Providers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const LS_KEY = 'watchbox_embed_provider';
 
 function getSavedProvider(): EmbedProvider {
@@ -33,13 +33,13 @@ function saveProvider(p: EmbedProvider) {
   try { localStorage.setItem(LS_KEY, p); } catch { /* ignore */ }
 }
 
-// ── Main modal ────────────────────────────────────────────────────────────────
+// â”€â”€ Main modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 interface MediaPlayerModalProps {
   open: boolean;
   onClose: () => void;
   /** Called once when playback actually starts (iframe loaded). Use to trigger library add. */
   onPlayStart?: (season: number, episode: number) => void;
-  /** TV only — fired when the user steps forward to another episode while the
+  /** TV only â€” fired when the user steps forward to another episode while the
    *  player had loaded. Use to auto-mark the left-behind episode as watched. */
   onEpisodeLeft?: (season: number, episode: number) => void;
   tmdbId: number;
@@ -63,7 +63,7 @@ export default function MediaPlayerModal({
   const [provider, setProvider]          = useState<EmbedProvider>(getSavedProvider);
   const [providerOpen, setProviderOpen]  = useState(false);
 
-  // Season episode counts → drive prev/next episode stepping (TV only)
+  // Season episode counts â†’ drive prev/next episode stepping (TV only)
   const [seasonCounts, setSeasonCounts] = useState<Record<number, number>>({});
   const countedSeasonsRef = useRef<Set<number>>(new Set());
 
@@ -144,7 +144,7 @@ export default function MediaPlayerModal({
     }
   }, [mediaType, tmdbId, season, episode]);
 
-  // Determinate episode steps (null → button disabled); TV only
+  // Determinate episode steps (null â†’ button disabled); TV only
   const nextStep = mediaType === 'tv'
     ? nextEpisode(season, episode, totalSeasons, seasonCounts)
     : null;
@@ -152,7 +152,7 @@ export default function MediaPlayerModal({
     ? prevEpisode(season, episode, seasonCounts)
     : null;
 
-  // Reset on open / media change — check for resume
+  // Reset on open / media change â€” check for resume
   useEffect(() => {
     if (!open) return;
     setSeason(initialSeason);
@@ -200,7 +200,7 @@ export default function MediaPlayerModal({
   // season as counted only on success, retry transient failures, and coalesce
   // concurrent requests for the same season.
   const ensureInFlightRef = useRef<Partial<Record<number, Promise<void>>>>({});
-  // Guards task completion against modal close/reopen (not effect re-runs —
+  // Guards task completion against modal close/reopen (not effect re-runs â€”
   // saved progress can change the season right after open, and an effect-level
   // flag would drop the in-flight result and never count the season).
   const modalSessionRef = useRef(0);
@@ -410,8 +410,8 @@ export default function MediaPlayerModal({
 
   const gotoEpisode = useCallback((target: EpisodeStep | null) => {
     if (!target) return;
-    // Stepping forward while the player has loaded ⇒ the episode left behind
-    // has been watched through — auto-tick it (fire-and-forget, parent decides
+    // Stepping forward while the player has loaded â‡’ the episode left behind
+    // has been watched through â€” auto-tick it (fire-and-forget, parent decides
     // where to persist).
     if (mediaType === 'tv' && loaded
       && onEpisodeLeft && isForwardStep({ season, episode }, target)
@@ -425,7 +425,7 @@ export default function MediaPlayerModal({
     setEpisode(target.episode);
   }, [loaded, mediaType, onEpisodeLeft, flushProgress, season, episode, resetTrackingState]);
 
-  // Save progress on close — estimate position from session length
+  // Save progress on close â€” estimate position from session length
   const handleClose = useCallback(() => {
     flushProgress(season, episode);
     onClose();
@@ -481,7 +481,7 @@ export default function MediaPlayerModal({
           style={{ background: 'rgba(0,0,0,0.97)' }}
           onClick={e => { if (e.target === e.currentTarget) handleClose(); }}
         >
-          {/* ── Top bar ── */}
+          {/* â”€â”€ Top bar â”€â”€ */}
           <motion.div
             initial={{ y: -12, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -506,7 +506,7 @@ export default function MediaPlayerModal({
             {/* Right: provider switcher + controls */}
             <div className="flex items-center gap-2 shrink-0">
 
-              {/* Prev / Next episode — TV only */}
+              {/* Prev / Next episode â€” TV only */}
               {mediaType === 'tv' && (
                 <>
                   <button
@@ -602,17 +602,17 @@ export default function MediaPlayerModal({
             </div>
           </motion.div>
 
-          {/* ── Player ── */}
+          {/* â”€â”€ Player â”€â”€ */}
           <div className="flex-1 relative min-h-0">
             {/* Loading shimmer */}
             {!loaded && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 z-10">
                 <div className="w-10 h-10 rounded-full border-2 border-white/20 border-t-white/70 animate-spin" />
-                <p className="text-white/40 text-sm">Loading player…</p>
+                <p className="text-white/40 text-sm">Loading playerâ€¦</p>
               </div>
             )}
 
-            {/* Resume overlay — shown over player while deciding */}
+            {/* Resume overlay â€” shown over player while deciding */}
             <AnimatePresence>
               {showResume && loaded && (
                 <motion.div
@@ -647,7 +647,7 @@ export default function MediaPlayerModal({
                       }
                     }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors"
-                    style={{ background: 'rgba(6,182,212,0.25)', color: 'rgb(103,232,249)', border: '1px solid rgba(6,182,212,0.35)' }}
+                    style={{ background: 'rgba(160,172,186,0.25)', color: 'rgb(103,232,249)', border: '1px solid rgba(160,172,186,0.35)' }}
                   >
                     <Play className="w-3 h-3 fill-current" /> Resume
                   </button>
@@ -656,7 +656,7 @@ export default function MediaPlayerModal({
                       setShowResume(false);
                       playerPositionRef.current = 0;
                       playerDurationRef.current = 0;
-                      // Restart from beginning — clear saved position
+                      // Restart from beginning â€” clear saved position
                       if (mediaType === 'movie') saveMovieProgress(tmdbId, 0, 0);
                       else saveTVProgress(tmdbId, season, episode, 0, 0);
                       resumePendingRef.current = false;

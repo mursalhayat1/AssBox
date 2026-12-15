@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+﻿import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart } from 'lucide-react';
 import Navbar from '@/components/layouts/Navbar';
@@ -22,7 +22,7 @@ import PageMeta from '@/components/common/PageMeta';
 import { generateHomepageMetadata } from '@/lib/seo';
 import { buildLibrarySet, excludeLibrary } from '@/hooks/useLibrarySet';
 
-// ── Library stats bar ─────────────────────────────────────────────────────────
+// â”€â”€ Library stats bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function LibraryStatsBar({ items }: { items: LibraryItem[] }) {
   if (items.length === 0) return null;
   const watching  = items.filter(i => i.status === 'Watching').length;
@@ -58,7 +58,7 @@ function LibraryStatsBar({ items }: { items: LibraryItem[] }) {
   );
 }
 
-// ── Favorite actors row ───────────────────────────────────────────────────────
+// â”€â”€ Favorite actors row â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function FavoriteActorsRow({ actors }: { actors: ActorFavorite[] }) {
   if (actors.length === 0) return null;
   return (
@@ -90,7 +90,7 @@ function FavoriteActorsRow({ actors }: { actors: ActorFavorite[] }) {
               >
                 {img
                   ? <img src={img} alt={actor.name} className="w-full h-full object-cover object-top" />
-                  : <div className="w-full h-full flex items-center justify-center text-white/30 text-xl">👤</div>}
+                  : <div className="w-full h-full flex items-center justify-center text-white/30 text-xl">ðŸ‘¤</div>}
               </div>
               <p className="text-xs text-white/70 group-hover:text-white transition-colors text-center max-w-[72px] truncate">{actor.name}</p>
               <p className="text-[10px] text-white/35 -mt-1">{actor.known_for_department}</p>
@@ -102,7 +102,7 @@ function FavoriteActorsRow({ actors }: { actors: ActorFavorite[] }) {
   );
 }
 
-// ── Library adapter ───────────────────────────────────────────────────────────
+// â”€â”€ Library adapter â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function libraryToMovie(item: LibraryItem | FavoriteItem): Movie {
   return {
     id:           item.tmdb_id,
@@ -120,7 +120,7 @@ function libraryToMovie(item: LibraryItem | FavoriteItem): Movie {
   };
 }
 
-// ── Dynamic section row — fetches and renders one DB section ─────────────────
+// â”€â”€ Dynamic section row â€” fetches and renders one DB section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function DynamicSectionRow({
   section,
   libSet,
@@ -182,7 +182,7 @@ function DynamicSectionRow({
   );
 }
 
-// ── Page ──────────────────────────────────────────────────────────────────────
+// â”€â”€ Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export default function HomePage() {
   const { user } = useAuth();
 
@@ -198,7 +198,7 @@ export default function HomePage() {
     getFavoriteActors().then(setFavoriteActors).catch(() => {});
   }, [user]);
 
-  // Hero banner — always fetch trending/all
+  // Hero banner â€” always fetch trending/all
   const { movies: trendingAll, loading: heroLoading } = useTMDBList(() => getTrending('all'));
 
   // Database-driven sections
@@ -232,19 +232,19 @@ export default function HomePage() {
   const seo = generateHomepageMetadata();
 
   return (
-    <div className="section-title-xl relative min-h-screen bg-[#050a0e] flex flex-col overflow-x-hidden">
+    <div className="section-title-xl relative min-h-screen bg-[#050506] flex flex-col overflow-x-hidden">
       <PageMeta seo={seo} />
 
       {/* Fixed Silk background */}
       <div className="fixed inset-0 z-0 pointer-events-none">
-        <Silk color="#0e7490" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
+        <Silk color="#4a5562" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
         <div
           className="absolute inset-0"
-          style={{ background: 'linear-gradient(160deg, rgba(0,18,26,0.82) 0%, rgba(0,12,20,0.88) 40%, rgba(0,8,16,0.92) 100%)' }}
+          style={{ background: 'linear-gradient(160deg, rgba(8,9,11,0.82) 0%, rgba(6,7,9,0.88) 40%, rgba(5,5,6,0.92) 100%)' }}
         />
         <div
           className="absolute top-0 left-0 w-[600px] h-[400px] pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(6,182,212,0.10) 0%, transparent 70%)' }}
+          style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(160,172,186,0.10) 0%, transparent 70%)' }}
         />
       </div>
 
@@ -258,7 +258,7 @@ export default function HomePage() {
       {/* Content rows */}
       <div className="flex flex-col gap-10 py-8 pb-24 md:pb-8 max-w-screen-2xl w-full mx-auto relative z-20">
 
-        {/* Personal library rows — shown only when signed in */}
+        {/* Personal library rows â€” shown only when signed in */}
         {user && libraryItems.length > 0 && (
           <LibraryStatsBar items={libraryItems} />
         )}
@@ -288,7 +288,7 @@ export default function HomePage() {
         )}
         {user && <FavoriteActorsRow actors={favoriteActors} />}
 
-        {/* Database-driven discovery rows — one per section, in admin-defined order */}
+        {/* Database-driven discovery rows â€” one per section, in admin-defined order */}
         {sectionsLoading
           ? Array.from({ length: 4 }).map((_, i) => (
               <CarouselRow key={`skel_${i}`} title="" movies={[]} loading={true} />

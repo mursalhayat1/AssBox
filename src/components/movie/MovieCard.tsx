@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Star } from 'lucide-react';
 import type { Movie } from '@/services/tmdb';
@@ -31,7 +31,7 @@ export default function MovieCard({ movie, mediaType }: MovieCardProps) {
       to={`/detail/${type}/${movie.id}`}
       className="group relative block w-full"
     >
-      {/* 16:9 landscape image — no scale transform to avoid overlap */}
+      {/* 16:9 landscape image â€” no scale transform to avoid overlap */}
       <div
         className="relative w-full overflow-hidden bg-white/5 transition-all duration-200"
         style={{ aspectRatio: '16/9', borderRadius: '14px' }}
@@ -50,7 +50,7 @@ export default function MovieCard({ movie, mediaType }: MovieCardProps) {
               className="absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(ellipse at 15% 0%, rgba(14,116,144,0.60) 0%, rgba(14,116,144,0) 60%), linear-gradient(150deg, #0b1a22 0%, #050a0e 70%)',
+                  'radial-gradient(ellipse at 15% 0%, rgba(120,132,148,0.60) 0%, rgba(120,132,148,0) 60%), linear-gradient(150deg, #101216 0%, #050506 70%)',
               }}
             />
             <span

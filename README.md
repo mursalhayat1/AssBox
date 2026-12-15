@@ -1,18 +1,18 @@
-# 🎬 WatchBox
+﻿# ðŸŽ¬ AssBox
 
 > **Your personal movie & TV tracking platform.**
 
-WatchBox is a modern full-stack web application for discovering, tracking, and organizing movies and TV shows in one place.
+AssBox is a modern full-stack web application for discovering, tracking, and organizing movies and TV shows in one place.
 
-Instead of keeping your watch history, favorites, watchlist, and currently watching titles across different platforms, WatchBox brings everything together into a single personalized library.
+Instead of keeping your watch history, favorites, watchlist, and currently watching titles across different platforms, AssBox brings everything together into a single personalized library.
 
 The project is designed with a modern, responsive interface, dynamic movie/show data, personalized user libraries, statistics, and recommendation-focused features.
 
 ---
 
-## ✨ Features
+## âœ¨ Features
 
-### 🎥 Discover Movies & TV Shows
+### ðŸŽ¥ Discover Movies & TV Shows
 
 Explore movies and TV shows using rich metadata such as:
 
@@ -28,38 +28,38 @@ Explore movies and TV shows using rich metadata such as:
 - Popularity
 - Trending information
 
-WatchBox uses movie and TV metadata APIs to provide up-to-date entertainment information.
+AssBox uses movie and TV metadata APIs to provide up-to-date entertainment information.
 
 ---
 
-### 📚 Personal Library
+### ðŸ“š Personal Library
 
 Keep your entire entertainment library organized.
 
 Users can manage titles using different categories and statuses, including:
 
-- ❤️ Favorites
-- 👀 Watching
-- ✅ Watched
-- 📌 Watchlist
-- 📚 Library
-- ⏳ Planned to Watch
+- â¤ï¸ Favorites
+- ðŸ‘€ Watching
+- âœ… Watched
+- ðŸ“Œ Watchlist
+- ðŸ“š Library
+- â³ Planned to Watch
 
 This makes it easy to remember what you have already watched and what you want to watch next.
 
 ---
 
-### ⭐ Favorite Actors
+### â­ Favorite Actors
 
 Save your favorite actors and use them as part of your personalized experience.
 
-Favorite actors can help WatchBox understand your entertainment preferences and improve future recommendations.
+Favorite actors can help AssBox understand your entertainment preferences and improve future recommendations.
 
 ---
 
-### 📊 Stats & Insights
+### ðŸ“Š Stats & Insights
 
-WatchBox can analyze your viewing activity and present useful statistics.
+AssBox can analyze your viewing activity and present useful statistics.
 
 Examples include:
 
@@ -78,9 +78,9 @@ The goal is to turn your watch history into useful insights rather than just sto
 
 ---
 
-### 🤖 Personalized Recommendations
+### ðŸ¤– Personalized Recommendations
 
-WatchBox is designed to provide personalized recommendations based on your activity and preferences.
+AssBox is designed to provide personalized recommendations based on your activity and preferences.
 
 The recommendation system can consider signals such as:
 
@@ -99,9 +99,9 @@ The long-term goal is to provide recommendations that feel more personal than si
 
 ---
 
-### 🔎 Advanced Discovery
+### ðŸ”Ž Advanced Discovery
 
-WatchBox supports filtering and discovery based on different attributes.
+AssBox supports filtering and discovery based on different attributes.
 
 Potential filters include:
 
@@ -118,9 +118,9 @@ This allows users to discover content based on exactly what they want to watch.
 
 ---
 
-### 🎨 Dynamic UI
+### ðŸŽ¨ Dynamic UI
 
-WatchBox uses a modern entertainment-focused interface designed around visual content.
+AssBox uses a modern entertainment-focused interface designed around visual content.
 
 The UI can dynamically adapt to movie and TV artwork, creating a more immersive experience.
 
@@ -138,9 +138,9 @@ Key visual concepts include:
 
 ---
 
-### 📱 Responsive Design
+### ðŸ“± Responsive Design
 
-WatchBox is designed to work across different screen sizes.
+AssBox is designed to work across different screen sizes.
 
 The interface adapts to:
 
@@ -153,9 +153,9 @@ The goal is to keep the core experience fast and usable regardless of the device
 
 ---
 
-### ⚡ Performance
+### âš¡ Performance
 
-Performance is an important part of WatchBox.
+Performance is an important part of AssBox.
 
 The project focuses on:
 
@@ -168,71 +168,71 @@ The project focuses on:
 - Minimal unnecessary requests
 - Efficient database queries
 
-WatchBox has also been tested under concurrent request loads to identify performance bottlenecks.
+AssBox has also been tested under concurrent request loads to identify performance bottlenecks.
 
 ---
 
-### 🔐 User Data
+### ðŸ” User Data
 
-User-specific WatchBox data is stored in a database and accessed through application APIs.
+User-specific AssBox data is stored in a database and accessed through application APIs.
 
 Depending on the implementation, user data may include:
 
 ```text
 User
- ├── Favorites
- ├── Favorite Actors
- ├── Watched
- ├── Watching
- ├── Watchlist
- ├── Library
- ├── Planned Titles
- └── Statistics
+ â”œâ”€â”€ Favorites
+ â”œâ”€â”€ Favorite Actors
+ â”œâ”€â”€ Watched
+ â”œâ”€â”€ Watching
+ â”œâ”€â”€ Watchlist
+ â”œâ”€â”€ Library
+ â”œâ”€â”€ Planned Titles
+ â””â”€â”€ Statistics
 ```
 
 Sensitive credentials and API keys should never be committed to the repository.
 
 ---
 
-# 🏗️ Architecture
+# ðŸ—ï¸ Architecture
 
-WatchBox follows a modern full-stack architecture.
+AssBox follows a modern full-stack architecture.
 
 ```text
-                    ┌──────────────────┐
-                    │      User        │
-                    └────────┬─────────┘
-                             │
-                             ▼
-                    ┌──────────────────┐
-                    │   WatchBox UI    │
-                    │ React / Next.js  │
-                    └────────┬─────────┘
-                             │
-              ┌──────────────┴──────────────┐
-              │                             │
-              ▼                             ▼
-      ┌──────────────────┐          ┌──────────────────┐
-      │ Application API  │          │ Movie/TV API     │
-      └────────┬─────────┘          └──────────────────┘
-               │
-               ▼
-      ┌──────────────────┐
-      │    Database      │
-      │     Supabase     │
-      └──────────────────┘
-               │
-               ▼
-      ┌──────────────────┐
-      │ User Watch Data  │
-      └──────────────────┘
+                    â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+                    â”‚      User        â”‚
+                    â””â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                             â”‚
+                             â–¼
+                    â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+                    â”‚   AssBox UI    â”‚
+                    â”‚ React / Next.js  â”‚
+                    â””â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                             â”‚
+              â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+              â”‚                             â”‚
+              â–¼                             â–¼
+      â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”          â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+      â”‚ Application API  â”‚          â”‚ Movie/TV API     â”‚
+      â””â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜          â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+               â”‚
+               â–¼
+      â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+      â”‚    Database      â”‚
+      â”‚     Supabase     â”‚
+      â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+               â”‚
+               â–¼
+      â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+      â”‚ User Watch Data  â”‚
+      â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
 ---
 
-# 🧰 Technology Stack
+# ðŸ§° Technology Stack
 
-The exact stack can evolve as WatchBox develops, but the project is built around modern full-stack technologies.
+The exact stack can evolve as AssBox develops, but the project is built around modern full-stack technologies.
 
 ### Frontend
 
@@ -256,7 +256,7 @@ The exact stack can evolve as WatchBox develops, but the project is built around
 
 ### External Data
 
-WatchBox uses external movie and TV metadata services to retrieve information about entertainment content.
+AssBox uses external movie and TV metadata services to retrieve information about entertainment content.
 
 Examples of data include:
 
@@ -277,48 +277,48 @@ The application can be deployed using modern cloud platforms such as:
 
 ---
 
-# 📁 Project Structure
+# ðŸ“ Project Structure
 
-A typical WatchBox structure may look like this:
+A typical AssBox structure may look like this:
 
 ```text
-WatchBox/
-│
-├── public/
-│   ├── icons/
-│   ├── images/
-│   └── assets/
-│
-├── src/
-│   ├── components/
-│   ├── pages/
-│   ├── app/
-│   ├── hooks/
-│   ├── lib/
-│   ├── services/
-│   ├── utils/
-│   └── styles/
-│
-├── api/
-│
-├── database/
-│
-├── .env.example
-├── .gitignore
-├── package.json
-├── README.md
-└── ...
+AssBox/
+â”‚
+â”œâ”€â”€ public/
+â”‚   â”œâ”€â”€ icons/
+â”‚   â”œâ”€â”€ images/
+â”‚   â””â”€â”€ assets/
+â”‚
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ components/
+â”‚   â”œâ”€â”€ pages/
+â”‚   â”œâ”€â”€ app/
+â”‚   â”œâ”€â”€ hooks/
+â”‚   â”œâ”€â”€ lib/
+â”‚   â”œâ”€â”€ services/
+â”‚   â”œâ”€â”€ utils/
+â”‚   â””â”€â”€ styles/
+â”‚
+â”œâ”€â”€ api/
+â”‚
+â”œâ”€â”€ database/
+â”‚
+â”œâ”€â”€ .env.example
+â”œâ”€â”€ .gitignore
+â”œâ”€â”€ package.json
+â”œâ”€â”€ README.md
+â””â”€â”€ ...
 ```
 
-> The exact structure may differ depending on the current WatchBox version.
+> The exact structure may differ depending on the current AssBox version.
 
 ---
 
-# 🚀 Getting Started
+# ðŸš€ Getting Started
 
 ## Prerequisites
 
-Before running WatchBox locally, make sure you have:
+Before running AssBox locally, make sure you have:
 
 - Node.js
 - npm or another compatible package manager
@@ -340,18 +340,18 @@ npm --version
 
 ---
 
-## 📥 Installation
+## ðŸ“¥ Installation
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_WATCHBOX_REPOSITORY.git
+git clone https://github.com/YOUR_USERNAME/YOUR_AssBox_REPOSITORY.git
 ```
 
 Enter the project directory:
 
 ```bash
-cd WatchBox
+cd AssBox
 ```
 
 Install dependencies:
@@ -362,7 +362,7 @@ npm install
 
 ---
 
-# 🔑 Environment Variables
+# ðŸ”‘ Environment Variables
 
 Create a `.env.local` file in the project root.
 
@@ -377,7 +377,7 @@ TMDB_API_KEY=your_tmdb_api_key
 
 Additional environment variables may be required depending on the current implementation.
 
-### ⚠️ Important
+### âš ï¸ Important
 
 Never commit your real environment variables.
 
@@ -407,7 +407,7 @@ TMDB_API_KEY=
 
 ---
 
-# ▶️ Running the Development Server
+# â–¶ï¸ Running the Development Server
 
 Start the development server:
 
@@ -425,7 +425,7 @@ http://localhost:3000
 
 ---
 
-# 🏭 Production Build
+# ðŸ­ Production Build
 
 Create a production build:
 
@@ -441,28 +441,28 @@ npm start
 
 ---
 
-# 🗄️ Database
+# ðŸ—„ï¸ Database
 
-WatchBox uses a relational database for user and application data.
+AssBox uses a relational database for user and application data.
 
 A simplified model looks like:
 
 ```text
 users
- │
- ├── favorites
- │
- ├── favorite_actors
- │
- ├── watched
- │
- ├── watching
- │
- ├── watchlist
- │
- ├── library
- │
- └── planned
+ â”‚
+ â”œâ”€â”€ favorites
+ â”‚
+ â”œâ”€â”€ favorite_actors
+ â”‚
+ â”œâ”€â”€ watched
+ â”‚
+ â”œâ”€â”€ watching
+ â”‚
+ â”œâ”€â”€ watchlist
+ â”‚
+ â”œâ”€â”€ library
+ â”‚
+ â””â”€â”€ planned
 ```
 
 Movie and TV metadata can be stored or referenced using external content IDs.
@@ -471,28 +471,28 @@ This makes it possible to connect a user's personal activity with external movie
 
 ---
 
-# 🔄 Data Flow
+# ðŸ”„ Data Flow
 
-When a user interacts with WatchBox, the application follows a general flow like:
+When a user interacts with AssBox, the application follows a general flow like:
 
 ```text
 User Action
-     │
-     ▼
+     â”‚
+     â–¼
 Frontend
-     │
-     ▼
+     â”‚
+     â–¼
 Application API
-     │
-     ├──────────────► External Movie API
-     │
-     ▼
+     â”‚
+     â”œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â–º External Movie API
+     â”‚
+     â–¼
 Database
-     │
-     ▼
+     â”‚
+     â–¼
 Updated User Library
-     │
-     ▼
+     â”‚
+     â–¼
 Frontend UI
 ```
 
@@ -500,23 +500,23 @@ For example, when a user marks a title as watched:
 
 ```text
 User clicks "Watched"
-        ↓
-WatchBox sends request
-        ↓
+        â†“
+AssBox sends request
+        â†“
 API validates request
-        ↓
+        â†“
 Database updates user library
-        ↓
+        â†“
 Statistics are updated
-        ↓
+        â†“
 UI reflects new state
 ```
 
 ---
 
-# 🧠 Recommendation System
+# ðŸ§  Recommendation System
 
-One of the long-term goals of WatchBox is a personalized recommendation engine.
+One of the long-term goals of AssBox is a personalized recommendation engine.
 
 Instead of relying only on global popularity, recommendations can combine multiple signals.
 
@@ -524,25 +524,25 @@ Instead of relying only on global popularity, recommendations can combine multip
 
 ```text
 User Profile
-     │
-     ├── Favorite Actors
-     ├── Watched Titles
-     ├── Favorite Titles
-     ├── Watchlist
-     ├── Genres
-     ├── Languages
-     └── Viewing History
-             │
-             ▼
+     â”‚
+     â”œâ”€â”€ Favorite Actors
+     â”œâ”€â”€ Watched Titles
+     â”œâ”€â”€ Favorite Titles
+     â”œâ”€â”€ Watchlist
+     â”œâ”€â”€ Genres
+     â”œâ”€â”€ Languages
+     â””â”€â”€ Viewing History
+             â”‚
+             â–¼
       Recommendation Engine
-             │
-             ▼
+             â”‚
+             â–¼
       Candidate Titles
-             │
-             ▼
+             â”‚
+             â–¼
       Ranking / Filtering
-             │
-             ▼
+             â”‚
+             â–¼
     Personalized Results
 ```
 
@@ -550,9 +550,9 @@ Future versions can improve this system using machine learning and AI-based reco
 
 ---
 
-# 🛠️ Admin System
+# ðŸ› ï¸ Admin System
 
-WatchBox can include an administrative dashboard for managing application content.
+AssBox can include an administrative dashboard for managing application content.
 
 Possible administrative features include:
 
@@ -568,7 +568,7 @@ Possible administrative features include:
 
 ---
 
-## 🧩 Dynamic Homepage Sections
+## ðŸ§© Dynamic Homepage Sections
 
 The homepage can be designed around configurable sections.
 
@@ -576,16 +576,16 @@ For example:
 
 ```text
 Home
-│
-├── Trending
-├── Popular Movies
-├── Popular TV Shows
-├── Korean Movies
-├── Pakistani Movies
-├── Action
-├── Comedy
-├── Recently Released
-└── Custom Section
+â”‚
+â”œâ”€â”€ Trending
+â”œâ”€â”€ Popular Movies
+â”œâ”€â”€ Popular TV Shows
+â”œâ”€â”€ Korean Movies
+â”œâ”€â”€ Pakistani Movies
+â”œâ”€â”€ Action
+â”œâ”€â”€ Comedy
+â”œâ”€â”€ Recently Released
+â””â”€â”€ Custom Section
 ```
 
 Administrators can create sections based on filters such as:
@@ -603,9 +603,9 @@ This allows the homepage to change without manually rebuilding the frontend.
 
 ---
 
-# 🔌 API Integration
+# ðŸ”Œ API Integration
 
-WatchBox separates external content data from user-specific data.
+AssBox separates external content data from user-specific data.
 
 ### External Content API
 
@@ -621,7 +621,7 @@ Ratings
 Release information
 ```
 
-### WatchBox API
+### AssBox API
 
 Used for:
 
@@ -639,35 +639,35 @@ This separation makes the application easier to maintain and expand.
 
 ---
 
-# 📊 Example User Workflow
+# ðŸ“Š Example User Workflow
 
 A typical user journey:
 
 ```text
-1. Open WatchBox
-        ↓
+1. Open AssBox
+        â†“
 2. Discover a movie
-        ↓
+        â†“
 3. Open movie details
-        ↓
+        â†“
 4. Add movie to Watchlist
-        ↓
+        â†“
 5. Watch the movie
-        ↓
+        â†“
 6. Mark it as Watched
-        ↓
-7. WatchBox updates statistics
-        ↓
+        â†“
+7. AssBox updates statistics
+        â†“
 8. Recommendation system learns from activity
-        ↓
+        â†“
 9. User receives more personalized recommendations
 ```
 
 ---
 
-# 🎯 Project Goals
+# ðŸŽ¯ Project Goals
 
-WatchBox is being developed with several major goals:
+AssBox is being developed with several major goals:
 
 ### 1. Personal Entertainment Library
 
@@ -695,31 +695,31 @@ Build the application in a way that allows future AI and recommendation features
 
 ---
 
-# 🔮 Future Plans
+# ðŸ”® Future Plans
 
 Potential future improvements include:
 
-- 🤖 AI-powered recommendations
-- 🧠 Machine-learning recommendation models
-- 💬 AI WatchBox assistant
-- 🎙️ Voice-controlled WatchBox
-- 🔗 WatchBox MCP integration
-- 📱 Improved PWA support
-- 📲 Better mobile experience
-- 🔔 Watch reminders
-- 📅 Release notifications
-- 👥 Social features
-- 📝 Personal reviews
-- ⭐ Custom ratings
-- 🎯 More advanced recommendation filters
-- 📈 Advanced analytics
-- 🎨 More dynamic themes
-- ⚡ Improved caching and performance
-- 🌐 More streaming-service availability information
+- ðŸ¤– AI-powered recommendations
+- ðŸ§  Machine-learning recommendation models
+- ðŸ’¬ AI AssBox assistant
+- ðŸŽ™ï¸ Voice-controlled AssBox
+- ðŸ”— AssBox MCP integration
+- ðŸ“± Improved PWA support
+- ðŸ“² Better mobile experience
+- ðŸ”” Watch reminders
+- ðŸ“… Release notifications
+- ðŸ‘¥ Social features
+- ðŸ“ Personal reviews
+- â­ Custom ratings
+- ðŸŽ¯ More advanced recommendation filters
+- ðŸ“ˆ Advanced analytics
+- ðŸŽ¨ More dynamic themes
+- âš¡ Improved caching and performance
+- ðŸŒ More streaming-service availability information
 
 ---
 
-# 🔐 Security
+# ðŸ” Security
 
 Security is an important part of the project.
 
@@ -738,7 +738,7 @@ For database access, use appropriate authentication and authorization rules.
 
 ---
 
-# 🧪 Testing
+# ðŸ§ª Testing
 
 Before deploying changes, it is recommended to test:
 
@@ -772,39 +772,39 @@ Test important pages and APIs under realistic traffic conditions.
 
 ---
 
-# 🚀 Deployment
+# ðŸš€ Deployment
 
-WatchBox can be deployed to a modern cloud hosting platform.
+AssBox can be deployed to a modern cloud hosting platform.
 
 A typical deployment process:
 
 ```text
 GitHub Repository
-       │
-       ▼
+       â”‚
+       â–¼
 Cloud Deployment Platform
-       │
-       ▼
+       â”‚
+       â–¼
 Production Build
-       │
-       ▼
-WatchBox
+       â”‚
+       â–¼
+AssBox
 ```
 
 Before deploying, configure all required environment variables in the hosting platform.
 
 ---
 
-# 🌐 Live Project
+# ðŸŒ Live Project
 
-**WatchBox:**  
-https://watchboxapp.vercel.app/
+**AssBox:**  
+https://AssBoxapp.vercel.app/
 
 The live deployment may change as the project evolves.
 
 ---
 
-# 🤝 Contributing
+# ðŸ¤ Contributing
 
 Contributions, ideas, and improvements are welcome.
 
@@ -841,7 +841,7 @@ Then open a Pull Request.
 
 ---
 
-# 🐛 Reporting Issues
+# ðŸ› Reporting Issues
 
 If you find a bug, please provide:
 
@@ -857,7 +857,7 @@ This makes debugging much easier.
 
 ---
 
-# 📜 License
+# ðŸ“œ License
 
 Add the project's chosen license here.
 
@@ -871,44 +871,44 @@ If the repository is not intended to be open source, replace this section with t
 
 ---
 
-# 👨‍💻 Developer
+# ðŸ‘¨â€ðŸ’» Developer
 
 **Mursal Hayat**
 
 Full-Stack Developer  
 AI-Native Developer / Agentic Coder
 
-WatchBox is a personal full-stack project focused on entertainment discovery, personalization, data-driven recommendations, and modern web application development.
+AssBox is a personal full-stack project focused on entertainment discovery, personalization, data-driven recommendations, and modern web application development.
 
 ---
 
-# ⭐ Support
+# â­ Support
 
-If you find WatchBox useful or interesting, consider giving the repository a ⭐ on GitHub.
-
----
-
-## 📌 Project Status
-
-**Status:** 🚧 Active Development
-
-WatchBox is continuously evolving. Features, architecture, APIs, and UI components may change as development continues.
+If you find AssBox useful or interesting, consider giving the repository a â­ on GitHub.
 
 ---
 
-## 💡 Vision
+## ðŸ“Œ Project Status
+
+**Status:** ðŸš§ Active Development
+
+AssBox is continuously evolving. Features, architecture, APIs, and UI components may change as development continues.
+
+---
+
+## ðŸ’¡ Vision
 
 > **Watch less searching. Watch more of what you love.**
 
-WatchBox aims to become a personalized entertainment companion that understands what users watch, what they like, and what they may want to watch next.
+AssBox aims to become a personalized entertainment companion that understands what users watch, what they like, and what they may want to watch next.
 
 Instead of simply being another movie database, the long-term vision is to build a **personal entertainment system** around the user's own viewing history and preferences.
 
 ---
 
-**Built with ❤️ by Mursal Hayat**
+**Built with â¤ï¸ by Mursal Hayat**
 
 
-## Current Watchbox stack and Manus MCP deployment
+## Current AssBox stack and Manus MCP deployment
 
 The current source is a React/Vite/TypeScript application with pnpm, Supabase Auth/Postgres, TMDB, and a separate official-SDK Streamable HTTP MCP server. The project-level [`opencode.json`](opencode.json) connects that server to OpenCode; see the OpenCode section in [docs/MCP_SETUP.md](docs/MCP_SETUP.md#opencode) for the one-time Supabase OAuth client setup. See [docs/mcp-server.md](docs/mcp-server.md) for actual setup, local test/Inspector instructions, protected runtime configuration, OAuth/client onboarding, Manus hosting routes, and release blockers. See [docs/mcp-auth-references.md](docs/mcp-auth-references.md) for official OAuth references and the reviewed RLS policy issue.

@@ -4,7 +4,7 @@ export interface WatchboxBrowserConfig {
   tmdbApiKey: string | null;
   siteUrl: string | null;
   appId: string | null;
-  /** Public HTTPS origin of the WatchBox MCP server (for connector setup pages) */
+  /** Public HTTPS origin of the AssBox MCP server (for connector setup pages) */
   mcpPublicUrl: string | null;
 }
 

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+﻿import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import MediaPlayerModal from '../src/components/movie/MediaPlayerModal';
@@ -48,7 +48,7 @@ describe('MediaPlayerModal provider playback', () => {
     );
 
     const iframe = screen.getByTitle('Test movie player') as HTMLIFrameElement;
-    expect(iframe.getAttribute('src')).toBe('https://vidbolt.pro/movie/550?theme=0e7490');
+    expect(iframe.getAttribute('src')).toBe('https://vidbolt.pro/movie/550?theme=aab4c0');
   });
 
   it.each([
@@ -90,7 +90,7 @@ describe('MediaPlayerModal provider playback', () => {
 
     const iframe = screen.getByTitle('Test movie player') as HTMLIFrameElement;
     expect(iframe.getAttribute('src')).toBe(
-      'https://player.vidgold.net/embed/movie/550?primarycolor=0e7490&secondarycolor=081418&iconcolor=ffffff',
+      'https://player.vidgold.net/embed/movie/550?primarycolor=aab4c0&secondarycolor=0a0b0d&iconcolor=ffffff',
     );
   });
 
@@ -107,7 +107,7 @@ describe('MediaPlayerModal provider playback', () => {
     );
 
     const iframe = screen.getByTitle('Test movie player') as HTMLIFrameElement;
-    expect(iframe.getAttribute('src')).toBe('https://vidbolt.pro/movie/550?theme=0e7490');
+    expect(iframe.getAttribute('src')).toBe('https://vidbolt.pro/movie/550?theme=aab4c0');
   });
 
   it('switches providers without restricting the selected iframe', () => {
@@ -211,7 +211,7 @@ describe('MediaPlayerModal provider playback', () => {
 
     const iframe = screen.getByTitle('Test movie player') as HTMLIFrameElement;
     expect(iframe.getAttribute('src')).toBe(
-      'https://player.vidgold.net/embed/movie/550?primarycolor=0e7490&secondarycolor=081418&iconcolor=ffffff',
+      'https://player.vidgold.net/embed/movie/550?primarycolor=aab4c0&secondarycolor=0a0b0d&iconcolor=ffffff',
     );
     const postMessage = vi.spyOn(iframe.contentWindow!, 'postMessage');
     fireEvent.load(iframe);
@@ -311,7 +311,7 @@ describe('MediaPlayerModal provider playback', () => {
 
     const iframe = screen.getByTitle('Test movie player') as HTMLIFrameElement;
     expect(iframe.getAttribute('src')).toBe(
-      'https://embed.vidrift.net/embed/movie/550?brandColor=0e7490&font=Inter&caps=0',
+      'https://embed.vidrift.net/embed/movie/550?brandColor=aab4c0&font=Inter&caps=0',
     );
     const postMessage = vi.spyOn(iframe.contentWindow!, 'postMessage');
     fireEvent.load(iframe);

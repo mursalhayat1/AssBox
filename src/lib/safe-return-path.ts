@@ -1,10 +1,10 @@
-export function safeAppPath(candidate: string | null | undefined): string | null {
+﻿export function safeAppPath(candidate: string | null | undefined): string | null {
   if (!candidate || !candidate.startsWith('/') || candidate.startsWith('//') || candidate.includes('\\') || /[\u0000-\u001f]/.test(candidate)) {
     return null;
   }
   try {
-    const url = new URL(candidate, 'https://watchbox.invalid');
-    if (url.origin !== 'https://watchbox.invalid') return null;
+    const url = new URL(candidate, 'https://assbox.invalid');
+    if (url.origin !== 'https://assbox.invalid') return null;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return null;

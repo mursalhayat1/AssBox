@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback, useEffect } from 'react';
+﻿import { useRef, useState, useCallback, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Play, Plus, Star, Clock, Globe, Film, Users, ExternalLink, ChevronLeft, ChevronRight, ChevronDown, Check, Share2, Heart, X, Maximize2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -33,7 +33,7 @@ import {
 import PageMeta from '@/components/common/PageMeta';
 import { generateMovieMetadata, generateTVMetadata } from '@/lib/seo';
 
-// ── Favorite button ───────────────────────────────────────────────────────────
+// â”€â”€ Favorite button â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function FavoriteButton({
   tmdbId, mediaType, title, posterPath, backdropPath, voteAverage, releaseDate,
 }: {
@@ -96,7 +96,7 @@ function FavoriteButton({
   );
 }
 
-// ── helpers ───────────────────────────────────────────────────────────────────
+// â”€â”€ helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function fmtRuntime(mins: number) {
   const h = Math.floor(mins / 60);
   const m = mins % 60;
@@ -109,10 +109,10 @@ function fmtMoney(n: number) {
   return `$${n}`;
 }
 
-// ── Loading skeleton ──────────────────────────────────────────────────────────
+// â”€â”€ Loading skeleton â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function LoadingSkeleton() {
   return (
-    <div className="flex flex-col min-h-screen" style={{ background: 'hsl(191 60% 5%)' }}>
+    <div className="flex flex-col min-h-screen" style={{ background: 'hsl(220 14% 4%)' }}>
       <Navbar />
       <div className="w-full h-[42vh] animate-pulse bg-white/5" />
       <div className="max-w-screen-xl mx-auto px-4 md:px-8 -mt-32 relative z-10 flex gap-6 pt-4">
@@ -128,14 +128,14 @@ function LoadingSkeleton() {
   );
 }
 
-// ── YouTube popup modal ───────────────────────────────────────────────────────
+// â”€â”€ YouTube popup modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function YouTubeModal({ videoKey, videoTitle, onClose }: { videoKey: string; videoTitle?: string; onClose: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [embedBlocked, setEmbedBlocked] = useState(false);
   const youtubeUrl = `https://www.youtube.com/watch?v=${videoKey}`;
 
-  // Close on Escape — skip when in native fullscreen
+  // Close on Escape â€” skip when in native fullscreen
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !document.fullscreenElement) onClose();
@@ -244,10 +244,10 @@ function YouTubeModal({ videoKey, videoTitle, onClose }: { videoKey: string; vid
             </div>
           </div>
 
-          {/* Player area — iframe or blocked fallback */}
+          {/* Player area â€” iframe or blocked fallback */}
           <div className="w-full relative" style={{ aspectRatio: '16/9' }}>
             {embedBlocked ? (
-              /* ── Embed-blocked fallback ── */
+              /* â”€â”€ Embed-blocked fallback â”€â”€ */
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 px-6 text-center"
                 style={{ background: 'rgba(10,10,10,0.96)' }}>
                 {/* YouTube logo-style icon */}
@@ -288,7 +288,7 @@ function YouTubeModal({ videoKey, videoTitle, onClose }: { videoKey: string; vid
   );
 }
 
-// ── Video thumbnail ───────────────────────────────────────────────────────────
+// â”€â”€ Video thumbnail â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function VideoCard({ video, onPlay }: { video: { key: string; name: string; site: string }; onPlay: (key: string) => void }) {
   const thumb = `https://img.youtube.com/vi/${video.key}/hqdefault.jpg`;
   return (
@@ -321,7 +321,7 @@ function VideoCard({ video, onPlay }: { video: { key: string; name: string; site
   );
 }
 
-// ── Reusable scroll section — side-overlay liquid-glass arrows on hover ────────
+// â”€â”€ Reusable scroll section â€” side-overlay liquid-glass arrows on hover â”€â”€â”€â”€â”€â”€â”€â”€
 function HoverScrollSection({
   title, badge, icon, children, groupName = 'hss',
 }: {
@@ -379,10 +379,10 @@ function HoverScrollSection({
         {badge && <span className="text-xs shrink-0" style={{ color: 'rgba(255,255,255,0.35)' }}>{badge}</span>}
       </div>
 
-      {/* Scroll area — arrows fade in on hover */}
+      {/* Scroll area â€” arrows fade in on hover */}
       <div className={`relative group/${groupName}`}>
 
-        {/* ← Left glass arrow */}
+        {/* â† Left glass arrow */}
         <button
           onClick={() => scroll('left')}
           disabled={!canLeft}
@@ -405,7 +405,7 @@ function HoverScrollSection({
           <div className="shrink-0 w-4 md:w-6" aria-hidden="true" />
         </div>
 
-        {/* → Right glass arrow */}
+        {/* â†’ Right glass arrow */}
         <button
           onClick={() => scroll('right')}
           disabled={!canRight}
@@ -425,14 +425,14 @@ function HoverScrollSection({
   );
 }
 
-// ── Cast card — portrait ratio, badge overlay, matches reference ──────────────
+// â”€â”€ Cast card â€” portrait ratio, badge overlay, matches reference â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function CastCard({ member }: { member: MovieDetails['credits'] extends { cast: infer C } ? C extends (infer M)[] ? M : never : never }) {
   const m = member as { id: number; name: string; character: string; profile_path: string | null; known_for_department?: string };
   const img = m.profile_path ? tmdbImageUrl(m.profile_path, 'w185') : null;
   const initials = m.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
   return (
     <Link to={`/person/${m.id}`} className="shrink-0 w-[120px] group">
-      {/* Portrait photo — 2:3 ratio with department badge overlay top-left */}
+      {/* Portrait photo â€” 2:3 ratio with department badge overlay top-left */}
       <div className="relative w-full rounded-2xl overflow-hidden bg-white/8 border border-white/10 mb-2"
         style={{ aspectRatio: '2/3' }}>
         {img ? (
@@ -443,7 +443,7 @@ function CastCard({ member }: { member: MovieDetails['credits'] extends { cast: 
             {initials}
           </div>
         )}
-        {/* Acting/department badge — top-left pill */}
+        {/* Acting/department badge â€” top-left pill */}
         {m.known_for_department && (
           <span className="absolute top-2 left-2 text-[9px] font-semibold px-1.5 py-0.5 rounded-full"
             style={{ background: 'rgba(0,0,0,0.62)', color: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(4px)' }}>
@@ -457,7 +457,7 @@ function CastCard({ member }: { member: MovieDetails['credits'] extends { cast: 
   );
 }
 
-// ── Inline star display (read-only, half-star precision) ──────────────────────
+// â”€â”€ Inline star display (read-only, half-star precision) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function StarDisplay({ rating }: { rating: number }) {
   return (
     <div className="flex items-center gap-0.5">
@@ -482,7 +482,7 @@ function StarDisplay({ rating }: { rating: number }) {
   );
 }
 
-// ── Library row (standalone, outside any card) ────────────────────────────────
+// â”€â”€ Library row (standalone, outside any card) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function LibraryRow({
   tmdbId, mediaType, title, posterPath, backdropPath, voteAverage, releaseDate,
 }: {
@@ -574,7 +574,7 @@ function LibraryRow({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors hover:bg-white/10 disabled:opacity-50"
             style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.14)', color: 'rgba(255,255,255,0.75)' }}>
             <Plus className="w-3 h-3 shrink-0" />
-            {busy ? 'Adding…' : 'Add to Library'}
+            {busy ? 'Addingâ€¦' : 'Add to Library'}
             {!busy && <ChevronDown className="w-3 h-3 opacity-60" />}
           </button>
           {pickerOpen && !busy && (
@@ -596,7 +596,7 @@ function LibraryRow({
   );
 }
 
-// ── Overview + Notes card ─────────────────────────────────────────────────────
+// â”€â”€ Overview + Notes card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function OverviewNotesCard({
   overview, tmdbId, mediaType,
 }: {
@@ -638,7 +638,7 @@ function OverviewNotesCard({
         <p className="text-sm text-white/65 leading-relaxed">{overview}</p>
       </div>
 
-      {/* Notes — only when signed in and item exists in library */}
+      {/* Notes â€” only when signed in and item exists in library */}
       {user && item && (
         <div className="px-5 pt-3 pb-4" style={divider}>
           <p className="text-xs text-white/35 mb-2">My Notes</p>
@@ -646,7 +646,7 @@ function OverviewNotesCard({
             value={noteDraft}
             onChange={e => setNoteDraft(e.target.value)}
             onBlur={() => void handleBlur()}
-            placeholder="Add a note…"
+            placeholder="Add a noteâ€¦"
             maxLength={1000}
             rows={noteDraft ? Math.max(2, noteDraft.split('\n').length) : 2}
             className="w-full resize-none bg-transparent text-sm text-white placeholder-white/25 outline-none leading-relaxed"
@@ -657,7 +657,7 @@ function OverviewNotesCard({
   );
 }
 
-// ── Main ──────────────────────────────────────────────────────────────────────
+// â”€â”€ Main â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export default function DetailPage() {
   const { type, id } = useParams<{ type: string; id: string }>();
   const mediaId = Number(id);
@@ -670,7 +670,7 @@ export default function DetailPage() {
   // episode grid re-reads its watched state.
   const [episodeTickRefresh, setEpisodeTickRefresh] = useState(0);
 
-  // Player stepped forward past an episode → persist the green tick
+  // Player stepped forward past an episode â†’ persist the green tick
   // (server row + local mirror) and refresh the grid. Best-effort: local
   // mark lands even if the network write fails.
   const handleEpisodeLeft = useCallback((s: number, e: number) => {
@@ -742,12 +742,12 @@ export default function DetailPage() {
 
   if (error || !movie) {
     return (
-      <div className="flex flex-col min-h-screen" style={{ background: 'hsl(191 60% 5%)' }}>
+      <div className="flex flex-col min-h-screen" style={{ background: 'hsl(220 14% 4%)' }}>
         <Navbar />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center space-y-3">
             <p className="text-white/60 text-lg">Could not load this title.</p>
-            <Link to="/" className="text-white/40 hover:text-white text-sm underline">← Go back home</Link>
+            <Link to="/" className="text-white/40 hover:text-white text-sm underline">â† Go back home</Link>
           </div>
         </div>
       </div>
@@ -779,48 +779,48 @@ export default function DetailPage() {
   const externalIds = (movie as unknown as Record<string, unknown>)['external_ids'] as { imdb_id?: string } | undefined;
   const imdbId = movie.imdb_id ?? externalIds?.imdb_id;
 
-  // Silk cyan #0e7490 = hsl(191 80% 31%) — derive static dark variants:
-  //   near-black base  → hsl(191 60% 5%)
-  //   primary dark     → hsl(191 55% 11%)
-  //   secondary dark   → hsl(191 40% 8%)
-  const cyanNb  = 'hsl(191 60% 5%)';
-  const cyanDp  = 'hsl(191 55% 11%)';
-  const cyanDs  = 'hsl(191 40% 8%)';
+  // Cinematic neutral background â€” near-black base with restrained silver bloom:
+  //   near-black base  â†’ hsl(220 14% 4%)
+  //   primary dark     â†’ hsl(215 12% 12%)
+  //   secondary dark   â†’ hsl(218 10% 8%)
+  const baseBg  = 'hsl(220 14% 4%)';
+  const bloomPrimary  = 'hsl(215 12% 12%)';
+  const bloomSecondary  = 'hsl(218 10% 8%)';
 
-  // Generate page-level SEO — reuses already-fetched movie data, no extra API call
+  // Generate page-level SEO â€” reuses already-fetched movie data, no extra API call
   const seo = isTV
     ? generateTVMetadata(movie, `/detail/tv/${movie.id}`)
     : generateMovieMetadata(movie, `/detail/movie/${movie.id}`);
 
   return (
-    <div className="relative flex flex-col min-h-screen overflow-x-hidden" style={{ background: cyanNb }}>
+    <div className="relative flex flex-col min-h-screen overflow-x-hidden" style={{ background: baseBg }}>
       <PageMeta seo={seo} />
       <GlassFilterDef />
 
-      {/* ── Static cyan background — same hue as Silk (#0e7490), no animation ── */}
+      {/* â”€â”€ Static cinematic background â€” near-black + restrained silver bloom â”€â”€ */}
       <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
-        {/* Near-black cyan base */}
-        <div className="absolute inset-0" style={{ background: cyanNb }} />
-        {/* Large top-left radial bloom — primary cyan */}
+        {/* Near-black base */}
+        <div className="absolute inset-0" style={{ background: baseBg }} />
+        {/* Large top-left radial bloom - primary silver */}
         <div className="absolute inset-0" style={{
-          background: `radial-gradient(ellipse 80% 60% at 15% -5%, ${cyanDp} 0%, transparent 70%)`,
+          background: `radial-gradient(ellipse 80% 60% at 15% -5%, ${bloomPrimary} 0%, transparent 70%)`,
         }} />
-        {/* Secondary accent bloom — top-right */}
+        {/* Secondary accent bloom â€” top-right */}
         <div className="absolute inset-0" style={{
-          background: `radial-gradient(ellipse 60% 40% at 85% 5%, ${cyanDs} 0%, transparent 65%)`,
+          background: `radial-gradient(ellipse 60% 40% at 85% 5%, ${bloomSecondary} 0%, transparent 65%)`,
         }} />
         {/* Bottom vignette back to base */}
         <div className="absolute inset-0" style={{
-          background: `linear-gradient(to bottom, transparent 40%, ${cyanNb} 100%)`,
+          background: `linear-gradient(to bottom, transparent 40%, ${baseBg} 100%)`,
         }} />
       </div>
 
       <Navbar />
 
-      {/* ── Backdrop hero — full-width, tall; trailer plays looped+muted behind content ── */}
+      {/* â”€â”€ Backdrop hero â€” full-width, tall; trailer plays looped+muted behind content â”€â”€ */}
       <div className="relative w-full z-10 overflow-hidden" style={{ height: 'clamp(240px, 42vh, 640px)' }}>
 
-        {/* Static backdrop always rendered — acts as poster frame while iframe loads */}
+        {/* Static backdrop always rendered â€” acts as poster frame while iframe loads */}
         {backdropUrl && (
           <img src={backdropUrl} alt={title}
             className="absolute inset-0 w-full h-full object-cover"
@@ -828,7 +828,7 @@ export default function DetailPage() {
           />
         )}
 
-        {/* YouTube trailer — autoplay, muted, looped, no controls, overscanned to hide letterbox bars */}
+        {/* YouTube trailer â€” autoplay, muted, looped, no controls, overscanned to hide letterbox bars */}
         {trailer && (
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
             <iframe
@@ -840,9 +840,9 @@ export default function DetailPage() {
               style={{
                 position: 'absolute',
                 /* Overscan: scale iframe to 16:9 and push it to fill any container aspect ratio */
-                width: '177.78vh',   /* 16/9 × 100vh */
+                width: '177.78vh',   /* 16/9 Ã— 100vh */
                 minWidth: '100%',
-                height: '56.25vw',   /* 9/16 × 100vw */
+                height: '56.25vw',   /* 9/16 Ã— 100vw */
                 minHeight: '100%',
                 top: '50%',
                 left: '50%',
@@ -855,21 +855,21 @@ export default function DetailPage() {
 
         {/* Blend gradients over video/backdrop */}
         <div className="absolute inset-0" style={{
-          background: `linear-gradient(to top, ${cyanNb} 0%, rgba(0,0,0,0.25) 42%, transparent 100%)`,
+          background: `linear-gradient(to top, ${baseBg} 0%, rgba(0,0,0,0.25) 42%, transparent 100%)`,
         }} />
         <div className="absolute inset-0" style={{
-          background: `linear-gradient(to right, ${cyanNb}d9 0%, transparent 48%)`,
+          background: `linear-gradient(to right, ${baseBg}d9 0%, transparent 48%)`,
         }} />
         <div className="absolute inset-0" style={{
-          background: `linear-gradient(to top, ${cyanDp}99 0%, transparent 48%)`,
+          background: `linear-gradient(to top, ${bloomPrimary}99 0%, transparent 48%)`,
         }} />
       </div>
 
-      {/* ── Main content — poster straddles backdrop bottom edge ── */}
+      {/* â”€â”€ Main content â€” poster straddles backdrop bottom edge â”€â”€ */}
       <main className="relative z-10 -mt-24 md:-mt-40 pb-20 md:pb-16">
         <div className="w-full">
 
-          {/* ── Top row: poster + info — mobile: centered column, desktop: side-by-side ── */}
+          {/* â”€â”€ Top row: poster + info â€” mobile: centered column, desktop: side-by-side â”€â”€ */}
           <div className="flex flex-col md:flex-row gap-4 md:gap-8 items-center md:items-start px-4 md:px-6">
 
             {/* Poster + action buttons column */}
@@ -885,7 +885,7 @@ export default function DetailPage() {
                   <Film className="w-10 h-10 text-white/20" />
                 </div>
               )}
-              {/* Action buttons — hidden on mobile (shown below info panel instead) */}
+              {/* Action buttons â€” hidden on mobile (shown below info panel instead) */}
               <div className="hidden md:flex flex-col gap-2">
                 {trailer && (
                   <GlassButton size="sm" className="w-full justify-center gap-2"
@@ -937,9 +937,9 @@ export default function DetailPage() {
               </div>
             </div>
 
-            {/* Info panel — top-aligned with the poster top on md+ */}
+            {/* Info panel â€” top-aligned with the poster top on md+ */}
             <div className="flex-1 min-w-0 md:pt-36 w-full">
-              {/* Mobile action buttons — shown only on mobile, full width, below poster */}
+              {/* Mobile action buttons â€” shown only on mobile, full width, below poster */}
               <div className="flex flex-col gap-2 mb-4 md:hidden">
                 {trailer && (
                   <GlassButton size="sm" className="w-full justify-center gap-2"
@@ -1011,7 +1011,7 @@ export default function DetailPage() {
               <div className="flex flex-wrap items-center gap-3 mb-3 text-sm text-white/70">
                 {releaseDateLabel && (
                   <span className="flex items-center gap-1.5">
-                    <span className="text-white/40">🗓</span> {releaseDateLabel}
+                    <span className="text-white/40">ðŸ—“</span> {releaseDateLabel}
                   </span>
                 )}
                 {movie.runtime && (
@@ -1043,7 +1043,7 @@ export default function DetailPage() {
                 </div>
               )}
 
-              {/* Library row — standalone outside any box */}
+              {/* Library row â€” standalone outside any box */}
               <div className="mb-5">
                 <LibraryRow
                   tmdbId={movie.id}
@@ -1120,7 +1120,7 @@ export default function DetailPage() {
                 )}
               </div>
 
-              {/* Footer meta — language, budget, director */}
+              {/* Footer meta â€” language, budget, director */}
               <div className="flex flex-wrap items-center gap-4 text-xs text-white/40 mb-3">
                 {movie.original_language && (
                   <span>Language: <span className="text-white/65 uppercase font-medium">{movie.original_language}</span></span>
@@ -1147,7 +1147,7 @@ export default function DetailPage() {
             </div>
           </div>
 
-          {/* ── Episodes (TV only) ── */}
+          {/* â”€â”€ Episodes (TV only) â”€â”€ */}
           {isTV && (
             <EpisodesSection
               tvId={movie.id}
@@ -1162,7 +1162,7 @@ export default function DetailPage() {
             />
           )}
 
-          {/* ── Videos & Trailers ── */}
+          {/* â”€â”€ Videos & Trailers â”€â”€ */}
           {videos.length > 0 && (
             <HoverScrollSection
               title="Videos &amp; Trailers"
@@ -1174,7 +1174,7 @@ export default function DetailPage() {
             </HoverScrollSection>
           )}
 
-          {/* ── Cast & Crew ── */}
+          {/* â”€â”€ Cast & Crew â”€â”€ */}
           {cast.length > 0 && (
             <HoverScrollSection
               title="Cast &amp; Crew"
@@ -1186,7 +1186,7 @@ export default function DetailPage() {
             </HoverScrollSection>
           )}
 
-          {/* ── Similar ── */}
+          {/* â”€â”€ Similar â”€â”€ */}
           {(similar.length > 0 || similarLoading) && (
             <section className="mt-12">
               <CarouselRow

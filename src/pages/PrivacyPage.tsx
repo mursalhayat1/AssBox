@@ -1,4 +1,4 @@
-import LegalShell from '@/components/legal/LegalShell';
+﻿import LegalShell from '@/components/legal/LegalShell';
 import { PRIVACY_POLICY } from '@/data/legalDocs';
 
 export default function PrivacyPage() {
@@ -9,7 +9,7 @@ export default function PrivacyPage() {
       meta={{
         title: 'Privacy Policy',
         description:
-          'How WatchBox collects, uses, stores, and protects your data — cookies, OAuth providers, watch history, retention, and your rights.',
+          'How AssBox collects, uses, stores, and protects your data â€” cookies, OAuth providers, watch history, retention, and your rights.',
       }}
     />
   );

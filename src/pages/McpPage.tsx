@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Check, Copy, ExternalLink, ShieldCheck } from 'lucide-react';
 import Navbar from '@/components/layouts/Navbar';
 import Footer from '@/components/layouts/Footer';
@@ -9,9 +9,9 @@ import { publicRuntimeConfig } from '@/lib/runtime-config';
 import { GlassButton, GlassFilterDef } from '@/components/ui/liquid-glass';
 import { toast } from 'sonner';
 
-// ── MCP server URL ────────────────────────────────────────────────────────────
+// â”€â”€ MCP server URL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // The MCP server is hosted on this site's own domain (api/mcp.ts, mounted at
-// /mcp by the vercel.json rewrite) — so the canonical connector URL is simply
+// /mcp by the vercel.json rewrite) â€” so the canonical connector URL is simply
 // the site origin + /mcp. VITE_MCP_PUBLIC_URL (or injected config) overrides.
 const MCP_SERVER_URL =
   publicRuntimeConfig.mcpPublicUrl
@@ -41,30 +41,30 @@ const ASSISTANTS: AssistantOption[] = [
     openUrl: 'https://chatgpt.com/plugins',
     cta:     'Open ChatGPT Plugins',
     steps:   [
-      'Click below — it opens the ChatGPT Plugins page.',
+      'Click below â€” it opens the ChatGPT Plugins page.',
       'Select "Create" (or "Add custom connector" in Developer mode).',
-      'Name it WatchBox and paste the MCP server URL from above.',
-      'In any chat ask WatchBox something — approve the WatchBox sign-in on first use.',
+      'Name it AssBox and paste the MCP server URL from above.',
+      'In any chat ask AssBox something â€” approve the AssBox sign-in on first use.',
     ],
   },
   {
     id:      'claude',
     name:    'Claude',
-    glyph:   '✳',
+    glyph:   'âœ³',
     accent:  '#d97757',
     tagline: 'Anthropic Custom Connectors',
     openUrl: 'https://claude.ai/customize/connectors',
     cta:     'Open Claude Connectors',
     steps:   [
-      'Click below — it opens claude.ai Settings → Connectors.',
+      'Click below â€” it opens claude.ai Settings â†’ Connectors.',
       'Select "Add custom connector".',
-      'Name it WatchBox and paste the MCP server URL from above.',
-      'Connect, approve the WatchBox sign-in, then start asking in chat.',
+      'Name it AssBox and paste the MCP server URL from above.',
+      'Connect, approve the AssBox sign-in, then start asking in chat.',
     ],
   },
 ];
 
-// Glass card surface — mirrors the recipe in components/ui/liquid-glass.tsx
+// Glass card surface â€” mirrors the recipe in components/ui/liquid-glass.tsx
 const glassCard: React.CSSProperties = {
   backdropFilter: 'blur(20px) saturate(180%)',
   WebkitBackdropFilter: 'blur(20px) saturate(180%)',
@@ -74,7 +74,7 @@ const glassCard: React.CSSProperties = {
   transition: 'filter 200ms ease, transform 150ms ease, border-color 200ms ease',
 };
 
-// ── Assistant option card ─────────────────────────────────────────────────────
+// â”€â”€ Assistant option card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function AssistantCard({ option }: { option: AssistantOption }) {
   return (
     <div
@@ -127,14 +127,14 @@ function AssistantCard({ option }: { option: AssistantOption }) {
   );
 }
 
-// ── Page ──────────────────────────────────────────────────────────────────────
+// â”€â”€ Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export default function McpPage() {
   const [copied, setCopied] = useState(false);
 
   const seo = generateStaticMetadata({
-    title: 'MCP — Connect WatchBox to ChatGPT & Claude',
+    title: 'MCP â€” Connect AssBox to ChatGPT & Claude',
     description:
-      'Add WatchBox to ChatGPT or Claude as a Model Context Protocol connector and ask your AI assistant about your library, favorites, and watch stats.',
+      'Add AssBox to ChatGPT or Claude as a Model Context Protocol connector and ask your AI assistant about your library, favorites, and watch stats.',
     path: '/connect',
   });
 
@@ -146,25 +146,25 @@ export default function McpPage() {
       toast.success('MCP server URL copied');
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error('Could not copy — please copy the URL manually.');
+      toast.error('Could not copy â€” please copy the URL manually.');
     }
   };
 
   return (
-    <div className="relative min-h-screen bg-[#050a0e] flex flex-col overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#050506] flex flex-col overflow-x-hidden">
       <PageMeta seo={seo} />
       <GlassFilterDef />
 
-      {/* Fixed Silk background — same fiber atmosphere as Home */}
+      {/* Fixed Silk background â€” same fiber atmosphere as Home */}
       <div className="fixed inset-0 z-0 pointer-events-none">
-        <Silk color="#0e7490" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
+        <Silk color="#4a5562" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
         <div
           className="absolute inset-0"
-          style={{ background: 'linear-gradient(160deg, rgba(0,18,26,0.82) 0%, rgba(0,12,20,0.88) 40%, rgba(0,8,16,0.92) 100%)' }}
+          style={{ background: 'linear-gradient(160deg, rgba(8,9,11,0.82) 0%, rgba(6,7,9,0.88) 40%, rgba(5,5,6,0.92) 100%)' }}
         />
         <div
           className="absolute top-0 left-0 w-[600px] h-[400px] pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(6,182,212,0.10) 0%, transparent 70%)' }}
+          style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(160,172,186,0.10) 0%, transparent 70%)' }}
         />
       </div>
 
@@ -173,21 +173,21 @@ export default function McpPage() {
       <main className="relative z-10 flex-1 w-full max-w-screen-2xl mx-auto px-4 md:px-6 pt-28 pb-24">
         <div className="max-w-3xl mx-auto">
 
-          {/* ── Heading ───────────────────────────────────────────────────── */}
+          {/* â”€â”€ Heading â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           <div className="text-center mb-10">
             <p className="text-[10px] font-semibold tracking-widest uppercase mb-3" style={{ color: 'rgba(255,255,255,0.38)' }}>
               Model Context Protocol
             </p>
             <h1 className="text-3xl md:text-4xl font-bold text-white leading-tight">
-              Connect WatchBox to your AI
+              Connect AssBox to your AI
             </h1>
             <p className="text-sm md:text-base text-white/55 mt-3 max-w-xl mx-auto leading-relaxed">
-              WatchBox is an MCP server — an open standard that lets ChatGPT and Claude use real apps.
+              AssBox is an MCP server â€” an open standard that lets ChatGPT and Claude use real apps.
               Add it as a connector and your assistant can see your library, favorites, and watch stats.
             </p>
           </div>
 
-          {/* ── Server URL panel ──────────────────────────────────────────── */}
+          {/* â”€â”€ Server URL panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           {MCP_SERVER_URL ? (
             <div
               className="rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 mb-10"
@@ -195,7 +195,7 @@ export default function McpPage() {
             >
               <div className="flex-1 min-w-0">
                 <p className="text-[10px] font-semibold tracking-widest uppercase mb-1" style={{ color: 'rgba(255,255,255,0.38)' }}>
-                  WatchBox MCP Server URL
+                  AssBox MCP Server URL
                 </p>
                 <p className="font-mono text-sm text-white/85 truncate select-all">{MCP_SERVER_URL}</p>
               </div>
@@ -215,17 +215,17 @@ export default function McpPage() {
             </div>
           )}
 
-          {/* ── Assistant options ─────────────────────────────────────────── */}
+          {/* â”€â”€ Assistant options â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
             {ASSISTANTS.map(option => (
               <AssistantCard key={option.id} option={option} />
             ))}
           </div>
 
-          {/* ── Trust note ────────────────────────────────────────────────── */}
+          {/* â”€â”€ Trust note â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           <p className="flex items-start justify-center gap-2 text-xs text-white/35 text-center leading-relaxed max-w-lg mx-auto">
             <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
-            Connecting uses OAuth — WatchBox never sees your ChatGPT or Claude account,
+            Connecting uses OAuth â€” AssBox never sees your ChatGPT or Claude account,
             and you can revoke access at any time from their connector settings.
           </p>
         </div>

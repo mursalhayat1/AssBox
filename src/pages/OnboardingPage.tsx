@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AtSign, Check, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -7,9 +7,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import PageMeta from '@/components/common/PageMeta';
 import { noindexMetadata } from '@/lib/seo';
 
-const cyanNb = 'hsl(189,80%,4%)';
-const cyanDp = 'hsla(189,80%,18%,0.55)';
-const cyanDs = 'hsla(189,60%,28%,0.30)';
+const baseBg = 'hsl(220 14% 4%)';
+const bloomPrimary = 'hsla(215 12% 14%,0.55)';
+const bloomSecondary = 'hsla(218 10% 22%,0.30)';
 
 export default function OnboardingPage() {
   const navigate = useNavigate();
@@ -67,15 +67,15 @@ export default function OnboardingPage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 relative overflow-hidden"
-      style={{ background: cyanNb }}>
+      style={{ background: baseBg }}>
       <PageMeta seo={noindexMetadata('Set Up Your Profile', '/onboarding')} />
       <div className="fixed inset-0 z-0 pointer-events-none">
-        <div className="absolute inset-0" style={{ background: cyanNb }} />
+        <div className="absolute inset-0" style={{ background: baseBg }} />
         <div className="absolute inset-0" style={{
-          background: `radial-gradient(ellipse 80% 60% at 15% -5%, ${cyanDp} 0%, transparent 70%)`,
+          background: `radial-gradient(ellipse 80% 60% at 15% -5%, ${bloomPrimary} 0%, transparent 70%)`,
         }} />
         <div className="absolute inset-0" style={{
-          background: `radial-gradient(ellipse 60% 40% at 85% 5%, ${cyanDs} 0%, transparent 65%)`,
+          background: `radial-gradient(ellipse 60% 40% at 85% 5%, ${bloomSecondary} 0%, transparent 65%)`,
         }} />
       </div>
 
@@ -84,12 +84,12 @@ export default function OnboardingPage() {
         <div className="flex flex-col items-center mb-8 text-center">
           <div className="w-16 h-16 rounded-full flex items-center justify-center mb-4 text-3xl"
             style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.14)' }}>
-            🎬
+            ðŸŽ¬
           </div>
           <h1 className="text-2xl font-bold text-white">Choose your username</h1>
           <p className="text-white/45 text-sm mt-2 max-w-xs">
             This is your unique handle. Others can find your profile at<br />
-            <span className="text-cyan-400">watchbox.app/u/username</span>
+            <span className="text-slate-300">assbox.vercel.app/u/username</span>
           </p>
         </div>
 
@@ -125,7 +125,7 @@ export default function OnboardingPage() {
                 </div>
               </div>
               <div className="mt-2 flex justify-between items-center">
-                <p className="text-xs text-white/30">Letters, digits and _ · 3–24 chars</p>
+                <p className="text-xs text-white/30">Letters, digits and _ Â· 3â€“24 chars</p>
                 <span className="text-xs text-white/25">{username.length}/24</span>
               </div>
               {username && !isValid && (
@@ -148,7 +148,7 @@ export default function OnboardingPage() {
             <button type="submit"
               disabled={!isValid || !available || submitting}
               className="w-full py-3 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-40 flex items-center justify-center gap-2"
-              style={{ background: 'linear-gradient(135deg, hsl(189,70%,30%), hsl(189,80%,20%))' }}>
+              style={{ background: 'linear-gradient(135deg, hsl(214,10%,40%), hsl(220,12%,24%))' }}>
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
               Claim Username
             </button>

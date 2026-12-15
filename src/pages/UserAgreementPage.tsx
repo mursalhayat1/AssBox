@@ -1,4 +1,4 @@
-import LegalShell from '@/components/legal/LegalShell';
+﻿import LegalShell from '@/components/legal/LegalShell';
 import { USER_AGREEMENT } from '@/data/legalDocs';
 
 export default function UserAgreementPage() {
@@ -9,7 +9,7 @@ export default function UserAgreementPage() {
       meta={{
         title: 'User Agreement',
         description:
-          'Your agreement with WatchBox covering account responsibilities, your watch data, conduct, and AI/MCP connector features.',
+          'Your agreement with AssBox covering account responsibilities, your watch data, conduct, and AI/MCP connector features.',
       }}
     />
   );

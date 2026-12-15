@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+﻿import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { LayoutGrid, List, Film, Tv, Star, Trash2, ChevronDown } from 'lucide-react';
 import Navbar from '@/components/layouts/Navbar';
@@ -11,7 +11,7 @@ import { LIBRARY_STATUSES, type LibraryStatus, type LibraryItem } from '@/lib/li
 import PageMeta from '@/components/common/PageMeta';
 import { noindexMetadata } from '@/lib/seo';
 
-// ── Status pill color map ─────────────────────────────────────────────────────
+// â”€â”€ Status pill color map â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const STATUS_COLORS: Record<LibraryStatus, string> = {
   'Watching':      'rgba(34,197,94,0.9)',
   'Completed':     'rgba(99,102,241,0.9)',
@@ -20,7 +20,7 @@ const STATUS_COLORS: Record<LibraryStatus, string> = {
   'Dropped':       'rgba(239,68,68,0.9)',
 };
 
-// ── Convert LibraryItem → Movie shape for HeroBanner ─────────────────────────
+// â”€â”€ Convert LibraryItem â†’ Movie shape for HeroBanner â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function libraryItemToMovie(item: LibraryItem): Movie {
   return {
     id: item.tmdb_id,
@@ -38,7 +38,7 @@ function libraryItemToMovie(item: LibraryItem): Movie {
   };
 }
 
-// ── Status dropdown on a card ─────────────────────────────────────────────────
+// â”€â”€ Status dropdown on a card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function StatusBadge({
   item, onChange,
 }: { item: LibraryItem; onChange: (id: string, s: LibraryStatus) => void }) {
@@ -73,7 +73,7 @@ function StatusBadge({
   );
 }
 
-// ── Poster grid card ──────────────────────────────────────────────────────────
+// â”€â”€ Poster grid card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function GridCard({
   item, onRemove, onStatusChange,
 }: {
@@ -98,7 +98,7 @@ function GridCard({
           }
           {/* Hover scrim */}
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors duration-200" />
-          {/* Remove button — top-right on hover */}
+          {/* Remove button â€” top-right on hover */}
           <button
             onClick={e => { e.preventDefault(); e.stopPropagation(); onRemove(item.id); }}
             className="absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center
@@ -133,7 +133,7 @@ function GridCard({
   );
 }
 
-// ── List row card ─────────────────────────────────────────────────────────────
+// â”€â”€ List row card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function ListRow({
   item, onRemove, onStatusChange,
 }: {
@@ -184,7 +184,7 @@ function ListRow({
   );
 }
 
-// ── Empty state ───────────────────────────────────────────────────────────────
+// â”€â”€ Empty state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function EmptyState({ filtered }: { filtered: boolean }) {
   return (
     <div className="flex flex-col items-center justify-center py-24 gap-4 text-center">
@@ -198,14 +198,14 @@ function EmptyState({ filtered }: { filtered: boolean }) {
       {!filtered && (
         <Link to="/"
           className="text-sm text-white/40 hover:text-white/80 transition-colors underline underline-offset-2">
-          Browse movies & shows →
+          Browse movies & shows â†’
         </Link>
       )}
     </div>
   );
 }
 
-// ── Main ──────────────────────────────────────────────────────────────────────
+// â”€â”€ Main â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export default function LibraryPage() {
   const { items, loading, error, changeStatus, remove } = useLibrary();
 
@@ -243,15 +243,15 @@ export default function LibraryPage() {
   }, [items]);
 
   return (
-    <div className="relative min-h-screen bg-[#050a0e] flex flex-col overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#050506] flex flex-col overflow-x-hidden">
       <PageMeta seo={noindexMetadata('My Library', '/library')} />
-      {/* ── Silk background ── */}
+      {/* â”€â”€ Silk background â”€â”€ */}
       <div className="fixed inset-0 z-0 pointer-events-none">
-        <Silk color="#0e7490" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
+        <Silk color="#4a5562" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
         <div className="absolute inset-0"
-          style={{ background: 'linear-gradient(160deg, rgba(0,18,26,0.82) 0%, rgba(0,12,20,0.88) 40%, rgba(0,8,16,0.92) 100%)' }} />
+          style={{ background: 'linear-gradient(160deg, rgba(8,9,11,0.82) 0%, rgba(6,7,9,0.88) 40%, rgba(5,5,6,0.92) 100%)' }} />
         <div className="absolute top-0 left-0 w-[500px] h-[350px] pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(14,116,144,0.18) 0%, transparent 70%)' }} />
+          style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(120,132,148,0.18) 0%, transparent 70%)' }} />
       </div>
 
       <div className="relative z-10 flex flex-col min-h-screen">
@@ -259,12 +259,12 @@ export default function LibraryPage() {
 
         <main className="flex-1 pt-16 pb-20 md:pb-0">
 
-          {/* Hero banner — Watching first, then Plan to Watch */}
+          {/* Hero banner â€” Watching first, then Plan to Watch */}
           {!loading && heroMovies.length > 0 && (
             <HeroBanner movies={heroMovies} loading={false} />
           )}
 
-          {/* ── Library section ── */}
+          {/* â”€â”€ Library section â”€â”€ */}
           <div className="px-4 md:px-8 py-6 w-full max-w-screen-xl mx-auto">
 
             {/* Section header row */}
@@ -284,7 +284,7 @@ export default function LibraryPage() {
                     }}
                   >
                     <option value="last_updated">Last Updated</option>
-                    <option value="title">Title A–Z</option>
+                    <option value="title">Title Aâ€“Z</option>
                     <option value="rating">Rating</option>
                   </select>
                   <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-white/50 pointer-events-none" />
@@ -325,7 +325,7 @@ export default function LibraryPage() {
               <span className="text-xs text-white/35 shrink-0">{filtered.length} TITLES</span>
             </div>
 
-            {/* Status filter bar — horizontal scroll on mobile */}
+            {/* Status filter bar â€” horizontal scroll on mobile */}
             <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-6" style={{ scrollbarWidth: 'none' }}>
               <button onClick={() => setStatusFilter('All')}
                 className="text-xs font-semibold px-3 py-1 rounded-full transition-all shrink-0 whitespace-nowrap"

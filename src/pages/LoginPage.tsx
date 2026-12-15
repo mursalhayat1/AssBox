@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Mail, Eye, EyeOff, Chrome } from 'lucide-react';
 import { toast } from 'sonner';
@@ -72,18 +72,18 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 relative overflow-hidden"
-      style={{ background: 'hsl(189,80%,4%)' }}>
+      style={{ background: 'hsl(220,14%,4%)' }}>
       <PageMeta seo={noindexMetadata('Sign In', '/login')} />
 
       <GlassFilterDef />
 
       {/* Silk animated background */}
       <div className="fixed inset-0 z-0 pointer-events-none">
-        <Silk color="#0e7490" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
+        <Silk color="#4a5562" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
         <div className="absolute inset-0"
-          style={{ background: 'linear-gradient(160deg, rgba(0,18,26,0.88) 0%, rgba(0,12,20,0.92) 40%, rgba(0,8,16,0.95) 100%)' }} />
+          style={{ background: 'linear-gradient(160deg, rgba(8,9,11,0.88) 0%, rgba(6,7,9,0.92) 40%, rgba(5,5,6,0.95) 100%)' }} />
         <div className="absolute top-0 left-0 w-[600px] h-[400px] pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(14,116,144,0.20) 0%, transparent 70%)' }} />
+          style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(120,132,148,0.20) 0%, transparent 70%)' }} />
       </div>
 
       {/* Card */}
@@ -91,20 +91,20 @@ export default function LoginPage() {
         {/* Logo + title */}
         <div className="flex flex-col items-center mb-8">
           <Link to="/" className="mb-4 hover:opacity-80 transition-opacity">
-            <img src="/images/logo/logo-glass.png" alt="WatchBox" className="w-14 h-14 object-contain" draggable={false} />
+            <img src="/brand/assbox-icon.png" alt="AssBox" width={56} height={56} className="w-14 h-14 object-contain" draggable={false} />
           </Link>
           <h1 className="text-2xl font-bold text-white tracking-tight">
             {tab === 'signin' ? 'Welcome back' : 'Create account'}
           </h1>
           <p className="text-white/40 text-sm mt-1">
-            {tab === 'signin' ? 'Sign in to your WatchBox account' : 'Start tracking your movies & shows'}
+            {tab === 'signin' ? 'Sign in to your AssBox account' : 'Start tracking your movies & shows'}
           </p>
         </div>
 
         <div className="rounded-2xl p-6 md:p-8"
           style={{
             background: 'rgba(10,25,30,0.72)',
-            border: '1px solid rgba(14,116,144,0.30)',
+            border: '1px solid rgba(120,132,148,0.30)',
             backdropFilter: 'blur(24px)',
             boxShadow: '0 24px 64px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06)',
           }}>
@@ -116,7 +116,7 @@ export default function LoginPage() {
               <button key={t} onClick={() => setTab(t)}
                 className="flex-1 py-2 rounded-lg text-sm font-semibold transition-all"
                 style={tab === t
-                  ? { background: 'rgba(14,116,144,0.45)', color: '#fff', boxShadow: '0 2px 8px rgba(14,116,144,0.25)' }
+                  ? { background: 'rgba(120,132,148,0.45)', color: '#fff', boxShadow: '0 2px 8px rgba(120,132,148,0.25)' }
                   : { color: 'rgba(255,255,255,0.40)' }}>
                 {t === 'signin' ? 'Sign In' : 'Sign Up'}
               </button>
@@ -152,12 +152,12 @@ export default function LoginPage() {
               <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30 pointer-events-none" />
               <input type="email" required value={email} onChange={e => setEmail(e.target.value)}
                 placeholder="Email address"
-                className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/[0.06] border border-white/10 text-white text-sm placeholder:text-white/28 outline-none focus:border-cyan-500/55 focus:bg-white/10 transition-all" />
+                className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/[0.06] border border-white/10 text-white text-sm placeholder:text-white/28 outline-none focus:border-slate-400/60 focus:bg-white/10 transition-all" />
             </div>
             <div className="relative">
               <input type={showPw ? 'text' : 'password'} required value={password} onChange={e => setPassword(e.target.value)}
                 placeholder="Password"
-                className="w-full pl-4 pr-11 py-3 rounded-xl bg-white/[0.06] border border-white/10 text-white text-sm placeholder:text-white/28 outline-none focus:border-cyan-500/55 focus:bg-white/10 transition-all" />
+                className="w-full pl-4 pr-11 py-3 rounded-xl bg-white/[0.06] border border-white/10 text-white text-sm placeholder:text-white/28 outline-none focus:border-slate-400/60 focus:bg-white/10 transition-all" />
               <button type="button" onClick={() => setShowPw(p => !p)}
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors">
                 {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -167,26 +167,26 @@ export default function LoginPage() {
             {tab === 'signup' && (
               <label className="flex items-start gap-2.5 cursor-pointer">
                 <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded accent-cyan-500 shrink-0" />
+                  className="mt-0.5 w-4 h-4 rounded accent-slate-300 shrink-0" />
                 <span className="text-xs text-white/40 leading-relaxed">
                   I agree to the{' '}
-                  <Link to="/user-agreement" className="text-cyan-400 hover:underline">User Agreement</Link>
+                  <Link to="/user-agreement" className="text-slate-300 hover:underline">User Agreement</Link>
                   {' '}and{' '}
-                  <Link to="/privacy" className="text-cyan-400 hover:underline">Privacy Policy</Link>
+                  <Link to="/privacy" className="text-slate-300 hover:underline">Privacy Policy</Link>
                 </span>
               </label>
             )}
 
             <button type="submit" disabled={busy}
               className="w-full py-3 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
-              style={{ background: 'linear-gradient(135deg, hsl(189,70%,32%), hsl(189,80%,22%))' }}>
-              {busy ? 'Please wait…' : tab === 'signin' ? 'Sign In' : 'Create Account'}
+              style={{ background: 'linear-gradient(135deg, hsl(214,10%,42%), hsl(220,12%,26%))' }}>
+              {busy ? 'Please waitâ€¦' : tab === 'signin' ? 'Sign In' : 'Create Account'}
             </button>
           </form>
         </div>
 
         <p className="text-center text-white/20 text-xs mt-6">
-          © {new Date().getFullYear()} WatchBox. All rights reserved.
+          Â© {new Date().getFullYear()} AssBox. All rights reserved.
         </p>
       </div>
     </div>

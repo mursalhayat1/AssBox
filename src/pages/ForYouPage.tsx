@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+﻿import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, Heart } from 'lucide-react';
 import Navbar from '@/components/layouts/Navbar';
@@ -21,7 +21,7 @@ import PageMeta from '@/components/common/PageMeta';
 import { noindexMetadata } from '@/lib/seo';
 import { useLibrarySet, excludeLibrary, type LibrarySet } from '@/hooks/useLibrarySet';
 
-// ── Convert FavoriteItem → Movie shape ────────────────────────────────────────
+// â”€â”€ Convert FavoriteItem â†’ Movie shape â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function favToMovie(f: FavoriteItem): Movie {
   return {
     id: f.tmdb_id,
@@ -39,7 +39,7 @@ function favToMovie(f: FavoriteItem): Movie {
   };
 }
 
-// ── Liquid-glass button style ─────────────────────────────────────────────────
+// â”€â”€ Liquid-glass button style â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const glassBtn: React.CSSProperties = {
   backdropFilter: 'blur(20px) saturate(180%)',
   WebkitBackdropFilter: 'blur(20px) saturate(180%)',
@@ -49,7 +49,7 @@ const glassBtn: React.CSSProperties = {
   transition: 'filter 200ms ease, transform 150ms ease',
 };
 
-// ── My Favorites row — clicking a card scrolls to its rec section ─────────────
+// â”€â”€ My Favorites row â€” clicking a card scrolls to its rec section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function FavoritesScrollRow({
   movies,
   onCardClick,
@@ -95,7 +95,7 @@ function FavoritesScrollRow({
       </div>
 
       <div className="relative group/fav">
-        {/* ← left arrow */}
+        {/* â† left arrow */}
         <button onClick={() => scroll('left')} disabled={!canLeft} aria-label="Scroll left"
           className="absolute left-0 top-0 bottom-2 z-10 w-14 flex items-center justify-center
             opacity-0 group-hover/fav:opacity-100 disabled:!opacity-0
@@ -116,17 +116,17 @@ function FavoritesScrollRow({
               title={`See recommendations for "${movie.title ?? movie.name}"`}
             >
               <MovieCard movie={movie} mediaType={movie.media_type === 'tv' ? 'tv' : 'movie'} />
-              {/* "See recommendations" hint — fades in on card hover */}
+              {/* "See recommendations" hint â€” fades in on card hover */}
               <p className="text-[10px] text-center mt-1 opacity-0 group-hover/card:opacity-100 transition-opacity duration-200"
-                style={{ color: 'rgba(6,182,212,0.85)' }}>
-                ↓ See recommendations
+                style={{ color: 'rgba(160,172,186,0.85)' }}>
+                â†“ See recommendations
               </p>
             </div>
           ))}
           <div className="shrink-0 w-4 md:w-6" aria-hidden="true" />
         </div>
 
-        {/* → right arrow */}
+        {/* â†’ right arrow */}
         <button onClick={() => scroll('right')} disabled={!canRight || movies.length === 0}
           aria-label="Scroll right"
           className="absolute right-0 top-0 bottom-2 z-10 w-14 flex items-center justify-center
@@ -142,7 +142,7 @@ function FavoritesScrollRow({
   );
 }
 
-// ── "Because you loved X" recommendation row ─────────────────────────────────
+// â”€â”€ "Because you loved X" recommendation row â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function BecauseYouLovedRow({
   source,
   sectionId,
@@ -181,13 +181,13 @@ function BecauseYouLovedRow({
   );
 }
 
-// ── Page ──────────────────────────────────────────────────────────────────────
+// â”€â”€ Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export default function ForYouPage() {
   const { user } = useAuth();
   const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
   const [hydrated, setHydrated]   = useState<FavoriteItem[]>([]);
 
-  // Library set — used to exclude already-saved items from suggestions
+  // Library set â€” used to exclude already-saved items from suggestions
   const libSet = useLibrarySet();
 
   // Load favorites
@@ -226,7 +226,7 @@ export default function ForYouPage() {
   }, [favorites]);
 
   const allHeroMovies = hydrated.map(favToMovie);
-  // Hero shows favorites — these are intentionally kept (user chose them);
+  // Hero shows favorites â€” these are intentionally kept (user chose them);
   // no library filtering needed here since they ARE in the library.
   const heroMovies  = allHeroMovies;
   const recSources  = hydrated;
@@ -238,21 +238,21 @@ export default function ForYouPage() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-[#050a0e] flex flex-col overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#050506] flex flex-col overflow-x-hidden">
       <PageMeta seo={noindexMetadata('For You', '/for-you')} />
 
-      {/* ── Silk background ── */}
+      {/* â”€â”€ Silk background â”€â”€ */}
       <div className="fixed inset-0 z-0 pointer-events-none">
-        <Silk color="#0e7490" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
+        <Silk color="#4a5562" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
         <div className="absolute inset-0"
-          style={{ background: 'linear-gradient(160deg, rgba(0,18,26,0.82) 0%, rgba(0,12,20,0.88) 40%, rgba(0,8,16,0.92) 100%)' }} />
+          style={{ background: 'linear-gradient(160deg, rgba(8,9,11,0.82) 0%, rgba(6,7,9,0.88) 40%, rgba(5,5,6,0.92) 100%)' }} />
         <div className="absolute top-0 left-0 w-[600px] h-[400px] pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(6,182,212,0.10) 0%, transparent 70%)' }} />
+          style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(160,172,186,0.10) 0%, transparent 70%)' }} />
       </div>
 
       <Navbar />
 
-      {/* ── Hero ── */}
+      {/* â”€â”€ Hero â”€â”€ */}
       <div className="relative z-10">
         {heroMovies.length > 0 ? (
           <HeroBanner movies={heroMovies} loading={false} />
@@ -275,15 +275,15 @@ export default function ForYouPage() {
         )}
       </div>
 
-      {/* ── Content ── */}
+      {/* â”€â”€ Content â”€â”€ */}
       <div className="flex flex-col gap-10 py-8 max-w-screen-2xl w-full mx-auto relative z-20">
 
-        {/* My Favorites — click a card to scroll to its rec section */}
+        {/* My Favorites â€” click a card to scroll to its rec section */}
         {heroMovies.length > 0 && (
           <FavoritesScrollRow movies={heroMovies} onCardClick={scrollToRec} />
         )}
 
-        {/* "Because you loved X" rows — library items excluded from recommendations */}
+        {/* "Because you loved X" rows â€” library items excluded from recommendations */}
         {recSources.map(src => (
           <BecauseYouLovedRow
             key={src.tmdb_id}
@@ -295,7 +295,7 @@ export default function ForYouPage() {
 
         {hydrated.length === 0 && (
           <p className="px-6 text-sm text-white/35">
-            Add favorites from any detail page — recommendations will appear here automatically.
+            Add favorites from any detail page â€” recommendations will appear here automatically.
           </p>
         )}
       </div>

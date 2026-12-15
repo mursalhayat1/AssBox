@@ -46,8 +46,8 @@ const AdminSettingsPage   = lazy(() => import('./pages/admin/AdminSettingsPage')
 
 function PageLoader() {
   return (
-    <div className="fixed inset-0 flex items-center justify-center" style={{ background: 'hsl(189,80%,4%)' }}>
-      <div className="w-9 h-9 rounded-full border-2 border-white/20 border-t-white/60 animate-spin" />
+    <div className="fixed inset-0 flex items-center justify-center" style={{ background: 'hsl(220 10% 4%)' }}>
+      <img src="/brand/assbox-icon.png" alt="" className="w-16 h-16 object-contain animate-pulse" draggable={false} />
     </div>
   );
 }

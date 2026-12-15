@@ -1,10 +1,10 @@
-// ── Legal documents ───────────────────────────────────────────────────────────
+﻿// â”€â”€ Legal documents â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Privacy Policy content was crawled verbatim from the previous WatchBox
-// deployment (watchboxapp.vercel.app/privacy). Terms of Service and the
+// deployment (AssBoxapp.vercel.app/privacy). Terms of Service and the
 // User Agreement did not exist on that deployment (all three footer links
 // rendered the same privacy doc), so they are authored here to match the
 // facts established in the Privacy Policy (Supabase auth, TMDb metadata,
-// OAuth providers, MCP/AI connectors). Edit freely — content lives here,
+// OAuth providers, MCP/AI connectors). Edit freely â€” content lives here,
 // styling lives in components/legal/LegalShell.tsx.
 
 export type LegalBlock =
@@ -27,7 +27,7 @@ export interface LegalDoc {
 
 const LAST_UPDATED = 'November 3, 2026';
 
-// ── Privacy Policy (crawled) ─────────────────────────────────────────────────
+// â”€â”€ Privacy Policy (crawled) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export const PRIVACY_POLICY: LegalDoc = {
   title: 'Privacy Policy',
   updatedAt: LAST_UPDATED,
@@ -38,11 +38,11 @@ export const PRIVACY_POLICY: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'WatchBox ("we," "us," or "our") operates a personal media tracking platform that allows you to track movies, TV shows, and related content. This Privacy Policy describes how we collect, use, store, and share information about you when you use our services accessible at watchbox.app ("Service").',
+          text: 'AssBox ("we," "us," or "our") operates a personal media tracking platform that allows you to track movies, TV shows, and related content. This Privacy Policy describes how we collect, use, store, and share information about you when you use our services accessible at assbox.vercel.app ("Service").',
         },
         {
           type: 'p',
-          text: 'By using WatchBox, you agree to the collection and use of information as described in this policy. If you do not agree, please discontinue use of the Service.',
+          text: 'By using AssBox, you agree to the collection and use of information as described in this policy. If you do not agree, please discontinue use of the Service.',
         },
       ],
     },
@@ -86,7 +86,7 @@ export const PRIVACY_POLICY: LegalDoc = {
           type: 'bullets',
           items: [
             'Pages viewed and features used within the Service',
-            'Search queries and browse history within WatchBox',
+            'Search queries and browse history within AssBox',
             'Watch history, favorites, lists, and ratings you create',
             'Settings and preferences you configure',
             'Session duration and interaction patterns',
@@ -102,7 +102,7 @@ export const PRIVACY_POLICY: LegalDoc = {
         {
           type: 'bullets',
           items: [
-            'Create and manage your WatchBox account',
+            'Create and manage your AssBox account',
             'Provide, maintain, and improve the Service',
             'Personalize your experience and surface relevant content',
             'Send transactional emails (e.g., account confirmation, password reset)',
@@ -124,16 +124,16 @@ export const PRIVACY_POLICY: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'WatchBox uses cookies and similar tracking technologies to enhance your experience and understand how our Service is used.',
+          text: 'AssBox uses cookies and similar tracking technologies to enhance your experience and understand how our Service is used.',
         },
         { type: 'p', text: 'Types of cookies we use:' },
         {
           type: 'bullets',
           items: [
-            'Essential Cookies — Required for authentication sessions and core functionality. Cannot be disabled.',
-            'Analytics Cookies — Help us understand page views, user flows, and feature engagement (e.g., Supabase telemetry).',
-            'Preference Cookies — Store your settings such as region, display preferences, and API keys.',
-            'Security Cookies — Used to detect and prevent malicious activity.',
+            'Essential Cookies â€” Required for authentication sessions and core functionality. Cannot be disabled.',
+            'Analytics Cookies â€” Help us understand page views, user flows, and feature engagement (e.g., Supabase telemetry).',
+            'Preference Cookies â€” Store your settings such as region, display preferences, and API keys.',
+            'Security Cookies â€” Used to detect and prevent malicious activity.',
           ],
         },
         {
@@ -148,7 +148,7 @@ export const PRIVACY_POLICY: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'WatchBox offers authentication through third-party OAuth providers. When you sign in with a provider, that provider shares certain information with us:',
+          text: 'AssBox offers authentication through third-party OAuth providers. When you sign in with a provider, that provider shares certain information with us:',
         },
         {
           type: 'sub',
@@ -195,7 +195,7 @@ export const PRIVACY_POLICY: LegalDoc = {
       id: 'watch-history-activity',
       heading: 'Watch History & User Activity',
       blocks: [
-        { type: 'p', text: 'WatchBox stores the media tracking data you explicitly create, including:' },
+        { type: 'p', text: 'AssBox stores the media tracking data you explicitly create, including:' },
         {
           type: 'bullets',
           items: [
@@ -208,7 +208,7 @@ export const PRIVACY_POLICY: LegalDoc = {
         },
         {
           type: 'p',
-          text: 'This data is stored in our Supabase PostgreSQL database, linked to your account, and is only accessible by you (unless you explicitly share it). It is used solely to power your personal WatchBox experience.',
+          text: 'This data is stored in our Supabase PostgreSQL database, linked to your account, and is only accessible by you (unless you explicitly share it). It is used solely to power your personal AssBox experience.',
         },
         {
           type: 'p',
@@ -220,15 +220,15 @@ export const PRIVACY_POLICY: LegalDoc = {
       id: 'third-party-services',
       heading: 'Third-Party Services',
       blocks: [
-        { type: 'p', text: 'We use the following third-party services to operate WatchBox:' },
+        { type: 'p', text: 'We use the following third-party services to operate AssBox:' },
         {
           type: 'bullets',
           items: [
-            'Supabase — Database hosting, authentication, and file storage (supabase.com)',
-            "The Movie Database (TMDb) — Media metadata, images, and ratings. Your search queries may be sent to TMDb's API.",
-            "Google Fonts — Typography. Fonts are loaded from Google's CDN.",
-            'Sentry — Error monitoring (anonymized crash reports)',
-            'Vercel / Hosting Provider — Static asset delivery and CDN',
+            'Supabase â€” Database hosting, authentication, and file storage (supabase.com)',
+            "The Movie Database (TMDb) â€” Media metadata, images, and ratings. Your search queries may be sent to TMDb's API.",
+            "Google Fonts â€” Typography. Fonts are loaded from Google's CDN.",
+            'Sentry â€” Error monitoring (anonymized crash reports)',
+            'Vercel / Hosting Provider â€” Static asset delivery and CDN',
           ],
         },
         {
@@ -237,7 +237,7 @@ export const PRIVACY_POLICY: LegalDoc = {
         },
         {
           type: 'p',
-          text: 'We may disclose your information if required by law, legal process, or to protect the rights and safety of WatchBox, its users, or the public.',
+          text: 'We may disclose your information if required by law, legal process, or to protect the rights and safety of AssBox, its users, or the public.',
         },
       ],
     },
@@ -261,7 +261,7 @@ export const PRIVACY_POLICY: LegalDoc = {
         },
         {
           type: 'p',
-          text: 'To permanently delete your account and all associated data, use the account deletion option in Settings or contact us at support@watchbox.app. Upon deletion, we will remove your identifiable data within 30 days, subject to any legal hold obligations.',
+          text: 'To permanently delete your account and all associated data, use the account deletion option in Settings or contact us at support@assbox.app. Upon deletion, we will remove your identifiable data within 30 days, subject to any legal hold obligations.',
         },
       ],
     },
@@ -276,18 +276,18 @@ export const PRIVACY_POLICY: LegalDoc = {
         {
           type: 'bullets',
           items: [
-            'Access — Request a copy of the personal data we hold about you',
-            'Correction — Request correction of inaccurate or incomplete data',
-            'Deletion — Request deletion of your personal data ("right to be forgotten")',
-            'Portability — Request your data in a structured, machine-readable format',
-            'Objection — Object to processing of your data for certain purposes',
-            'Restriction — Request restriction of processing in certain circumstances',
-            'Withdraw consent — Withdraw consent at any time where processing is based on consent',
+            'Access â€” Request a copy of the personal data we hold about you',
+            'Correction â€” Request correction of inaccurate or incomplete data',
+            'Deletion â€” Request deletion of your personal data ("right to be forgotten")',
+            'Portability â€” Request your data in a structured, machine-readable format',
+            'Objection â€” Object to processing of your data for certain purposes',
+            'Restriction â€” Request restriction of processing in certain circumstances',
+            'Withdraw consent â€” Withdraw consent at any time where processing is based on consent',
           ],
         },
         {
           type: 'p',
-          text: 'To exercise any of these rights, contact us at support@watchbox.app. We will respond within 30 days. Note that some rights may be limited by applicable law.',
+          text: 'To exercise any of these rights, contact us at support@assbox.app. We will respond within 30 days. Note that some rights may be limited by applicable law.',
         },
       ],
     },
@@ -300,7 +300,7 @@ export const PRIVACY_POLICY: LegalDoc = {
           type: 'bullets',
           items: [
             'TLS/HTTPS encryption for all data in transit',
-            'Passwords are never stored — authentication is handled via Supabase Auth with bcrypt hashing',
+            'Passwords are never stored â€” authentication is handled via Supabase Auth with bcrypt hashing',
             'Database access is restricted via Row Level Security (RLS) policies',
             'Regular security audits and dependency updates',
             'OAuth tokens are short-lived and never stored in plaintext',
@@ -318,7 +318,7 @@ export const PRIVACY_POLICY: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'WatchBox is not directed to children under the age of 13 (or 16 in the EU under GDPR). We do not knowingly collect personal information from children under these ages. If you are a parent or guardian and believe your child has provided us with personal data, please contact us immediately at support@watchbox.app. We will promptly delete such information.',
+          text: 'AssBox is not directed to children under the age of 13 (or 16 in the EU under GDPR). We do not knowingly collect personal information from children under these ages. If you are a parent or guardian and believe your child has provided us with personal data, please contact us immediately at support@assbox.app. We will promptly delete such information.',
         },
       ],
     },
@@ -335,12 +335,12 @@ export const PRIVACY_POLICY: LegalDoc = {
           items: [
             'Update the "Last Updated" date at the top of this policy',
             'Notify you via email (if we have your email address)',
-            'Display a notice within the WatchBox application',
+            'Display a notice within the AssBox application',
           ],
         },
         {
           type: 'p',
-          text: 'Your continued use of WatchBox after any changes constitutes your acceptance of the updated policy. We encourage you to review this page periodically.',
+          text: 'Your continued use of AssBox after any changes constitutes your acceptance of the updated policy. We encourage you to review this page periodically.',
         },
       ],
     },
@@ -355,8 +355,8 @@ export const PRIVACY_POLICY: LegalDoc = {
         {
           type: 'bullets',
           items: [
-            'Email: support@watchbox.app',
-            'Privacy Requests: privacy@watchbox.app',
+            'Email: support@assbox.app',
+            'Privacy Requests: privacy@assbox.app',
             'Response Time: Within 30 business days',
           ],
         },
@@ -369,7 +369,7 @@ export const PRIVACY_POLICY: LegalDoc = {
   ],
 };
 
-// ── Terms of Service (authored — see file header note) ───────────────────────
+// â”€â”€ Terms of Service (authored â€” see file header note) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export const TERMS_OF_SERVICE: LegalDoc = {
   title: 'Terms of Service',
   updatedAt: LAST_UPDATED,
@@ -380,7 +380,7 @@ export const TERMS_OF_SERVICE: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'These Terms of Service ("Terms") govern your access to and use of WatchBox, a personal media tracking platform accessible at watchbox.app (the "Service"). By creating an account, signing in through a third-party provider, or otherwise using WatchBox, you agree to be bound by these Terms.',
+          text: 'These Terms of Service ("Terms") govern your access to and use of AssBox, a personal media tracking platform accessible at assbox.vercel.app (the "Service"). By creating an account, signing in through a third-party provider, or otherwise using AssBox, you agree to be bound by these Terms.',
         },
         {
           type: 'p',
@@ -394,11 +394,11 @@ export const TERMS_OF_SERVICE: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'WatchBox lets you discover, track, and organize movies and TV shows — build your personal library, rate what you watch, keep personal notes, create custom lists, follow your favorite actors, and view statistics about your watch activity.',
+          text: 'AssBox lets you discover, track, and organize movies and TV shows â€” build your personal library, rate what you watch, keep personal notes, create custom lists, follow your favorite actors, and view statistics about your watch activity.',
         },
         {
           type: 'p',
-          text: 'Media metadata, images, and ratings displayed in WatchBox are provided by The Movie Database (TMDb). WatchBox is not endorsed by or affiliated with TMDb.',
+          text: 'Media metadata, images, and ratings displayed in AssBox are provided by The Movie Database (TMDb). AssBox is not endorsed by or affiliated with TMDb.',
         },
       ],
     },
@@ -408,11 +408,11 @@ export const TERMS_OF_SERVICE: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'You must be at least 13 years old (or 16 in the European Union, where the GDPR applies) to use WatchBox.',
+          text: 'You must be at least 13 years old (or 16 in the European Union, where the GDPR applies) to use AssBox.',
         },
         {
           type: 'p',
-          text: 'WatchBox uses OAuth sign-in through third-party providers (Google, Discord, Facebook) managed by Supabase Auth. You are responsible for keeping access to the underlying provider account secure, for the activity that happens through your WatchBox account, and for notifying us promptly at support@watchbox.app if you suspect unauthorized use.',
+          text: 'AssBox uses OAuth sign-in through third-party providers (Google, Discord, Facebook) managed by Supabase Auth. You are responsible for keeping access to the underlying provider account secure, for the activity that happens through your AssBox account, and for notifying us promptly at support@assbox.app if you suspect unauthorized use.',
         },
       ],
     },
@@ -427,13 +427,13 @@ export const TERMS_OF_SERVICE: LegalDoc = {
             'Use the Service for any unlawful purpose or in violation of any applicable law or regulation',
             'Attempt to gain unauthorized access to the Service, other accounts, or our systems, or circumvent any security measures',
             'Scrape, harvest, or extract data from the Service at scale, or use automated tools that place unreasonable load on the Service',
-            'Resell, sublicense, or commercially redistribute WatchBox or the TMDb-provided data and images it displays',
+            'Resell, sublicense, or commercially redistribute AssBox or the TMDb-provided data and images it displays',
             'Infringe the rights of others, impersonate any person or entity, or misrepresent your affiliation',
           ],
         },
         {
           type: 'p',
-          text: 'Reports of abuse or violations can be sent to support@watchbox.app and will be reviewed promptly.',
+          text: 'Reports of abuse or violations can be sent to support@assbox.app and will be reviewed promptly.',
         },
       ],
     },
@@ -443,11 +443,11 @@ export const TERMS_OF_SERVICE: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'The tracking content you create — library entries, statuses, ratings, personal notes, lists, and favorite actors ("User Content") — remains yours.',
+          text: 'The tracking content you create â€” library entries, statuses, ratings, personal notes, lists, and favorite actors ("User Content") â€” remains yours.',
         },
         {
           type: 'p',
-          text: 'You grant WatchBox a limited license to store, back up, and display your User Content within the Service for the sole purpose of operating your account. User Content is accessible only by you unless you explicitly choose to share it.',
+          text: 'You grant AssBox a limited license to store, back up, and display your User Content within the Service for the sole purpose of operating your account. User Content is accessible only by you unless you explicitly choose to share it.',
         },
         {
           type: 'p',
@@ -461,7 +461,7 @@ export const TERMS_OF_SERVICE: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'WatchBox optionally exposes a Model Context Protocol (MCP) server that lets you connect AI assistants such as ChatGPT or Claude to your library, favorites, and watch statistics.',
+          text: 'AssBox optionally exposes a Model Context Protocol (MCP) server that lets you connect AI assistants such as ChatGPT or Claude to your library, favorites, and watch statistics.',
         },
         {
           type: 'p',
@@ -475,11 +475,11 @@ export const TERMS_OF_SERVICE: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'WatchBox relies on third-party services — including Supabase, TMDb, Vercel, Sentry, and Google Fonts — to operate. Those services are governed by their own terms and policies, which are summarized in our Privacy Policy.',
+          text: 'AssBox relies on third-party services â€” including Supabase, TMDb, Vercel, Sentry, and Google Fonts â€” to operate. Those services are governed by their own terms and policies, which are summarized in our Privacy Policy.',
         },
         {
           type: 'p',
-          text: 'WatchBox is not affiliated with, sponsored by, or acting as an agent of these providers.',
+          text: 'AssBox is not affiliated with, sponsored by, or acting as an agent of these providers.',
         },
       ],
     },
@@ -493,7 +493,7 @@ export const TERMS_OF_SERVICE: LegalDoc = {
         },
         {
           type: 'p',
-          text: 'Because WatchBox depends on external data providers, metadata and availability may occasionally be incomplete or delayed.',
+          text: 'Because AssBox depends on external data providers, metadata and availability may occasionally be incomplete or delayed.',
         },
       ],
     },
@@ -503,7 +503,7 @@ export const TERMS_OF_SERVICE: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'The WatchBox name, interface design, code, and branding are the property of WatchBox. Movie, TV show, and person data and artwork displayed in the Service are owned by their respective rights holders and delivered via TMDb, and may not be reused outside personal, non-commercial use of WatchBox.',
+          text: 'The AssBox name, interface design, code, and branding are the property of AssBox. Movie, TV show, and person data and artwork displayed in the Service are owned by their respective rights holders and delivered via TMDb, and may not be reused outside personal, non-commercial use of AssBox.',
         },
       ],
     },
@@ -523,7 +523,7 @@ export const TERMS_OF_SERVICE: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'To the maximum extent permitted by law, WatchBox will not be liable for any indirect, incidental, special, consequential, or punitive damages, including lost data, lost profits, or loss of enjoyment, arising from your use of the Service. Our total aggregate liability relating to the Service is limited to the amounts you actually paid to WatchBox in the twelve months preceding the claim (which is typically zero, because the Service is free).',
+          text: 'To the maximum extent permitted by law, AssBox will not be liable for any indirect, incidental, special, consequential, or punitive damages, including lost data, lost profits, or loss of enjoyment, arising from your use of the Service. Our total aggregate liability relating to the Service is limited to the amounts you actually paid to AssBox in the twelve months preceding the claim (which is typically zero, because the Service is free).',
         },
       ],
     },
@@ -533,7 +533,7 @@ export const TERMS_OF_SERVICE: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'You may stop using WatchBox at any time and delete your account and data as described in the Privacy Policy.',
+          text: 'You may stop using AssBox at any time and delete your account and data as described in the Privacy Policy.',
         },
         {
           type: 'p',
@@ -547,7 +547,7 @@ export const TERMS_OF_SERVICE: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'These Terms are governed by the laws applicable at WatchBox\'s principal place of operation, without regard to conflict-of-law rules. Before filing a claim, contact us at support@watchbox.app — we ask for the chance to resolve any dispute informally and in good faith.',
+          text: 'These Terms are governed by the laws applicable at AssBox\'s principal place of operation, without regard to conflict-of-law rules. Before filing a claim, contact us at support@assbox.app â€” we ask for the chance to resolve any dispute informally and in good faith.',
         },
       ],
     },
@@ -572,7 +572,7 @@ export const TERMS_OF_SERVICE: LegalDoc = {
         {
           type: 'bullets',
           items: [
-            'Email: support@watchbox.app',
+            'Email: support@assbox.app',
             'Response Time: Within 30 business days',
           ],
         },
@@ -581,7 +581,7 @@ export const TERMS_OF_SERVICE: LegalDoc = {
   ],
 };
 
-// ── User Agreement (authored — see file header note) ─────────────────────────
+// â”€â”€ User Agreement (authored â€” see file header note) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export const USER_AGREEMENT: LegalDoc = {
   title: 'User Agreement',
   updatedAt: LAST_UPDATED,
@@ -592,35 +592,35 @@ export const USER_AGREEMENT: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'This User Agreement ("Agreement") is the usage agreement between you and WatchBox covering how you create, maintain, and use your WatchBox account. It supplements our Terms of Service; our Privacy Policy explains how we handle your data.',
+          text: 'This User Agreement ("Agreement") is the usage agreement between you and AssBox covering how you create, maintain, and use your AssBox account. It supplements our Terms of Service; our Privacy Policy explains how we handle your data.',
         },
         {
           type: 'p',
-          text: 'By creating an account or using WatchBox, you accept this Agreement together with our Terms of Service and Privacy Policy.',
+          text: 'By creating an account or using AssBox, you accept this Agreement together with our Terms of Service and Privacy Policy.',
         },
       ],
     },
     {
       id: 'your-account',
-      heading: 'Your WatchBox Account',
+      heading: 'Your AssBox Account',
       blocks: [
         {
           type: 'p',
-          text: 'Your WatchBox account is personal to you. You sign in through a third-party identity provider (Google, Discord, or Facebook) that you trust and control, and you agree to keep access to that provider account secure.',
+          text: 'Your AssBox account is personal to you. You sign in through a third-party identity provider (Google, Discord, or Facebook) that you trust and control, and you agree to keep access to that provider account secure.',
         },
         {
           type: 'p',
-          text: 'WatchBox never sees or stores your provider passwords. If you believe someone else is using your account, change your provider credentials immediately and contact support@watchbox.app as soon as possible.',
+          text: 'AssBox never sees or stores your provider passwords. If you believe someone else is using your account, change your provider credentials immediately and contact support@assbox.app as soon as possible.',
         },
       ],
     },
     {
       id: 'your-watch-data',
-      heading: 'What You Store with WatchBox',
+      heading: 'What You Store with AssBox',
       blocks: [
         {
           type: 'p',
-          text: 'When you track media, you can set a status — Currently Watching, Completed, Plan to Watch, On Hold, or Dropped — plus star ratings (0–10), personal notes on titles, custom lists, and favorite actors.',
+          text: 'When you track media, you can set a status â€” Currently Watching, Completed, Plan to Watch, On Hold, or Dropped â€” plus star ratings (0â€“10), personal notes on titles, custom lists, and favorite actors.',
         },
         {
           type: 'p',
@@ -634,11 +634,11 @@ export const USER_AGREEMENT: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'WatchBox can connect to AI assistants (ChatGPT or Claude) through a Model Context Protocol (MCP) connector so they can answer questions using your library, favorites, and watch statistics.',
+          text: 'AssBox can connect to AI assistants (ChatGPT or Claude) through a Model Context Protocol (MCP) connector so they can answer questions using your library, favorites, and watch statistics.',
         },
         {
           type: 'p',
-          text: 'This is strictly opt-in: it requires completing the WatchBox OAuth consent screen, and you choose the scope of what the assistant can see. You can revoke access at any time from the assistant\'s connector settings. Third-party assistants operate under their own terms and privacy policies.',
+          text: 'This is strictly opt-in: it requires completing the AssBox OAuth consent screen, and you choose the scope of what the assistant can see. You can revoke access at any time from the assistant\'s connector settings. Third-party assistants operate under their own terms and privacy policies.',
         },
       ],
     },
@@ -648,11 +648,11 @@ export const USER_AGREEMENT: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'WatchBox is built for personal enjoyment of film and TV. You agree not to use it to harass, impersonate, or deceive others, to publish unlawful material, or to interfere with other users\' enjoyment of the Service.',
+          text: 'AssBox is built for personal enjoyment of film and TV. You agree not to use it to harass, impersonate, or deceive others, to publish unlawful material, or to interfere with other users\' enjoyment of the Service.',
         },
         {
           type: 'p',
-          text: 'You can report abuse or policy violations to support@watchbox.app. We review every report.',
+          text: 'You can report abuse or policy violations to support@assbox.app. We review every report.',
         },
       ],
     },
@@ -662,7 +662,7 @@ export const USER_AGREEMENT: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'WatchBox is designed for personal, non-commercial media tracking. You agree not to resell or redistribute the platform, extract its data at scale, or load it in ways that degrade service for others.',
+          text: 'AssBox is designed for personal, non-commercial media tracking. You agree not to resell or redistribute the platform, extract its data at scale, or load it in ways that degrade service for others.',
         },
         {
           type: 'p',
@@ -676,7 +676,7 @@ export const USER_AGREEMENT: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'WatchBox is currently offered free of charge. If paid features are ever introduced, they will be optional and clearly presented before you commit to anything.',
+          text: 'AssBox is currently offered free of charge. If paid features are ever introduced, they will be optional and clearly presented before you commit to anything.',
         },
         {
           type: 'p',
@@ -690,11 +690,11 @@ export const USER_AGREEMENT: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'You can delete library data at any time from the Settings page. Deleting your account removes your data permanently — identifiables are purged within 30 days, as described in our Privacy Policy.',
+          text: 'You can delete library data at any time from the Settings page. Deleting your account removes your data permanently â€” identifiables are purged within 30 days, as described in our Privacy Policy.',
         },
         {
           type: 'p',
-          text: 'For data requests that are not covered in Settings (access, portability, correction), contact privacy@watchbox.app.',
+          text: 'For data requests that are not covered in Settings (access, portability, correction), contact privacy@assbox.app.',
         },
       ],
     },
@@ -704,7 +704,7 @@ export const USER_AGREEMENT: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'We may update this Agreement as WatchBox evolves. Material changes are reflected in the "Last updated" date at the top of this page and, where appropriate, a notice in the application. Continued use after an update means you accept the current version.',
+          text: 'We may update this Agreement as AssBox evolves. Material changes are reflected in the "Last updated" date at the top of this page and, where appropriate, a notice in the application. Continued use after an update means you accept the current version.',
         },
       ],
     },
@@ -714,7 +714,7 @@ export const USER_AGREEMENT: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'For anything related to this Agreement, reach us at support@watchbox.app. We respond within 30 business days.',
+          text: 'For anything related to this Agreement, reach us at support@assbox.app. We respond within 30 business days.',
         },
       ],
     },

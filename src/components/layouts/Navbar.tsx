@@ -33,7 +33,7 @@ function ProfileBadge({
         className="rounded-full object-cover"
         style={{
           width: size, height: size,
-          border: active ? '2px solid #22d3ee' : '2px solid rgba(255,255,255,0.2)',
+          border: active ? '2px solid #e2e8f0' : '2px solid rgba(255,255,255,0.2)',
         }}
       />
     );
@@ -46,8 +46,8 @@ function ProfileBadge({
       style={{
         width: size, height: size,
         fontSize: size * 0.45,
-        background: 'linear-gradient(135deg, hsl(189,70%,30%), hsl(189,80%,20%))',
-        border: active ? '2px solid #22d3ee' : '2px solid rgba(255,255,255,0.2)',
+        background: 'linear-gradient(135deg, hsl(214 10% 32%), hsl(220 12% 20%))',
+        border: active ? '2px solid #e2e8f0' : '2px solid rgba(255,255,255,0.2)',
       }}
     >
       {initial}
@@ -78,7 +78,7 @@ export function MobileTabBar({ onSearchOpen }: { onSearchOpen: () => void }) {
       className="fixed bottom-0 left-0 right-0 z-50 md:hidden flex items-center justify-around px-2 pb-safe"
       style={{
         paddingBottom: 'env(safe-area-inset-bottom, 8px)',
-        background: 'rgba(5,10,14,0.92)',
+        background: 'rgba(6,8,11,0.92)',
         backdropFilter: 'blur(20px) saturate(180%)',
         WebkitBackdropFilter: 'blur(20px) saturate(180%)',
         borderTop: '1px solid rgba(255,255,255,0.09)',
@@ -91,7 +91,7 @@ export function MobileTabBar({ onSearchOpen }: { onSearchOpen: () => void }) {
         const inner = (
           <span
             className="flex flex-col items-center justify-center gap-0.5 w-12 h-12"
-            style={{ color: active ? '#22d3ee' : 'rgba(255,255,255,0.42)' }}
+            style={{ color: active ? '#e2e8f0' : 'rgba(255,255,255,0.42)' }}
           >
             {tab.isProfile && user
               ? <ProfileBadge size={24} active={active} />
@@ -285,7 +285,7 @@ function ProfileDropdown({ onClose }: { onClose: () => void }) {
       ref={ref}
       className="absolute right-0 top-full mt-2 w-52 rounded-2xl overflow-hidden z-[100]"
       style={{
-        background: 'rgba(8,18,24,0.96)',
+        background: 'rgba(10,12,16,0.96)',
         backdropFilter: 'blur(24px)',
         WebkitBackdropFilter: 'blur(24px)',
         border: '1px solid rgba(255,255,255,0.12)',
@@ -305,9 +305,9 @@ function ProfileDropdown({ onClose }: { onClose: () => void }) {
         <Link
           to="/oauth/consent"
           onClick={onClose}
-          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-cyan-300 hover:text-cyan-200 hover:bg-white/[0.07] transition-colors"
+          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-300 hover:text-white hover:bg-white/[0.07] transition-colors"
         >
-          <Sparkles className="w-4 h-4 shrink-0 text-cyan-400" />
+          <Sparkles className="w-4 h-4 shrink-0 text-slate-400" />
           Connect AI / Claude
         </Link>
         <Link
@@ -360,12 +360,23 @@ export default function Navbar() {
       <header className="fixed top-0 left-0 right-0 z-50">
         <div className="max-w-screen-2xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
 
-          {/* Logo */}
-          <GlassIconButton asChild size={40} style={{ borderRadius: '12px' }}>
-            <Link to="/" aria-label="Home" className="flex items-center justify-center">
-              <img src="/images/logo/logo-glass.png" alt="WatchBox" className="w-6 h-6 object-contain" draggable={false} />
-            </Link>
-          </GlassIconButton>
+          {/* Brand — glass icon + typographic wordmark */}
+          <Link
+            to="/"
+            aria-label="AssBox home"
+            className="flex items-center gap-2.5 group"
+          >
+            <GlassIconButton asChild size={40} style={{ borderRadius: '12px' }}>
+              <span className="flex items-center justify-center">
+                <img src="/brand/assbox-icon.png" alt="AssBox" width={24} height={24} className="w-6 h-6 object-contain" draggable={false} />
+              </span>
+            </GlassIconButton>
+            <span className="hidden sm:flex items-baseline gap-1.5 select-none">
+              <span className="text-white font-bold text-[17px] tracking-tight leading-none">
+                Ass<span className="text-slate-300">Box</span>
+              </span>
+            </span>
+          </Link>
 
           {/* Centered nav — desktop only */}
           <nav className="hidden md:flex items-center gap-1.5">

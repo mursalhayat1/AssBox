@@ -120,15 +120,15 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
     <div className="flex flex-col h-full bg-sidebar">
       {/* Logo */}
       <div className="flex items-center gap-2.5 px-4 py-5 shrink-0">
-        <img src="/images/logo/logo-glass.png" alt="WatchBox" className="w-7 h-7 shrink-0 object-contain" />
+        <img src="/brand/assbox-icon.png" alt="AssBox" width={28} height={28} className="w-7 h-7 shrink-0 object-contain" />
         <div className="min-w-0">
-          <p className="text-sm font-bold text-foreground truncate">WatchBox</p>
+          <p className="text-sm font-bold text-foreground truncate">AssBox</p>
           <p className="text-[10px] text-primary/80 font-medium uppercase tracking-wider">Admin</p>
         </div>
         <Link
           to="/"
           className="ml-auto text-muted-foreground hover:text-foreground transition-colors"
-          title="Back to WatchBox"
+          title="Back to AssBox"
         >
           <ShieldCheck className="w-3.5 h-3.5" />
         </Link>
@@ -174,7 +174,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" side="top" className="w-52">
             <DropdownMenuItem asChild>
-              <Link to="/">← Back to WatchBox</Link>
+              <Link to="/">← Back to AssBox</Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem

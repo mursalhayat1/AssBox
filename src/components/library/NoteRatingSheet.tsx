@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { Star, NotebookPen, X, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { updateLibraryNoteRating } from '@/lib/supabase/library';
 import type { LibraryItem } from '@/lib/supabase/library';
 
-// ── Star rating widget ────────────────────────────────────────────────────────
+// â”€â”€ Star rating widget â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function StarRating({
   value, onChange,
 }: { value: number | null; onChange: (v: number | null) => void }) {
@@ -22,11 +22,11 @@ function StarRating({
         return (
           <div key={star} className="relative w-7 h-7 cursor-pointer"
             onMouseLeave={() => setHovered(null)}>
-            {/* left half → half-star */}
+            {/* left half â†’ half-star */}
             <div className="absolute inset-y-0 left-0 w-1/2 z-10"
               onMouseEnter={() => setHovered(half)}
               onClick={() => onChange(value === half ? null : half)} />
-            {/* right half → full star */}
+            {/* right half â†’ full star */}
             <div className="absolute inset-y-0 right-0 w-1/2 z-10"
               onMouseEnter={() => setHovered(full)}
               onClick={() => onChange(value === full ? null : full)} />
@@ -61,7 +61,7 @@ function StarRating({
   );
 }
 
-// ── Sheet panel ───────────────────────────────────────────────────────────────
+// â”€â”€ Sheet panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 interface NoteRatingSheetProps {
   item: LibraryItem;
   open: boolean;
@@ -124,8 +124,8 @@ export default function NoteRatingSheet({ item, open, onClose, onSaved }: NoteRa
         <div className="flex items-start justify-between gap-3 mb-5">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-              style={{ background: 'rgba(6,182,212,0.15)', border: '1px solid rgba(6,182,212,0.25)' }}>
-              <NotebookPen className="w-4 h-4 text-cyan-400" />
+              style={{ background: 'rgba(160,172,186,0.15)', border: '1px solid rgba(160,172,186,0.25)' }}>
+              <NotebookPen className="w-4 h-4 text-slate-300" />
             </div>
             <div>
               <p className="text-sm font-semibold text-white leading-tight">Add to your log</p>
@@ -143,7 +143,7 @@ export default function NoteRatingSheet({ item, open, onClose, onSaved }: NoteRa
           <p className="text-[10px] uppercase tracking-widest text-white/35 mb-2.5">Your Rating</p>
           <StarRating value={rating} onChange={setRating} />
           {rating === null && (
-            <p className="text-[11px] text-white/25 mt-1.5">Click a star to rate — click again to clear</p>
+            <p className="text-[11px] text-white/25 mt-1.5">Click a star to rate â€” click again to clear</p>
           )}
         </div>
 
@@ -161,7 +161,7 @@ export default function NoteRatingSheet({ item, open, onClose, onSaved }: NoteRa
               background: 'rgba(255,255,255,0.05)',
               border: '1px solid rgba(255,255,255,0.10)',
             }}
-            onFocus={e => { e.currentTarget.style.borderColor = 'rgba(6,182,212,0.45)'; }}
+            onFocus={e => { e.currentTarget.style.borderColor = 'rgba(160,172,186,0.45)'; }}
             onBlur={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.10)'; }}
           />
           <p className="text-[10px] text-white/20 text-right mt-1">{note.length}/1000</p>
@@ -176,7 +176,7 @@ export default function NoteRatingSheet({ item, open, onClose, onSaved }: NoteRa
           </button>
           <button onClick={() => void handleSave()} disabled={saving}
             className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 transition-opacity disabled:opacity-60"
-            style={{ background: 'linear-gradient(135deg, hsl(189,70%,30%), hsl(189,80%,20%))' }}>
+            style={{ background: 'linear-gradient(135deg, hsl(214,10%,40%), hsl(220,12%,24%))' }}>
             {saving
               ? <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
               : <Check className="w-4 h-4" />}

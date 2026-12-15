@@ -1,4 +1,4 @@
-import LegalShell from '@/components/legal/LegalShell';
+﻿import LegalShell from '@/components/legal/LegalShell';
 import { TERMS_OF_SERVICE } from '@/data/legalDocs';
 
 export default function TermsPage() {
@@ -9,7 +9,7 @@ export default function TermsPage() {
       meta={{
         title: 'Terms of Service',
         description:
-          'The terms that govern your use of WatchBox — accounts, acceptable use, your content, third-party services, and disclaimers.',
+          'The terms that govern your use of AssBox â€” accounts, acceptable use, your content, third-party services, and disclaimers.',
       }}
     />
   );

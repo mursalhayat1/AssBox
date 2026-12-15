@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { ArrowLeft, Search } from 'lucide-react';
 import Navbar from '@/components/layouts/Navbar';
@@ -49,7 +49,7 @@ export default function SearchPage() {
     <div className="flex flex-col min-h-screen bg-background">
       <PageMeta seo={generateStaticMetadata({
         title: 'Search',
-        description: 'Search for movies, TV shows, and actors on WatchBox. Find exactly what you want to watch next.',
+        description: 'Search for movies, TV shows, and actors on AssBox. Find exactly what you want to watch next.',
         path: '/search',
         robots: 'noindex, follow',
       })} />

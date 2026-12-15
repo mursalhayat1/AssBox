@@ -6,7 +6,7 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   Watchbox — Fully Dynamic Cinematic Theme
+   AssBox — Cinematic Glass / Dark Editorial Theme
    ═══════════════════════════════════════════════════════════════════════════
 
    Color architecture
@@ -39,67 +39,67 @@
     --theme-progress:   0;             /* 0–1, driven by scroll (JS only) */
     --theme-transition: 0ms;           /* ms, set by hook */
 
-    /* ── shadcn/ui semantic tokens — neutral, no green bias ── */
+    /* ── shadcn/ui semantic tokens — cinematic near-black + silver/chrome accent ── */
     --radius: 0.5rem;
-    --background:           220 15% 7%;
+    --background:           220 14%  5%;
     --foreground:            60  5% 94%;
-    --card:                 220 15% 10%;
+    --card:                 220 12%  8%;
     --card-foreground:       60  5% 94%;
-    --popover:              220 15% 12%;
+    --popover:              220 12% 10%;
     --popover-foreground:    60  5% 94%;
-    --primary:              210 80% 52%;
-    --primary-foreground:     0  0%  4%;
-    --secondary:            220 12% 14%;
+    --primary:              210 12% 82%;
+    --primary-foreground:   220 14%  6%;
+    --secondary:            220 10% 13%;
     --secondary-foreground:  60  5% 94%;
-    --muted:                220 12% 14%;
-    --muted-foreground:     220 10% 52%;
-    --accent:                38 75% 52%;
-    --accent-foreground:      0  0%  4%;
+    --muted:                220 10% 13%;
+    --muted-foreground:     220  8% 55%;
+    --accent:               210 10% 20%;
+    --accent-foreground:     60  5% 94%;
     --destructive:            0 62% 40%;
     --destructive-foreground: 60  5% 94%;
-    --border:               220 12% 18%;
-    --input:                220 12% 18%;
-    --ring:                 210 80% 52%;
-    --chart-1: 210 80% 52%;
-    --chart-2:  38 75% 52%;
-    --chart-3: 160 60% 45%;
-    --chart-4: 280 60% 55%;
-    --chart-5:   0 65% 55%;
-    --sidebar-background:   220 15%  6%;
+    --border:               220 10% 16%;
+    --input:                220 10% 16%;
+    --ring:                 210 12% 70%;
+    --chart-1: 210 12% 78%;
+    --chart-2:  30  8% 62%;
+    --chart-3: 160  8% 52%;
+    --chart-4: 270  8% 60%;
+    --chart-5:   0 10% 58%;
+    --sidebar-background:   220 14%  4%;
     --sidebar-foreground:    60  5% 94%;
-    --sidebar-primary:      210 80% 52%;
-    --sidebar-primary-foreground: 0 0% 4%;
-    --sidebar-accent:       220 12% 14%;
+    --sidebar-primary:      210 12% 78%;
+    --sidebar-primary-foreground: 220 14% 6%;
+    --sidebar-accent:       220 10% 13%;
     --sidebar-accent-foreground: 60 5% 94%;
-    --sidebar-border:       220 12% 18%;
-    --sidebar-ring:         210 80% 52%;
-    --gradient-primary:     linear-gradient(135deg, hsl(210 80% 52%) 0%, hsl(220 50% 35%) 100%);
-    --gradient-card:        linear-gradient(180deg, transparent 40%, hsl(220 15% 7% / 0.95) 100%);
-    --gradient-background:  linear-gradient(180deg, hsl(220 15% 7%) 0%, hsl(220 15% 5%) 100%);
-    --shadow-card:          0 4px 16px hsl(0 0% 0% / 0.4);
-    --shadow-hover:         0 8px 32px hsl(0 0% 0% / 0.6);
+    --sidebar-border:       220 10% 16%;
+    --sidebar-ring:         210 12% 70%;
+    --gradient-primary:     linear-gradient(135deg, #e8edf2 0%, #9aa7b4 100%);
+    --gradient-card:        linear-gradient(180deg, transparent 40%, hsl(220 14% 5% / 0.95) 100%);
+    --gradient-background:  linear-gradient(180deg, hsl(220 14% 5%) 0%, hsl(220 14% 3%) 100%);
+    --shadow-card:          0 4px 16px hsl(0 0% 0% / 0.5);
+    --shadow-hover:         0 8px 32px hsl(0 0% 0% / 0.7);
   }
 
   .dark {
-    --background:           220 15%  7%;
+    --background:           220 14%  5%;
     --foreground:            60  5% 94%;
-    --card:                 220 15% 10%;
+    --card:                 220 12%  8%;
     --card-foreground:       60  5% 94%;
-    --popover:              220 15% 12%;
+    --popover:              220 12% 10%;
     --popover-foreground:    60  5% 94%;
-    --primary:              210 80% 52%;
-    --primary-foreground:     0  0%  4%;
-    --secondary:            220 12% 14%;
+    --primary:              210 12% 82%;
+    --primary-foreground:   220 14%  6%;
+    --secondary:            220 10% 13%;
     --secondary-foreground:  60  5% 94%;
-    --muted:                220 12% 14%;
-    --muted-foreground:     220 10% 52%;
-    --accent:                38 75% 52%;
-    --accent-foreground:      0  0%  4%;
+    --muted:                220 10% 13%;
+    --muted-foreground:     220  8% 55%;
+    --accent:               210 10% 20%;
+    --accent-foreground:     60  5% 94%;
     --destructive:            0 62% 40%;
     --destructive-foreground: 60  5% 94%;
-    --border:               220 12% 18%;
-    --input:                220 12% 18%;
-    --ring:                 210 80% 52%;
+    --border:               220 10% 16%;
+    --input:                220 10% 16%;
+    --ring:                 210 12% 70%;
   }
 }
 

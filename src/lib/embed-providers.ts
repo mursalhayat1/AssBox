@@ -1,4 +1,4 @@
-import { validateProviderUrl } from './navigation-security';
+﻿import { validateProviderUrl } from './navigation-security';
 
 export type EmbedProvider = 'nxsha' | 'screenscape' | 'cinextream' | 'vidbolt'
   | 'vidgold' | 'vidrift' | 'vidmario' | 'vidqueen';
@@ -64,8 +64,8 @@ export function buildEmbedUrl(
 
   if (provider === 'vidbolt') {
     const suffix = mediaType === 'tv'
-      ? `?theme=0e7490&nextEpisodeButton=false&episodesButton=false`
-      : '?theme=0e7490';
+      ? `?theme=aab4c0&nextEpisodeButton=false&episodesButton=false`
+      : '?theme=aab4c0';
     if (mediaType === 'tv') {
       return approvedEmbedUrl(`https://vidbolt.pro/tv/${tmdbId}/${season}/${episode}${suffix}`);
     }
@@ -74,7 +74,7 @@ export function buildEmbedUrl(
 
   if (provider === 'vidrift') {
     const params = new URLSearchParams({
-      brandColor: '0e7490',
+      brandColor: 'aab4c0',
       font: 'Inter',
       caps: '0',
     });
@@ -94,10 +94,10 @@ export function buildEmbedUrl(
       ? `/embed/tv/${tmdbId}/${season}/${episode}`
       : `/embed/movie/${tmdbId}`;
     const controls = mediaType === 'tv' ? '&showNextEpisode=false&hideepisodelist=true' : '';
-    return approvedEmbedUrl(`${base}${path}?primarycolor=0e7490&secondarycolor=081418&iconcolor=ffffff${controls}`);
+    return approvedEmbedUrl(`${base}${path}?primarycolor=aab4c0&secondarycolor=0a0b0d&iconcolor=ffffff${controls}`);
   }
 
-  const color = encodeURIComponent('#0e7490');
+  const color = encodeURIComponent('#aab4c0');
   if (mediaType === 'tv') {
     return approvedEmbedUrl(`https://nxsha.space/embed/tv/${tmdbId}/${season}/${episode}?color=${color}`);
   }

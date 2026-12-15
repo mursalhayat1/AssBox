@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/db/supabase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -16,7 +16,7 @@ export default function AuthCallbackPage() {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    // Exchange code/fragment for session — supabase-js does this automatically
+    // Exchange code/fragment for session â€” supabase-js does this automatically
     // on detectSessionInUrl (default true). We just need to wait for the
     // onAuthStateChange listener in AuthContext to fire, then redirect.
     const check = async () => {
@@ -47,11 +47,11 @@ export default function AuthCallbackPage() {
   }, [done, loading, profile, navigate, returnTo]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: 'hsl(189,80%,4%)' }}>
+    <div className="min-h-screen flex items-center justify-center" style={{ background: 'hsl(220,14%,4%)' }}>
       <PageMeta seo={noindexMetadata('Signing In', '/auth/callback')} />
       <div className="flex flex-col items-center gap-4">
         <div className="w-10 h-10 rounded-full border-2 border-white/20 border-t-white/70 animate-spin" />
-        <p className="text-white/40 text-sm">Signing you in…</p>
+        <p className="text-white/40 text-sm">Signing you inâ€¦</p>
       </div>
     </div>
   );
