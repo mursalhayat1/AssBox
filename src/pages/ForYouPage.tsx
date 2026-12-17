@@ -241,6 +241,8 @@ export default function ForYouPage() {
     <div className="relative min-h-screen bg-[#050506] flex flex-col overflow-x-hidden">
       <PageMeta seo={noindexMetadata('For You', '/for-you')} />
 
+      <h1 className="sr-only">For You – Personalized Movie & TV Recommendations</h1>
+
       {/* â”€â”€ Silk background â”€â”€ */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <Silk color="#4a5562" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />

@@ -804,6 +804,8 @@ export default function DiscoverPage() {
 
       <main className="relative z-10 flex-1 pt-20 pb-20 md:pb-16 max-w-screen-2xl mx-auto w-full px-4 md:px-8">
 
+        <h1 className="sr-only">Discover Movies & TV Shows</h1>
+
         {/* â”€â”€ Row 1: Search bar (full width) â”€â”€ */}
         <div ref={searchWrapRef} className="relative mt-6 mb-3">
           <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl" style={glassSurface}>

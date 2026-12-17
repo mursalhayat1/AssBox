@@ -213,9 +213,10 @@ export default function HeroBanner({ movies, loading = false }: HeroBannerProps)
                 objectFit: 'contain', objectPosition: 'left center' }}
             />
           ) : (
-            <h1 className="text-2xl md:text-6xl font-bold text-white mb-2 md:mb-3 leading-tight text-balance drop-shadow-lg max-w-2xl">
+            // h2 on purpose: each page renders its own stable <h1>; this title rotates.
+            <h2 className="text-2xl md:text-6xl font-bold text-white mb-2 md:mb-3 leading-tight text-balance drop-shadow-lg max-w-2xl">
               {title}
-            </h1>
+            </h2>
           )}
 
           {/* Meta */}

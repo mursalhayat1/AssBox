@@ -245,6 +245,7 @@ export default function LibraryPage() {
   return (
     <div className="relative min-h-screen bg-[#050506] flex flex-col overflow-x-hidden">
       <PageMeta seo={noindexMetadata('My Library', '/library')} />
+      <h1 className="sr-only">My Library – Saved Movies, TV Shows & Favorites</h1>
       {/* â”€â”€ Silk background â”€â”€ */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <Silk color="#4a5562" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />

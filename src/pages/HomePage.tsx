@@ -20,6 +20,7 @@ import { getActiveSections, effectiveStatus, type Section } from '@/lib/supabase
 import { resolveSection } from '@/services/sectionResolver';
 import PageMeta from '@/components/common/PageMeta';
 import { generateHomepageMetadata } from '@/lib/seo';
+import { BRAND } from '@/lib/brand';
 import { buildLibrarySet, excludeLibrary } from '@/hooks/useLibrarySet';
 
 // â”€â”€ Library stats bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -234,6 +235,9 @@ export default function HomePage() {
   return (
     <div className="section-title-xl relative min-h-screen bg-[#050506] flex flex-col overflow-x-hidden">
       <PageMeta seo={seo} />
+
+      {/* Stable primary heading for SEO/accessibility (the hero title is an h2 and rotates) */}
+      <h1 className="sr-only">{BRAND.name} – Movies & TV Shows: Discover and Track Your Watchlist</h1>
 
       {/* Fixed Silk background */}
       <div className="fixed inset-0 z-0 pointer-events-none">
