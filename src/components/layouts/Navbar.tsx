@@ -126,14 +126,6 @@ const NAV_LINKS: { label: string; to: string; icon: LucideIcon }[] = [
   { label: 'MCP',      to: '/connect',  icon: Blocks  },
 ];
 
-// Destinations already reachable from the mobile bottom tab bar
-const MOBILE_TAB_PATHS = ['/', '/discover', '/library', '/stats', '/login'];
-
-function isMobileTabPath(pathname: string) {
-  return MOBILE_TAB_PATHS.some((p) =>
-    p === '/' ? pathname === '/' : pathname === p || pathname.startsWith(`${p}/`)
-  );
-}
 
 // ── Full-page search overlay ─────────────────────────────────────────────────
 function SearchOverlay({ onClose }: { onClose: () => void }) {
@@ -477,9 +469,6 @@ export default function Navbar() {
   const location  = useLocation();
   const { user } = useAuth();
 
-  // Show the hamburger on mobile only where the bottom tab bar doesn't cover the page
-  const showMobileMenu = !isMobileTabPath(location.pathname);
-
   const isActive = (to: string) =>
     to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
 
@@ -531,17 +520,15 @@ export default function Navbar() {
               <Search className="w-4 h-4" />
             </GlassIconButton>
 
-            {/* Menu — mobile only, on pages not covered by the bottom tab bar */}
-            {showMobileMenu && (
-              <GlassIconButton
-                onClick={() => setMenuOpen(true)}
-                size={36}
-                className="md:hidden"
-                aria-label="Open menu"
-              >
-                <Menu className="w-4 h-4" />
-              </GlassIconButton>
-            )}
+            {/* Menu — mobile only */}
+            <GlassIconButton
+              onClick={() => setMenuOpen(true)}
+              size={36}
+              className="md:hidden"
+              aria-label="Open menu"
+            >
+              <Menu className="w-4 h-4" />
+            </GlassIconButton>
 
             {/* Auth — desktop only */}
             {user ? (
@@ -572,7 +559,7 @@ export default function Navbar() {
       {/* Mobile bottom tab bar */}
       <MobileTabBar onSearchOpen={() => setSearchOpen(true)} />
 
-      {/* Mobile slide-out menu (pages not covered by the bottom tab bar) */}
+      {/* Mobile slide-out menu */}
       <MobileMenu open={menuOpen} onOpenChange={setMenuOpen} />
 
       {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
