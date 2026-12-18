@@ -271,7 +271,7 @@ export default function HeroBanner({ movies, loading = false }: HeroBannerProps)
 
       {/* ── Dot indicators — bottom-right inside hero ── */}
       {movies.length > 1 && (
-        <div className="absolute bottom-10 right-8 flex items-center" style={{ zIndex: 30 }}>
+        <div className="absolute bottom-10 right-8 hidden md:flex items-center" style={{ zIndex: 30 }}>
           {Array.from({ length: Math.min(8, movies.length) }).map((_, i) => (
             <button
               key={i}

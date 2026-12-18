@@ -2,12 +2,13 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Search, X, Clapperboard, Star, Home, Compass, Sparkles, BookOpen, LogIn,
-  UserCircle2, BarChart2, LogOut, ShieldCheck, Blocks, type LucideIcon,
+  UserCircle2, BarChart2, LogOut, ShieldCheck, Blocks, Menu, type LucideIcon,
 } from 'lucide-react';
 import { useMovieSearch } from '@/hooks/useTMDB';
 import { tmdbImageUrl } from '@/services/tmdb';
 import type { Movie } from '@/services/tmdb';
 import { GlassButton, GlassIconButton, GlassFilterDef } from '@/components/ui/liquid-glass';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useAuth, getAvatarUrl, getDisplayName, hasProviderAvatar, getNameInitial } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
@@ -124,6 +125,15 @@ const NAV_LINKS: { label: string; to: string; icon: LucideIcon }[] = [
   { label: 'Library',  to: '/library',  icon: BookOpen },
   { label: 'MCP',      to: '/connect',  icon: Blocks  },
 ];
+
+// Destinations already reachable from the mobile bottom tab bar
+const MOBILE_TAB_PATHS = ['/', '/discover', '/library', '/stats', '/login'];
+
+function isMobileTabPath(pathname: string) {
+  return MOBILE_TAB_PATHS.some((p) =>
+    p === '/' ? pathname === '/' : pathname === p || pathname.startsWith(`${p}/`)
+  );
+}
 
 // ── Full-page search overlay ─────────────────────────────────────────────────
 function SearchOverlay({ onClose }: { onClose: () => void }) {
@@ -343,12 +353,132 @@ function ProfileDropdown({ onClose }: { onClose: () => void }) {
   );
 }
 
+// ── Mobile slide-out menu ────────────────────────────────────────────────────
+function MobileMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user, profile, signOut } = useAuth();
+  const isAdmin = profile?.role === 'admin';
+
+  const isActive = (to: string) =>
+    to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
+
+  const close = () => onOpenChange(false);
+
+  const handleSignOut = async () => {
+    close();
+    await signOut();
+    toast.success('Signed out');
+    navigate('/');
+  };
+
+  const itemClass = (active: boolean) =>
+    `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+      active ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white hover:bg-white/[0.06]'
+    }`;
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="left"
+        className="w-[280px] p-0 border-r border-white/10 text-white"
+        style={{
+          background: 'rgba(8,10,14,0.97)',
+          backdropFilter: 'blur(24px)',
+          WebkitBackdropFilter: 'blur(24px)',
+        }}
+      >
+        <SheetHeader className="sr-only">
+          <SheetTitle>Navigation menu</SheetTitle>
+        </SheetHeader>
+
+        <div className="flex flex-col h-full">
+          {/* Brand */}
+          <div className="px-5 pt-5 pb-4 border-b border-white/[0.08]">
+            <Link to="/" onClick={close} className="flex items-center gap-2.5">
+              <img
+                src="/brand/assbox-icon.png"
+                alt="AssBox"
+                width={28}
+                height={28}
+                className="w-7 h-7 object-contain"
+                draggable={false}
+              />
+              <span className="text-white font-bold text-[17px] tracking-tight leading-none">
+                Ass<span className="text-slate-300">Box</span>
+              </span>
+            </Link>
+          </div>
+
+          {/* Primary navigation */}
+          <nav className="flex-1 overflow-y-auto px-3 py-4">
+            {NAV_LINKS.map((link) => {
+              const active = isActive(link.to);
+              const Icon = link.icon;
+              return (
+                <Link key={link.to} to={link.to} onClick={close} className={itemClass(active)}>
+                  <Icon className="w-4 h-4 shrink-0" strokeWidth={active ? 2.2 : 1.8} />
+                  {link.label}
+                  {active && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-white/80" aria-hidden="true" />}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Account */}
+          <div className="border-t border-white/[0.08] px-3 py-3">
+            {user && (
+              <p className="px-3 pb-2 text-[11px] font-semibold tracking-widest uppercase text-white/30 truncate">
+                {getDisplayName(profile)}
+              </p>
+            )}
+            {user ? (
+              <>
+                <Link to="/stats" onClick={close} className={itemClass(location.pathname.startsWith('/stats'))}>
+                  <UserCircle2 className="w-4 h-4 shrink-0" />
+                  Stats &amp; Profile
+                </Link>
+                <Link to="/oauth/consent" onClick={close} className={itemClass(location.pathname.startsWith('/oauth'))}>
+                  <Sparkles className="w-4 h-4 shrink-0 text-slate-400" />
+                  Connect AI / Claude
+                </Link>
+                {isAdmin && (
+                  <Link to="/admin/dashboard" onClick={close} className={itemClass(location.pathname.startsWith('/admin'))}>
+                    <ShieldCheck className="w-4 h-4 shrink-0" />
+                    Admin Dashboard
+                  </Link>
+                )}
+                <button
+                  onClick={handleSignOut}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-400/80 hover:text-red-400 hover:bg-white/[0.05] transition-colors"
+                >
+                  <LogOut className="w-4 h-4 shrink-0" />
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <Link to="/login" onClick={close} className={itemClass(location.pathname.startsWith('/login'))}>
+                <LogIn className="w-4 h-4 shrink-0" />
+                Sign In
+              </Link>
+            )}
+          </div>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
 // ── Navbar ───────────────────────────────────────────────────────────────────
 export default function Navbar() {
   const [searchOpen, setSearchOpen]   = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [menuOpen, setMenuOpen]       = useState(false);
   const location  = useLocation();
   const { user } = useAuth();
+
+  // Show the hamburger on mobile only where the bottom tab bar doesn't cover the page
+  const showMobileMenu = !isMobileTabPath(location.pathname);
 
   const isActive = (to: string) =>
     to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
@@ -401,6 +531,18 @@ export default function Navbar() {
               <Search className="w-4 h-4" />
             </GlassIconButton>
 
+            {/* Menu — mobile only, on pages not covered by the bottom tab bar */}
+            {showMobileMenu && (
+              <GlassIconButton
+                onClick={() => setMenuOpen(true)}
+                size={36}
+                className="md:hidden"
+                aria-label="Open menu"
+              >
+                <Menu className="w-4 h-4" />
+              </GlassIconButton>
+            )}
+
             {/* Auth — desktop only */}
             {user ? (
               <div className="relative hidden md:flex">
@@ -429,6 +571,9 @@ export default function Navbar() {
 
       {/* Mobile bottom tab bar */}
       <MobileTabBar onSearchOpen={() => setSearchOpen(true)} />
+
+      {/* Mobile slide-out menu (pages not covered by the bottom tab bar) */}
+      <MobileMenu open={menuOpen} onOpenChange={setMenuOpen} />
 
       {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
     </>
