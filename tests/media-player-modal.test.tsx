@@ -51,9 +51,12 @@ describe('MediaPlayerModal provider playback', () => {
     expect(iframe.getAttribute('src')).toBe('https://vidbolt.pro/movie/550?theme=aab4c0');
   });
 
-  it.each(['nxsha', 'screenscape'])(
-    'sandboxes the %s player against ad-capable escapes while keeping playback',
-    provider => {
+  it.each([
+    ['nxsha', 'no-referrer'],
+    ['screenscape', 'origin'],
+  ] as const)(
+    'applies the centralized protection config to the %s player',
+    (provider, referrerPolicy) => {
       storage.set('watchbox_embed_provider', provider);
       render(
         <MediaPlayerModal
@@ -66,15 +69,9 @@ describe('MediaPlayerModal provider playback', () => {
       );
 
       const iframe = screen.getByTitle('Test movie player') as HTMLIFrameElement;
-      const sandbox = iframe.getAttribute('sandbox');
-      expect(sandbox).toBe('allow-scripts allow-same-origin allow-presentation');
-      expect(sandbox).not.toContain('allow-popups');
-      expect(sandbox).not.toContain('allow-top-navigation');
-      expect(sandbox).not.toContain('allow-modals');
-      expect(sandbox).not.toContain('allow-downloads');
-      expect(sandbox).not.toContain('allow-forms');
-      expect(iframe.getAttribute('allow')).toContain('autoplay');
-      expect(iframe.getAttribute('allow')).toContain('fullscreen');
+      expect(iframe.getAttribute('sandbox')).toBe('allow-scripts allow-same-origin allow-presentation');
+      expect(iframe.getAttribute('allow')).toBe('autoplay; fullscreen; picture-in-picture; encrypted-media');
+      expect(iframe.getAttribute('referrerpolicy')).toBe(referrerPolicy);
       expect(iframe.hasAttribute('allowfullscreen')).toBe(true);
     },
   );
@@ -97,8 +94,7 @@ describe('MediaPlayerModal provider playback', () => {
 
       const iframe = screen.getByTitle('Test movie player') as HTMLIFrameElement;
       expect(iframe.hasAttribute('sandbox')).toBe(false);
-      expect(iframe.getAttribute('allow')).toContain('autoplay');
-      expect(iframe.getAttribute('allow')).toContain('fullscreen');
+      expect(iframe.getAttribute('allow')).toBe('autoplay; fullscreen *; picture-in-picture; encrypted-media');
       expect(iframe.hasAttribute('allowfullscreen')).toBe(true);
     },
   );

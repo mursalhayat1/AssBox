@@ -13,6 +13,7 @@ import { nextEpisode, prevEpisode, isForwardStep, type EpisodeStep } from '@/lib
 import {
   buildEmbedUrl, getProviderConfig, isEmbedProvider, PROVIDERS, type EmbedProvider,
 } from '@/lib/embed-providers';
+import { getPlayerProtection } from '@/lib/player-protection';
 import {
   buildResumeMessages, buildStateRequest, parseTrackingMessage, trackingKind,
   type PlayerCommand,
@@ -109,6 +110,7 @@ export default function MediaPlayerModal({
   }, []);
 
   const baseEmbedUrl = buildEmbedUrl(provider, mediaType, tmdbId, season, episode);
+  const protection = getPlayerProtection(baseEmbedUrl);
 
   const postCommands = useCallback((commands: PlayerCommand[]) => {
     const target = iframeRef.current?.contentWindow;
@@ -675,6 +677,8 @@ export default function MediaPlayerModal({
               )}
             </AnimatePresence>
 
+            {/* Protection is hostname-keyed (NxSha/ScreenScape only); every other
+                provider keeps the wildcard permissions and no sandbox. */}
             <iframe
               ref={iframeRef}
               key={baseEmbedUrl}
@@ -682,16 +686,11 @@ export default function MediaPlayerModal({
               className="w-full h-full border-0"
               style={{ opacity: loaded ? 1 : 0, transition: 'opacity 0.3s' }}
               allowFullScreen
-              allow="autoplay; fullscreen *; picture-in-picture; encrypted-media"
-              sandbox={
-                provider === 'nxsha' || provider === 'screenscape'
-                  ? 'allow-scripts allow-same-origin allow-presentation'
-                  : undefined
-              }
+              allow={protection?.allow ?? 'autoplay; fullscreen *; picture-in-picture; encrypted-media'}
+              sandbox={protection?.sandbox}
               referrerPolicy={
-                provider === 'screenscape' ? 'origin'
-                  : provider === 'vidrift' ? 'strict-origin-when-cross-origin'
-                  : 'no-referrer'
+                protection?.referrerPolicy
+                  ?? (provider === 'vidrift' ? 'strict-origin-when-cross-origin' : 'no-referrer')
               }
               title={`${title} player`}
               onLoad={handleIframeLoad}
