@@ -3,11 +3,14 @@
  *
  * Results are cached in memory for five minutes per key (`for-you`,
  * `similar:<mediaType>:<id>`); `useForYouRecommendations().refresh()` clears
- * the entry and refetches. Each hook ignores responses that arrive after it
- * unmounts or after its inputs changed.
+ * the entry and refetches. Personalized entries are dropped whenever the
+ * signed-in user changes, and mounted hooks clear what they render and
+ * refetch. Each hook ignores responses that arrive after it unmounts or after
+ * its inputs changed.
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
 import {
   fetchForYouRecommendations,
   fetchSimilarRecommendations,
@@ -50,6 +53,32 @@ function errorMessage(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
+// ── Auth-aware cache ─────────────────────────────────────────────────────────
+// For You sections are per user. The module cache is dropped whenever the
+// signed-in user changes (sign in, sign out, account switch) and mounted hooks
+// are notified so they clear what they render and refetch. `authEpoch` lets an
+// in-flight request from the previous user detect the switch and discard its
+// response instead of caching it for the next user.
+type AuthChangeListener = () => void;
+const authChangeListeners = new Set<AuthChangeListener>();
+let signedInUserId: string | null = null;
+let authEpoch = 0;
+
+supabase.auth.onAuthStateChange((event, session) => {
+  const userId = session?.user?.id ?? null;
+  // The first event only reports the session that already existed at load.
+  if (event === 'INITIAL_SESSION') {
+    signedInUserId = userId;
+    return;
+  }
+  // Token refreshes and profile updates keep the same user - nothing to drop.
+  if (userId === signedInUserId) return;
+  signedInUserId = userId;
+  authEpoch += 1;
+  cache.delete(FOR_YOU_KEY);
+  for (const listener of authChangeListeners) listener();
+});
+
 export function useForYouRecommendations(): {
   sections: RecommendationSectionData[];
   loading: boolean;
@@ -65,6 +94,21 @@ export function useForYouRecommendations(): {
   const [error, setError] = useState<string | null>(null);
   const [refreshCount, setRefreshCount] = useState(0);
 
+  // The module cache is already cleared when auth changes; drop what is on
+  // screen too and refetch for the new user.
+  useEffect(() => {
+    const listener = () => {
+      setSections([]);
+      setError(null);
+      setLoading(true);
+      setRefreshCount((count) => count + 1);
+    };
+    authChangeListeners.add(listener);
+    return () => {
+      authChangeListeners.delete(listener);
+    };
+  }, []);
+
   useEffect(() => {
     let active = true;
     // refresh() clears the cache and bumps the counter, so a refresh always
@@ -79,11 +123,13 @@ export function useForYouRecommendations(): {
       };
     }
 
+    const epoch = authEpoch;
     setLoading(true);
     setError(null);
     fetchForYouRecommendations()
       .then((data) => {
-        if (!active) return;
+        // Discard a response that belongs to the previous signed-in user.
+        if (!active || epoch !== authEpoch) return;
         writeCache(FOR_YOU_KEY, data);
         setSections(data);
       })
