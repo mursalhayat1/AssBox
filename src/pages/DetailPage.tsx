@@ -12,7 +12,8 @@ import CarouselRow from '@/components/movie/CarouselRow';
 import MediaPlayerModal from '@/components/movie/MediaPlayerModal';
 import EpisodesSection from '@/components/tv/EpisodesSection';
 import { GlassButton, GlassFilterDef } from '@/components/ui/liquid-glass';
-import { useAsync, useTMDBList } from '@/hooks/useTMDB';
+import { useAsync } from '@/hooks/useTMDB';
+import { useSimilarRecommendations } from '@/hooks/useRecommendations';
 import { useLibraryItem } from '@/hooks/useLibrary';
 import { LIBRARY_STATUSES, type LibraryStatus } from '@/lib/libraryApi';
 import { formatDate } from '@/lib/format-date';
@@ -25,13 +26,32 @@ import {
 import { markEpisodeWatched } from '@/lib/supabase/episodeProgress';
 import {
   getMovieDetails, getTVDetails,
-  getSimilarMovies, getSimilarTV,
   getMovieImages, getTVImages,
   tmdbImageUrl, tmdbBackdropUrl, tmdbLogoUrl, tmdbProviderLogoUrl,
+  type Movie,
   type MovieDetails,
 } from '@/services/tmdb';
+import type { RecommendationItem } from '@/services/recommendations';
 import PageMeta from '@/components/common/PageMeta';
 import { generateMovieMetadata, generateTVMetadata } from '@/lib/seo';
+
+// Convert a MovieBox RecommendationItem -> Movie shape for CarouselRow/MovieCard
+function recToMovie(item: RecommendationItem): Movie {
+  return {
+    id: item.tmdbId,
+    title: item.title,
+    name: item.title,
+    poster_path: item.posterPath ?? null,
+    backdrop_path: null,
+    vote_average: item.voteAverage ?? 0,
+    vote_count: 0,
+    release_date: item.year ? `${item.year}-01-01` : undefined,
+    first_air_date: item.year ? `${item.year}-01-01` : undefined,
+    media_type: item.mediaType,
+    overview: item.overview ?? '',
+    genre_ids: [],
+  };
+}
 
 // â”€â”€ Favorite button â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function FavoriteButton({
@@ -721,9 +741,9 @@ export default function DetailPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, libraryItem, mediaId, isTV]);
 
-  const { movies: similar, loading: similarLoading } = useTMDBList(
-    () => isTV ? getSimilarTV(mediaId) : getSimilarMovies(mediaId),
-    [mediaId, isTV]
+  const { items: similarItems, error: similarError } = useSimilarRecommendations(
+    mediaId,
+    isTV ? 'tv' : 'movie'
   );
 
   // Fetch title logo image (English PNG from TMDB /images)
@@ -1186,14 +1206,12 @@ export default function DetailPage() {
             </HoverScrollSection>
           )}
 
-          {/* â”€â”€ Similar â”€â”€ */}
-          {(similar.length > 0 || similarLoading) && (
+          {/* More Like This */}
+          {!similarError && similarItems.length > 0 && (
             <section className="mt-12">
               <CarouselRow
-                title={isTV ? 'Similar Shows' : 'Similar Movies'}
-                movies={similar}
-                loading={similarLoading}
-                mediaType={isTV ? 'tv' : 'movie'}
+                title="More Like This"
+                movies={similarItems.map(recToMovie)}
               />
             </section>
           )}
