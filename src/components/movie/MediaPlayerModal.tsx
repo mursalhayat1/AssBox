@@ -683,6 +683,11 @@ export default function MediaPlayerModal({
               style={{ opacity: loaded ? 1 : 0, transition: 'opacity 0.3s' }}
               allowFullScreen
               allow="autoplay; fullscreen *; picture-in-picture; encrypted-media"
+              sandbox={
+                provider === 'nxsha' || provider === 'screenscape'
+                  ? 'allow-scripts allow-same-origin allow-presentation'
+                  : undefined
+              }
               referrerPolicy={
                 provider === 'screenscape' ? 'origin'
                   : provider === 'vidrift' ? 'strict-origin-when-cross-origin'

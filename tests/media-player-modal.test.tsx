@@ -51,9 +51,36 @@ describe('MediaPlayerModal provider playback', () => {
     expect(iframe.getAttribute('src')).toBe('https://vidbolt.pro/movie/550?theme=aab4c0');
   });
 
+  it.each(['nxsha', 'screenscape'])(
+    'sandboxes the %s player against ad-capable escapes while keeping playback',
+    provider => {
+      storage.set('watchbox_embed_provider', provider);
+      render(
+        <MediaPlayerModal
+          open
+          onClose={vi.fn()}
+          tmdbId={550}
+          mediaType="movie"
+          title="Test movie"
+        />,
+      );
+
+      const iframe = screen.getByTitle('Test movie player') as HTMLIFrameElement;
+      const sandbox = iframe.getAttribute('sandbox');
+      expect(sandbox).toBe('allow-scripts allow-same-origin allow-presentation');
+      expect(sandbox).not.toContain('allow-popups');
+      expect(sandbox).not.toContain('allow-top-navigation');
+      expect(sandbox).not.toContain('allow-modals');
+      expect(sandbox).not.toContain('allow-downloads');
+      expect(sandbox).not.toContain('allow-forms');
+      expect(iframe.getAttribute('allow')).toContain('autoplay');
+      expect(iframe.getAttribute('allow')).toContain('fullscreen');
+      expect(iframe.hasAttribute('allowfullscreen')).toBe(true);
+    },
+  );
+
   it.each([
-    'nxsha', 'screenscape', 'cinextream', 'vidbolt',
-    'vidgold', 'vidrift', 'vidmario', 'vidqueen',
+    'cinextream', 'vidbolt', 'vidgold', 'vidrift', 'vidmario', 'vidqueen',
   ])(
     'keeps the %s player iframe unrestricted with playback permissions',
     provider => {
