@@ -1,8 +1,62 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { ForYouUserData, RecommendationSeed } from './recommendations.js';
 
 export const LIBRARY_STATUSES = ['Watching', 'Completed', 'Plan to Watch', 'On Hold', 'Dropped'] as const;
 export type LibraryStatus = (typeof LIBRARY_STATUSES)[number];
 export type MediaType = 'movie' | 'tv';
+
+/** Raw row shape shared by library, favorite and watchlist selects. */
+interface RecommendationRow {
+  tmdb_id?: unknown;
+  media_type?: unknown;
+  title?: unknown;
+  release_date?: unknown;
+  status?: unknown;
+  tv_id?: unknown;
+}
+
+function recommendationYear(releaseDate: unknown): number | undefined {
+  if (typeof releaseDate !== 'string') return undefined;
+  const match = /^\s*(\d{4})/.exec(releaseDate);
+  if (!match) return undefined;
+  const year = Number(match[1]);
+  return year >= 1880 && year <= 2200 ? year : undefined;
+}
+
+function toRecommendationSeed(row: RecommendationRow): RecommendationSeed | null {
+  const tmdbId = Number(row.tmdb_id);
+  const mediaType = row.media_type;
+  if (!Number.isSafeInteger(tmdbId) || tmdbId <= 0) return null;
+  if (mediaType !== 'movie' && mediaType !== 'tv') return null;
+
+  const seed: RecommendationSeed = { tmdbId, mediaType };
+  if (typeof row.title === 'string' && row.title.trim()) seed.title = row.title.trim();
+  const year = recommendationYear(row.release_date);
+  if (year !== undefined) seed.year = year;
+  return seed;
+}
+
+function toRecommendationSeeds(rows: unknown): RecommendationSeed[] {
+  if (!Array.isArray(rows)) return [];
+  const seeds: RecommendationSeed[] = [];
+  for (const row of rows) {
+    const seed = toRecommendationSeed(row as RecommendationRow);
+    if (seed) seeds.push(seed);
+  }
+  return seeds;
+}
+
+function dedupeSeeds(seeds: RecommendationSeed[]): RecommendationSeed[] {
+  const seen = new Set<string>();
+  const unique: RecommendationSeed[] = [];
+  for (const seed of seeds) {
+    const key = `${seed.mediaType}:${seed.tmdbId}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(seed);
+  }
+  return unique;
+}
 
 export interface LibraryFilters {
   mediaType?: MediaType;
@@ -167,6 +221,99 @@ export class WatchboxRepository {
       .limit(limit);
     ensureNoError(error);
     return data ?? [];
+  }
+
+  /**
+   * Personalization signals for MovieBox recommendations.
+   *
+   * Seeds come from favorites (most recent first), rated library items
+   * (rating desc) and recent viewing (`episode_progress` first, then library
+   * items in progress), and the exclusion set carries every seeded, library
+   * and watchlist title so a recommendation can never be something the user
+   * already has.
+   */
+  async getRecommendationSignals(userId: string): Promise<ForYouUserData> {
+    const [favoriteResult, ratedResult, progressResult, libraryRows, watchlistRows] = await Promise.all([
+      this.db
+        .from('favorite_items')
+        .select('tmdb_id,media_type,title,release_date')
+        .eq('user_id', userId)
+        .order('added_at', { ascending: false })
+        .limit(50),
+      this.db
+        .from('library_items')
+        .select('tmdb_id,media_type,title,release_date')
+        .eq('user_id', userId)
+        .not('user_rating', 'is', null)
+        .order('user_rating', { ascending: false, nullsFirst: false })
+        .limit(50),
+      this.db
+        .from('episode_progress')
+        .select('tv_id')
+        .eq('user_id', userId)
+        .order('updated_at', { ascending: false })
+        .limit(200),
+      this.allUserRows('library_items', 'tmdb_id,media_type,title,release_date,status', userId, 'updated_at'),
+      this.allUserRows('watchlist_items', 'tmdb_id,media_type', userId, 'added_at'),
+    ]);
+
+    ensureNoError(favoriteResult.error);
+    ensureNoError(ratedResult.error);
+    ensureNoError(progressResult.error);
+
+    const favorites = dedupeSeeds(toRecommendationSeeds(favoriteResult.data));
+    const rated = dedupeSeeds(toRecommendationSeeds(ratedResult.data));
+    const watched = dedupeSeeds(toRecommendationSeeds(libraryRows));
+
+    const libraryByKey = new Map(watched.map((seed) => [`${seed.mediaType}:${seed.tmdbId}`, seed]));
+    const progressSeeds: RecommendationSeed[] = [];
+    const progressIds: number[] = [];
+    for (const row of (progressResult.data ?? []) as RecommendationRow[]) {
+      const tvId = Number(row.tv_id);
+      if (!Number.isSafeInteger(tvId) || tvId <= 0) continue;
+      progressIds.push(tvId);
+      progressSeeds.push(libraryByKey.get(`tv:${tvId}`) ?? { tmdbId: tvId, mediaType: 'tv' });
+    }
+    const inProgress = libraryRows
+      .filter((row) => row.status === 'Watching')
+      .map(toRecommendationSeed)
+      .filter((seed): seed is RecommendationSeed => seed !== null);
+    const recentlyWatched = dedupeSeeds([...progressSeeds, ...inProgress]);
+
+    const excluded = new Set<string>();
+    for (const seed of [...favorites, ...rated, ...watched]) excluded.add(`${seed.mediaType}:${seed.tmdbId}`);
+    for (const tvId of progressIds) excluded.add(`tv:${tvId}`);
+    for (const row of watchlistRows) {
+      const seed = toRecommendationSeed(row);
+      if (seed) excluded.add(`${seed.mediaType}:${seed.tmdbId}`);
+    }
+
+    return { favorites, rated, recentlyWatched, watched, excludeTmdbIds: [...excluded] };
+  }
+
+  /** Pages through every row of a user-owned table, newest first. */
+  private async allUserRows(
+    table: 'library_items' | 'watchlist_items',
+    columns: string,
+    userId: string,
+    orderBy: 'updated_at' | 'added_at',
+  ): Promise<RecommendationRow[]> {
+    const rows: RecommendationRow[] = [];
+    const pageSize = 1000;
+    for (let page = 0; page < 20; page += 1) {
+      const from = page * pageSize;
+      const { data, error } = await this.db
+        .from(table)
+        .select(columns)
+        .eq('user_id', userId)
+        .order(orderBy, { ascending: false })
+        .range(from, from + pageSize - 1);
+      ensureNoError(error);
+      const batch = (data ?? []) as RecommendationRow[];
+      rows.push(...batch);
+      if (batch.length < pageSize) return rows;
+    }
+    throw new AssBoxDataError('The AssBox library is larger than recommendations can safely inspect.');
   }
 
   async addToWatchlist(userId: string, item: Record<string, unknown>): Promise<unknown> {

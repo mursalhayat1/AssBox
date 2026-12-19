@@ -9,6 +9,17 @@ export interface AuthenticatedMcpUser {
   user: User;
 }
 
+/** A verified first-party Supabase session (the AssBox SPA's access token). */
+export interface FirstPartyUser {
+  userId: string;
+  accessToken: string;
+}
+
+/** Minimal request shape needed to read the Authorization header. */
+export interface FirstPartyRequest {
+  headers: { authorization?: string | string[] };
+}
+
 export class AuthenticationError extends Error {
   constructor(message = 'A valid AssBox OAuth access token is required.') {
     super(message);
@@ -48,6 +59,32 @@ export function createUserScopedSupabase(config: WatchboxConfig, accessToken: st
       headers: { Authorization: `Bearer ${accessToken}` },
     },
   });
+}
+
+/**
+ * Verify a first-party Supabase session for the recommendations API.
+ *
+ * Unlike {@link authenticateRequest}, this path has no OAuth client, audience
+ * or scope requirements: the SPA signs in with Supabase Auth directly and the
+ * only question is whether the access token still belongs to a real user.
+ */
+export async function authenticateFirstPartyRequest(
+  req: FirstPartyRequest,
+  config: WatchboxConfig,
+): Promise<FirstPartyUser> {
+  let accessToken: string;
+  try {
+    accessToken = tokenFromHeader(req.headers.authorization);
+  } catch {
+    throw new AuthenticationError('Missing or invalid session');
+  }
+  if (!config.supabaseUrl || !config.supabaseAnonKey) throw new AuthenticationError('Missing or invalid session');
+
+  const supabase = createUserScopedSupabase(config, accessToken);
+  const { data, error } = await supabase.auth.getUser(accessToken);
+  if (error || !data.user?.id) throw new AuthenticationError('Missing or invalid session');
+
+  return { userId: data.user.id, accessToken };
 }
 
 /**
