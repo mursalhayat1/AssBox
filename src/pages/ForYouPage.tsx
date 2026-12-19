@@ -1,17 +1,15 @@
-﻿import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronLeft, ChevronRight, Heart } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Heart, RefreshCw, Sparkles } from 'lucide-react';
 import Navbar from '@/components/layouts/Navbar';
 import Footer from '@/components/layouts/Footer';
 import HeroBanner from '@/components/movie/HeroBanner';
 import CarouselRow from '@/components/movie/CarouselRow';
 import MovieCard from '@/components/movie/MovieCard';
+import MovieCardSkeleton from '@/components/movie/MovieCardSkeleton';
 import Silk from '@/components/ui/Silk';
-import { useTMDBList } from '@/hooks/useTMDB';
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  getSimilarMovies,
-  getSimilarTV,
   getMovieDetails,
   getTVDetails,
   type Movie,
@@ -19,7 +17,8 @@ import {
 import { getFavorites, type FavoriteItem } from '@/lib/supabase/favorites';
 import PageMeta from '@/components/common/PageMeta';
 import { noindexMetadata } from '@/lib/seo';
-import { useLibrarySet, excludeLibrary, type LibrarySet } from '@/hooks/useLibrarySet';
+import { useForYouRecommendations } from '@/hooks/useRecommendations';
+import type { RecommendationItem } from '@/services/recommendations';
 
 // â”€â”€ Convert FavoriteItem â†’ Movie shape â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function favToMovie(f: FavoriteItem): Movie {
@@ -35,6 +34,24 @@ function favToMovie(f: FavoriteItem): Movie {
     first_air_date: f.release_date ?? undefined,
     media_type: f.media_type,
     overview: '',
+    genre_ids: [],
+  };
+}
+
+// Convert a MovieBox RecommendationItem -> Movie shape for CarouselRow/MovieCard
+function recToMovie(item: RecommendationItem): Movie {
+  return {
+    id: item.tmdbId,
+    title: item.title,
+    name: item.title,
+    poster_path: item.posterPath ?? null,
+    backdrop_path: null,
+    vote_average: item.voteAverage ?? 0,
+    vote_count: 0,
+    release_date: item.year ? `${item.year}-01-01` : undefined,
+    first_air_date: item.year ? `${item.year}-01-01` : undefined,
+    media_type: item.mediaType,
+    overview: item.overview ?? '',
     genre_ids: [],
   };
 }
@@ -142,41 +159,97 @@ function FavoritesScrollRow({
   );
 }
 
-// â”€â”€ "Because you loved X" recommendation row â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-function BecauseYouLovedRow({
-  source,
-  sectionId,
-  libSet,
-}: {
-  source: FavoriteItem;
-  sectionId: string;
-  libSet: LibrarySet;
-}) {
-  const fetchFn = useCallback(
-    () => source.media_type === 'tv'
-      ? getSimilarTV(source.tmdb_id)
-      : getSimilarMovies(source.tmdb_id),
-    [source.tmdb_id, source.media_type],
+// Loading skeleton for one recommendation row
+function SectionSkeleton() {
+  return (
+    <section aria-hidden="true">
+      <div className="px-4 md:px-6 mb-4">
+        <div className="h-4 w-44 rounded bg-white/8 animate-pulse" />
+      </div>
+      <div className="flex gap-3 overflow-hidden px-4 md:px-6 pb-2">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="shrink-0 w-[160px] md:w-[260px]">
+            <MovieCardSkeleton />
+          </div>
+        ))}
+      </div>
+    </section>
   );
-  const { movies: rawMovies, loading } = useTMDBList(fetchFn, [source.tmdb_id]);
+}
 
-  // Exclude items already in the user's library from recommendations
-  const movies = useMemo(
-    () => excludeLibrary(rawMovies, libSet, source.media_type),
-    [rawMovies, libSet, source.media_type],
-  );
+// MovieBox-powered sections - only mounted for signed-in users so the
+// personalized API is never requested for guests.
+function ForYouSections() {
+  const { sections, loading, error, refresh } = useForYouRecommendations();
 
-  if (!loading && movies.length === 0) return null;
+  if (loading && sections.length === 0) {
+    return (
+      <>
+        <SectionSkeleton />
+        <SectionSkeleton />
+      </>
+    );
+  }
 
   return (
-    <div id={sectionId} className="scroll-mt-6">
-      <CarouselRow
-        title={`"${source.title}"`}
-        sectionLabel="Because You Loved"
-        movies={movies}
-        loading={loading}
-        mediaType={source.media_type}
-      />
+    <>
+      {error && (
+        <div className="px-4 md:px-6">
+          <div className="flex flex-wrap items-center gap-3 rounded-xl px-4 py-3"
+            style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.10)' }}>
+            <p className="text-sm" style={{ color: 'rgba(255,255,255,0.55)' }}>{error}</p>
+            <button
+              onClick={refresh}
+              className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white"
+              style={glassBtn}
+            >
+              <RefreshCw className="w-3.5 h-3.5" /> Retry
+            </button>
+          </div>
+        </div>
+      )}
+
+      {sections.map(section => (
+        <div key={section.id} id={`rec-section-${section.id}`} className="scroll-mt-6">
+          <CarouselRow title={section.title} movies={section.items.map(recToMovie)} />
+        </div>
+      ))}
+    </>
+  );
+}
+
+// Glass sign-in prompt shown instead of personalized sections for guests
+function SignInPrompt() {
+  return (
+    <div className="px-4 md:px-6">
+      <div
+        className="flex flex-col items-center text-center gap-3 rounded-2xl px-6 py-10"
+        style={{
+          backdropFilter: 'blur(20px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+          background: 'linear-gradient(135deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.04) 100%)',
+          border: '1px solid rgba(255,255,255,0.14)',
+          boxShadow: '0 4px 24px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.18)',
+        }}
+      >
+        <div
+          className="w-12 h-12 rounded-full flex items-center justify-center"
+          style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.14)' }}
+        >
+          <Sparkles className="w-6 h-6 text-white/70" />
+        </div>
+        <h2 className="text-lg font-bold text-white">Sign in to get personal recommendations</h2>
+        <p className="text-sm text-white/45 max-w-sm">
+          We tune your For You sections to the movies and shows you love.
+        </p>
+        <Link
+          to="/login"
+          className="mt-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white transition-transform active:scale-95"
+          style={glassBtn}
+        >
+          Sign In
+        </Link>
+      </div>
     </div>
   );
 }
@@ -186,9 +259,6 @@ export default function ForYouPage() {
   const { user } = useAuth();
   const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
   const [hydrated, setHydrated]   = useState<FavoriteItem[]>([]);
-
-  // Library set â€” used to exclude already-saved items from suggestions
-  const libSet = useLibrarySet();
 
   // Load favorites
   useEffect(() => {
@@ -226,14 +296,11 @@ export default function ForYouPage() {
   }, [favorites]);
 
   const allHeroMovies = hydrated.map(favToMovie);
-  // Hero shows favorites â€” these are intentionally kept (user chose them);
-  // no library filtering needed here since they ARE in the library.
+  // Hero shows favorites - these are intentionally kept (user chose them).
   const heroMovies  = allHeroMovies;
-  const recSources  = hydrated;
-
-  // Scroll to the "Because You Loved" section anchored by rec-{tmdbId}
-  const scrollToRec = useCallback((tmdbId: number) => {
-    const el = document.getElementById(`rec-${tmdbId}`);
+  // Favorites row cards scroll to the recommendation sections below
+  const scrollToRecommendations = useCallback(() => {
+    const el = document.getElementById('for-you-recommendations');
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
@@ -280,22 +347,17 @@ export default function ForYouPage() {
       {/* â”€â”€ Content â”€â”€ */}
       <div className="flex flex-col gap-10 py-8 max-w-screen-2xl w-full mx-auto relative z-20">
 
-        {/* My Favorites â€” click a card to scroll to its rec section */}
+        {/* My Favorites â€” click a card to scroll to recommendations */}
         {heroMovies.length > 0 && (
-          <FavoritesScrollRow movies={heroMovies} onCardClick={scrollToRec} />
+          <FavoritesScrollRow movies={heroMovies} onCardClick={scrollToRecommendations} />
         )}
 
-        {/* "Because you loved X" rows â€” library items excluded from recommendations */}
-        {recSources.map(src => (
-          <BecauseYouLovedRow
-            key={src.tmdb_id}
-            source={src}
-            sectionId={`rec-${src.tmdb_id}`}
-            libSet={libSet}
-          />
-        ))}
+        {/* MovieBox-powered recommendation sections */}
+        <div id="for-you-recommendations" className="flex flex-col gap-10 scroll-mt-6">
+          {user ? <ForYouSections /> : <SignInPrompt />}
+        </div>
 
-        {hydrated.length === 0 && (
+        {user && hydrated.length === 0 && (
           <p className="px-6 text-sm text-white/35">
             Add favorites from any detail page â€” recommendations will appear here automatically.
           </p>
