@@ -1,6 +1,6 @@
 # Targeted Anti-Redirect Protection Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Centralize and apply hostname-keyed iframe protection (sandbox + tightened permissions) to the NxSha and ScreenScape players only, preserving playback.
 
@@ -44,7 +44,7 @@
   - `const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-presentation'`
   - `const PLAYER_ALLOW = 'autoplay; fullscreen; picture-in-picture; encrypted-media'`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `tests/player-protection.test.ts`:
 
@@ -115,12 +115,12 @@ describe('getPlayerProtection', () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `pnpm exec vitest run tests/player-protection.test.ts`
 Expected: FAIL - cannot resolve `../src/lib/player-protection`.
 
-- [ ] **Step 3: Implement `src/lib/player-protection.ts`**
+- [x] **Step 3: Implement `src/lib/player-protection.ts`**
 
 ```ts
 export interface PlayerProtection {
@@ -162,12 +162,12 @@ export function getPlayerProtection(embedUrl: string): PlayerProtection | null {
 }
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `pnpm exec vitest run tests/player-protection.test.ts`
 Expected: PASS (all tests).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add tests/player-protection.test.ts src/lib/player-protection.ts
@@ -186,7 +186,7 @@ git commit -m "feat(player): add centralized anti-redirect protection config"
 - Consumes: `getPlayerProtection(embedUrl: string): PlayerProtection | null` from Task 1.
 - Produces: nothing new - the iframe's rendered attributes.
 
-- [ ] **Step 1: Update the failing tests in `tests/media-player-modal.test.tsx`**
+- [x] **Step 1: Update the failing tests in `tests/media-player-modal.test.tsx`**
 
 Replace the existing two-provider sandbox test (currently lines ~54-80, "sandboxes the %s player...") with:
 
@@ -225,12 +225,12 @@ expect(iframe.getAttribute('allow')).toBe('autoplay; fullscreen *; picture-in-pi
 
 (Keep `expect(iframe.hasAttribute('sandbox')).toBe(false);` and the allowfullscreen assertion. The VidRift referrer test and the Cinextream switch test stay as they are.)
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `pnpm exec vitest run tests/media-player-modal.test.tsx`
 Expected: FAIL - the two protected providers receive the wildcard allow string (`autoplay; fullscreen *; ...`) instead of the tightened one.
 
-- [ ] **Step 3: Wire the config into `MediaPlayerModal.tsx`**
+- [x] **Step 3: Wire the config into `MediaPlayerModal.tsx`**
 
 Import near the existing `embed-providers` import:
 
@@ -254,12 +254,12 @@ referrerPolicy={protection?.referrerPolicy ?? (provider === 'vidrift' ? 'strict-
 
 Add a brief comment above the iframe props explaining that protection is hostname-keyed and applies only to NxSha/ScreenScape, all other providers keep the wildcard permissions.
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `pnpm exec vitest run tests/media-player-modal.test.tsx tests/player-protection.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/components/movie/MediaPlayerModal.tsx tests/media-player-modal.test.tsx
@@ -277,15 +277,15 @@ git commit -m "feat(player): apply protection config to NxSha and ScreenScape if
 - Consumes: the running app with the Task 2 build.
 - Produces: a verification report in the final message (and plan checkboxes marked).
 
-- [ ] **Step 1: Start the dev server**
+- [x] **Step 1: Start the dev server**
 
 Run: `pnpm dev` (background), confirm the local URL from its output.
 
-- [ ] **Step 2: Open the app in the browser**
+- [x] **Step 2: Open the app in the browser**
 
 Using the browser tools, open the dev URL, navigate to a well-known movie's detail page (e.g. search a popular title), and open the player.
 
-- [ ] **Step 3: Verify NxSha**
+- [x] **Step 3: Verify NxSha**
 
 Switch the embed provider to NxSha. Wait for the player to initialize, then:
 - Record the browser tab/window count.
@@ -293,24 +293,24 @@ Switch the embed provider to NxSha. Wait for the player to initialize, then:
 - Play, pause, seek (click the progress bar), enter/exit fullscreen, toggle subtitles if offered.
 - Record console errors and failed network requests (especially streaming requests).
 
-- [ ] **Step 4: Verify ScreenScape**
+- [x] **Step 4: Verify ScreenScape**
 
 Same checklist with the provider switched to ScreenScape.
 
-- [ ] **Step 5: Verify everything else is unchanged**
+- [x] **Step 5: Verify everything else is unchanged**
 
 Switch to VidBolt and confirm the iframe has no sandbox in the DOM inspector and playback behaves as before; close the modal, navigate back, and confirm normal AssBox navigation has no new-tab or redirect behavior.
 
-- [ ] **Step 6: Record results honestly**
+- [x] **Step 6: Record results honestly**
 
 Write the per-provider results into the final report: popup-blocking outcome, each playback item (pass / not offered / not verified with reason), console errors, and blocked streaming requests. If a provider is unreachable or geo-blocked from this machine, mark it "not verified" by name - never claim it passed.
 
-- [ ] **Step 7: Run the project checks**
+- [x] **Step 7: Run the project checks**
 
 Run: `pnpm exec vitest run`, `pnpm exec tsgo -p tsconfig.check.json`, `pnpm exec biome lint src/lib/player-protection.ts src/components/movie/MediaPlayerModal.tsx tests/player-protection.test.ts tests/media-player-modal.test.tsx`
 Expected: no new failures (the two pre-existing `tests/navigation-security.test.ts` CSP failures are unrelated and must be reported as pre-existing if still present).
 
-- [ ] **Step 8: Commit any compatibility exception (only if one was needed)**
+- [x] **Step 8: Commit any compatibility exception (only if one was needed)**
 
 ```bash
 git add src/lib/player-protection.ts tests/player-protection.test.ts
