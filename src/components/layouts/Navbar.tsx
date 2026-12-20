@@ -1,14 +1,20 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, type MouseEvent as ReactMouseEvent } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Search, X, Clapperboard, Star, Home, Compass, Sparkles, BookOpen, LogIn,
-  UserCircle2, BarChart2, LogOut, ShieldCheck, Blocks, Menu, type LucideIcon,
+  BarChart2, LogOut, ShieldCheck, Blocks, Menu, type LucideIcon,
 } from 'lucide-react';
+import LiquidGlassExpandableSidebar, {
+  type GlassNavGroup,
+  type GlassNavItem,
+  type GlassSidebarItem,
+} from '@/components/ui/liquid-glass-expandable-sidebar';
 import { useMovieSearch } from '@/hooks/useTMDB';
 import { tmdbImageUrl } from '@/services/tmdb';
 import type { Movie } from '@/services/tmdb';
 import { GlassButton, GlassIconButton, GlassFilterDef } from '@/components/ui/liquid-glass';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import Dock, { type DockItemData } from '@/components/ui/Dock';
 import { useAuth, getAvatarUrl, getDisplayName, hasProviderAvatar, getNameInitial } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
@@ -56,65 +62,77 @@ function ProfileBadge({
   );
 }
 
-// ── Mobile bottom tab bar ─────────────────────────────────────────────────────
+// ── Mobile bottom tab bar (React Bits Dock) ──────────────────────────────────
 export function MobileTabBar({ onSearchOpen }: { onSearchOpen: () => void }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
 
   const isActive = (to: string) =>
     to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
 
-  const tabs: { to?: string; icon: LucideIcon; label: string; onClick?: () => void; isProfile?: boolean }[] = [
-    { to: '/',         icon: Home,      label: 'Home' },
-    { to: '/discover', icon: Compass,   label: 'Discover' },
-    { icon: Search,    label: 'Search', onClick: onSearchOpen },
-    { to: '/library',  icon: BookOpen,  label: 'Library' },
+  const tabIcon = (Icon: LucideIcon, active: boolean) => (
+    <span style={{ display: 'flex', color: active ? '#f4f4f5' : 'rgba(244,244,245,0.5)' }}>
+      <Icon size={20} strokeWidth={active ? 2.4 : 1.8} />
+    </span>
+  );
+
+  const items: DockItemData[] = [
+    {
+      icon: tabIcon(Home, isActive('/')),
+      label: 'Home',
+      active: isActive('/'),
+      onClick: () => navigate('/'),
+    },
+    {
+      icon: tabIcon(Compass, isActive('/discover')),
+      label: 'Discover',
+      active: isActive('/discover'),
+      onClick: () => navigate('/discover'),
+    },
+    { icon: tabIcon(Search, false), label: 'Search', onClick: onSearchOpen },
+    {
+      icon: tabIcon(BookOpen, isActive('/library')),
+      label: 'Library',
+      active: isActive('/library'),
+      onClick: () => navigate('/library'),
+    },
     user
-      ? { to: '/stats', icon: UserCircle2, label: 'Profile', isProfile: true }
-      : { to: '/login', icon: LogIn,       label: 'Sign In' },
+      ? {
+          icon: <ProfileBadge size={22} active={isActive('/stats')} />,
+          label: 'Profile',
+          active: isActive('/stats'),
+          onClick: () => navigate('/stats'),
+        }
+      : {
+          icon: tabIcon(LogIn, isActive('/login')),
+          label: 'Sign In',
+          active: isActive('/login'),
+          onClick: () => navigate('/login'),
+        },
   ];
 
   return (
-    <nav
-      className="fixed bottom-0 left-0 right-0 z-50 md:hidden flex items-center justify-around px-2 pb-safe"
-      style={{
-        paddingBottom: 'env(safe-area-inset-bottom, 8px)',
-        background: 'rgba(6,8,11,0.92)',
-        backdropFilter: 'blur(20px) saturate(180%)',
-        WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-        borderTop: '1px solid rgba(255,255,255,0.09)',
-        height: 'calc(56px + env(safe-area-inset-bottom, 0px))',
-      }}
-    >
-      {tabs.map((tab) => {
-        const active = tab.to ? isActive(tab.to) : false;
-        const Icon = tab.icon;
-        const inner = (
-          <span
-            className="flex flex-col items-center justify-center gap-0.5 w-12 h-12"
-            style={{ color: active ? '#e2e8f0' : 'rgba(255,255,255,0.42)' }}
-          >
-            {tab.isProfile && user
-              ? <ProfileBadge size={24} active={active} />
-              : <Icon className="w-5 h-5" strokeWidth={active ? 2.4 : 1.8} />
-            }
-          </span>
-        );
-
-        if (tab.onClick) {
-          return (
-            <button key={tab.label} onClick={tab.onClick} className="flex items-center justify-center">
-              {inner}
-            </button>
-          );
-        }
-        return (
-          <Link key={tab.label} to={tab.to!} className="flex items-center justify-center">
-            {inner}
-          </Link>
-        );
-      })}
-    </nav>
+    <div className="fixed inset-x-0 bottom-0 z-50 md:hidden h-[96px] pointer-events-none">
+      <Dock
+        items={items}
+        baseItemSize={42}
+        magnification={58}
+        distance={140}
+        panelHeight={56}
+        gap={6}
+        roundness={0.5}
+        showLabels={false}
+        className="pointer-events-auto"
+        style={{
+          bottom: 'calc(10px + env(safe-area-inset-bottom, 0px))',
+          '--dock-panel': 'rgba(10, 12, 16, 0.82)',
+          '--dock-tile': 'linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.04) 100%)',
+          '--dock-tile-edge': 'rgba(255, 255, 255, 0.10)',
+          '--dock-tile-highlight': 'rgba(255, 255, 255, 0.14)',
+        }}
+      />
+    </div>
   );
 }
 
@@ -345,7 +363,7 @@ function ProfileDropdown({ onClose }: { onClose: () => void }) {
   );
 }
 
-// ── Mobile slide-out menu ────────────────────────────────────────────────────
+// ── Mobile right-side sidebar ────────────────────────────────────────────────
 function MobileMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -364,97 +382,68 @@ function MobileMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (open
     navigate('/');
   };
 
-  const itemClass = (active: boolean) =>
-    `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-      active ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white hover:bg-white/[0.06]'
-    }`;
+  const browseItems: GlassSidebarItem[] = NAV_LINKS.map((link) => {
+    const Icon = link.icon;
+    return { id: link.to, label: link.label, href: link.to, icon: <Icon /> };
+  });
+
+  const accountItems: GlassSidebarItem[] = user
+    ? [
+        { id: '/oauth/consent', label: 'Connect AI / Claude', href: '/oauth/consent', icon: <Sparkles /> },
+        ...(isAdmin
+          ? [{ id: '/admin/dashboard', label: 'Admin Dashboard', href: '/admin/dashboard', icon: <ShieldCheck /> }]
+          : []),
+        { id: 'sign-out', label: 'Sign Out', href: '#sign-out', icon: <LogOut /> },
+      ]
+    : [{ id: '/login', label: 'Sign In', href: '/login', icon: <LogIn /> }];
+
+  const groups: GlassNavGroup[] = [
+    { label: 'Browse', items: browseItems },
+    { label: 'Account', items: accountItems },
+  ];
+
+  const activeId =
+    [...NAV_LINKS.map((link) => link.to), '/stats', '/oauth/consent', '/admin/dashboard', '/login']
+      .find(isActive) ?? '';
+
+  const handleNavigate = (item: GlassNavItem, event: ReactMouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    if (item.id === 'sign-out') {
+      void handleSignOut();
+      return;
+    }
+    close();
+    if (item.href.startsWith('/')) navigate(item.href);
+  };
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side="left"
-        className="w-[280px] p-0 border-r border-white/10 text-white"
-        style={{
-          background: 'rgba(8,10,14,0.97)',
-          backdropFilter: 'blur(24px)',
-          WebkitBackdropFilter: 'blur(24px)',
-        }}
+        side="right"
+        className="w-[300px] max-w-[86vw] p-0 border-l border-white/10 bg-transparent text-white shadow-none [&>button]:hidden"
       >
         <SheetHeader className="sr-only">
           <SheetTitle>Navigation menu</SheetTitle>
         </SheetHeader>
 
-        <div className="flex flex-col h-full">
-          {/* Brand */}
-          <div className="px-5 pt-5 pb-4 border-b border-white/[0.08]">
-            <Link to="/" onClick={close} className="flex items-center gap-2.5">
-              <img
-                src="/brand/assbox-icon.png"
-                alt="AssBox"
-                width={28}
-                height={28}
-                className="w-7 h-7 object-contain"
-                draggable={false}
-              />
-              <span className="text-white font-bold text-[17px] tracking-tight leading-none">
-                Ass<span className="text-slate-300">Box</span>
-              </span>
-            </Link>
-          </div>
-
-          {/* Primary navigation */}
-          <nav className="flex-1 overflow-y-auto px-3 py-4">
-            {NAV_LINKS.map((link) => {
-              const active = isActive(link.to);
-              const Icon = link.icon;
-              return (
-                <Link key={link.to} to={link.to} onClick={close} className={itemClass(active)}>
-                  <Icon className="w-4 h-4 shrink-0" strokeWidth={active ? 2.2 : 1.8} />
-                  {link.label}
-                  {active && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-white/80" aria-hidden="true" />}
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Account */}
-          <div className="border-t border-white/[0.08] px-3 py-3">
-            {user && (
-              <p className="px-3 pb-2 text-[11px] font-semibold tracking-widest uppercase text-white/30 truncate">
-                {getDisplayName(profile)}
-              </p>
-            )}
-            {user ? (
-              <>
-                <Link to="/stats" onClick={close} className={itemClass(location.pathname.startsWith('/stats'))}>
-                  <UserCircle2 className="w-4 h-4 shrink-0" />
-                  Stats &amp; Profile
-                </Link>
-                <Link to="/oauth/consent" onClick={close} className={itemClass(location.pathname.startsWith('/oauth'))}>
-                  <Sparkles className="w-4 h-4 shrink-0 text-slate-400" />
-                  Connect AI / Claude
-                </Link>
-                {isAdmin && (
-                  <Link to="/admin/dashboard" onClick={close} className={itemClass(location.pathname.startsWith('/admin'))}>
-                    <ShieldCheck className="w-4 h-4 shrink-0" />
-                    Admin Dashboard
-                  </Link>
-                )}
-                <button
-                  onClick={handleSignOut}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-400/80 hover:text-red-400 hover:bg-white/[0.05] transition-colors"
-                >
-                  <LogOut className="w-4 h-4 shrink-0" />
-                  Sign Out
-                </button>
-              </>
-            ) : (
-              <Link to="/login" onClick={close} className={itemClass(location.pathname.startsWith('/login'))}>
-                <LogIn className="w-4 h-4 shrink-0" />
-                Sign In
-              </Link>
-            )}
-          </div>
+        <div className="flex h-full items-center justify-center overflow-hidden px-1 py-2">
+          <LiquidGlassExpandableSidebar
+            groups={groups}
+            activeId={activeId || undefined}
+            brand="AssBox"
+            brandDetail={user ? getDisplayName(profile) : 'Watch & track'}
+            brandIcon={<img src="/brand/assbox-icon.png" alt="" draggable={false} />}
+            account={user ? {
+              id: '/stats',
+              name: getDisplayName(profile),
+              detail: profile?.email ?? 'Signed in',
+              initials: getNameInitial(profile),
+              href: '/stats',
+            } : undefined}
+            theme="dark"
+            glass={{ blur: 3, edge: 0.85, distortion: 16 }}
+            onNavigate={handleNavigate}
+          />
         </div>
       </SheetContent>
     </Sheet>
@@ -521,14 +510,15 @@ export default function Navbar() {
             </GlassIconButton>
 
             {/* Menu — mobile only */}
-            <GlassIconButton
-              onClick={() => setMenuOpen(true)}
-              size={36}
-              className="md:hidden"
-              aria-label="Open menu"
-            >
-              <Menu className="w-4 h-4" />
-            </GlassIconButton>
+            <span className="md:hidden">
+              <GlassIconButton
+                onClick={() => setMenuOpen(true)}
+                size={36}
+                aria-label="Open menu"
+              >
+                <Menu className="w-4 h-4" />
+              </GlassIconButton>
+            </span>
 
             {/* Auth — desktop only */}
             {user ? (
