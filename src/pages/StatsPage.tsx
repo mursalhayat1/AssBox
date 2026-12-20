@@ -14,6 +14,7 @@ import {
 import { toast } from 'sonner';
 import Navbar from '@/components/layouts/Navbar';
 import Footer from '@/components/layouts/Footer';
+import Silk from '@/components/ui/Silk';
 import { useAuth, getDisplayName, getAvatarUrl, getAuthProvider } from '@/contexts/AuthContext';
 import { useLibrary } from '@/hooks/useLibrary';
 import { tmdbImageUrl } from '@/services/tmdb';
@@ -213,9 +214,21 @@ export default function StatsPage() {
   // Sign-in prompt
   if (!user) {
     return (
-      <div className="flex flex-col min-h-screen" style={{ background: 'hsl(191,60%,5%)' }}>
+      <div className="relative flex flex-col min-h-screen bg-[#050506] overflow-x-hidden">
+        {/* Fixed Silk background - same as HomePage */}
+        <div className="fixed inset-0 z-0 pointer-events-none">
+          <Silk color="#4a5562" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
+          <div
+            className="absolute inset-0"
+            style={{ background: 'linear-gradient(160deg, rgba(8,9,11,0.82) 0%, rgba(6,7,9,0.88) 40%, rgba(5,5,6,0.92) 100%)' }}
+          />
+          <div
+            className="absolute top-0 left-0 w-[600px] h-[400px] pointer-events-none"
+            style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(160,172,186,0.10) 0%, transparent 70%)' }}
+          />
+        </div>
         <Navbar />
-        <div className="flex-1 flex flex-col items-center justify-center gap-5 pt-24 px-4">
+        <div className="relative z-10 flex-1 flex flex-col items-center justify-center gap-5 pt-24 px-4">
           <UserCircle2 className="w-16 h-16 text-white/20" />
           <h1 className="text-xl font-bold text-white">Sign in to view your stats</h1>
           <p className="text-white/45 text-sm text-center max-w-xs">
@@ -232,11 +245,25 @@ export default function StatsPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen" style={{ background: 'hsl(191,60%,5%)' }}>
+    <div className="relative flex flex-col min-h-screen bg-[#050506] overflow-x-hidden">
       <PageMeta seo={noindexMetadata('My Stats', '/stats')} />
+
+      {/* Fixed Silk background - same as HomePage */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <Silk color="#4a5562" speed={3} scale={1.3} noiseIntensity={1.1} rotation={0.25} />
+        <div
+          className="absolute inset-0"
+          style={{ background: 'linear-gradient(160deg, rgba(8,9,11,0.82) 0%, rgba(6,7,9,0.88) 40%, rgba(5,5,6,0.92) 100%)' }}
+        />
+        <div
+          className="absolute top-0 left-0 w-[600px] h-[400px] pointer-events-none"
+          style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(160,172,186,0.10) 0%, transparent 70%)' }}
+        />
+      </div>
+
       <Navbar />
 
-      <main className="flex-1 max-w-screen-xl mx-auto w-full px-4 md:px-8 pt-24 pb-20 md:pb-16">
+      <main className="relative z-10 flex-1 max-w-screen-xl mx-auto w-full px-4 md:px-8 pt-24 pb-20 md:pb-16">
 
         {/* â”€â”€ Profile header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
         <div className="flex items-center justify-between gap-4 mb-8 flex-wrap">
@@ -413,7 +440,9 @@ export default function StatsPage() {
         )}
       </main>
 
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
     </div>
   );
 }
