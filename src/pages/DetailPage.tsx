@@ -28,30 +28,11 @@ import {
   getMovieDetails, getTVDetails,
   getMovieImages, getTVImages,
   tmdbImageUrl, tmdbBackdropUrl, tmdbLogoUrl, tmdbProviderLogoUrl,
-  type Movie,
   type MovieDetails,
 } from '@/services/tmdb';
-import type { RecommendationItem } from '@/services/recommendations';
+import { recToMovie } from '@/lib/recommendations-to-movie';
 import PageMeta from '@/components/common/PageMeta';
 import { generateMovieMetadata, generateTVMetadata } from '@/lib/seo';
-
-// Convert a MovieBox RecommendationItem -> Movie shape for CarouselRow/MovieCard
-function recToMovie(item: RecommendationItem): Movie {
-  return {
-    id: item.tmdbId,
-    title: item.title,
-    name: item.title,
-    poster_path: item.posterPath ?? null,
-    backdrop_path: null,
-    vote_average: item.voteAverage ?? 0,
-    vote_count: 0,
-    release_date: item.year ? `${item.year}-01-01` : undefined,
-    first_air_date: item.year ? `${item.year}-01-01` : undefined,
-    media_type: item.mediaType,
-    overview: item.overview ?? '',
-    genre_ids: [],
-  };
-}
 
 // â”€â”€ Favorite button â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function FavoriteButton({

@@ -26,9 +26,18 @@ export interface TmdbDisplayTitle {
 interface TmdbRequestOptions {
   apiKey?: string;
   fetchImpl?: typeof fetch;
+  signal?: AbortSignal;
 }
 
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
+/** Every TMDB request is bounded so a hung socket cannot hold the function. */
+const TMDB_TIMEOUT_MS = 8000;
+
+/** An 8s timeout, composed with the caller's signal when one was provided. */
+function requestSignal(caller?: AbortSignal): AbortSignal {
+  const timeout = AbortSignal.timeout(TMDB_TIMEOUT_MS);
+  return caller ? AbortSignal.any([caller, timeout]) : timeout;
+}
 
 /**
  * Repairs UTF-8 text that upstream data decoded as Latin-1 (for example
@@ -171,7 +180,10 @@ export async function searchTmdb(query: string, opts: TmdbRequestOptions = {}): 
   url.searchParams.set('query', query);
   url.searchParams.set('api_key', apiKey);
 
-  const response = await fetchImpl(url.toString(), { headers: { Accept: 'application/json' } });
+  const response = await fetchImpl(url.toString(), {
+    headers: { Accept: 'application/json' },
+    signal: requestSignal(opts.signal),
+  });
   if (!response.ok) throw new Error(`TMDB request failed with status ${response.status}`);
 
   const payload = await readJson(response);
@@ -199,7 +211,10 @@ export async function getTmdbTitle(
   const url = new URL(`${TMDB_BASE_URL}/${mediaType}/${tmdbId}`);
   url.searchParams.set('api_key', apiKey);
 
-  const response = await fetchImpl(url.toString(), { headers: { Accept: 'application/json' } });
+  const response = await fetchImpl(url.toString(), {
+    headers: { Accept: 'application/json' },
+    signal: requestSignal(opts.signal),
+  });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`TMDB request failed with status ${response.status}`);
 

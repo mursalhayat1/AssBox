@@ -10,20 +10,23 @@ import {
 interface RecordedFetch {
   fetchImpl: typeof fetch;
   calls: string[];
+  signals: Array<AbortSignal | null | undefined>;
 }
 
-/** A fetch stub that records URLs and replays queued responses in order. */
+/** A fetch stub that records URLs/signals and replays queued responses in order. */
 function fakeFetch(...responses: Response[]): RecordedFetch {
   const calls: string[] = [];
+  const signals: Array<AbortSignal | null | undefined> = [];
   const queue = [...responses];
-  const fetchImpl: typeof fetch = async (input) => {
+  const fetchImpl: typeof fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
     calls.push(url);
+    signals.push(init?.signal);
     const next = queue.shift();
     if (!next) throw new Error(`Unexpected fetch call: ${url}`);
     return next;
   };
-  return { fetchImpl, calls };
+  return { fetchImpl, calls, signals };
 }
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -218,5 +221,36 @@ describe('getTmdbTitle', () => {
     await expect(
       getTmdbTitle(1, 'movie', { apiKey: 'test-key', fetchImpl: upstream.fetchImpl }),
     ).rejects.toThrow('503');
+  });
+});
+
+describe('upstream timeouts', () => {
+  it('bounds searchTmdb requests with a timeout signal', async () => {
+    const upstream = fakeFetch(jsonResponse({ results: [] }));
+    await searchTmdb('Inception', { apiKey: 'test-key', fetchImpl: upstream.fetchImpl });
+
+    expect(upstream.signals[0]).toBeInstanceOf(AbortSignal);
+    expect(upstream.signals[0]?.aborted).toBe(false);
+  });
+
+  it('bounds getTmdbTitle requests with a timeout signal', async () => {
+    const upstream = fakeFetch(jsonResponse({ id: 1, title: 'Inception' }));
+    await getTmdbTitle(1, 'movie', { apiKey: 'test-key', fetchImpl: upstream.fetchImpl });
+
+    expect(upstream.signals[0]).toBeInstanceOf(AbortSignal);
+    expect(upstream.signals[0]?.aborted).toBe(false);
+  });
+
+  it('composes the timeout with a caller signal', async () => {
+    const controller = new AbortController();
+    const upstream = fakeFetch(jsonResponse({ results: [] }));
+    await searchTmdb('Inception', {
+      apiKey: 'test-key',
+      fetchImpl: upstream.fetchImpl,
+      signal: controller.signal,
+    });
+
+    controller.abort();
+    expect(upstream.signals[0]?.aborted).toBe(true);
   });
 });

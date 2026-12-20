@@ -18,7 +18,7 @@ import { getFavorites, type FavoriteItem } from '@/lib/supabase/favorites';
 import PageMeta from '@/components/common/PageMeta';
 import { noindexMetadata } from '@/lib/seo';
 import { useForYouRecommendations } from '@/hooks/useRecommendations';
-import type { RecommendationItem } from '@/services/recommendations';
+import { recToMovie } from '@/lib/recommendations-to-movie';
 
 // â”€â”€ Convert FavoriteItem â†’ Movie shape â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function favToMovie(f: FavoriteItem): Movie {
@@ -34,24 +34,6 @@ function favToMovie(f: FavoriteItem): Movie {
     first_air_date: f.release_date ?? undefined,
     media_type: f.media_type,
     overview: '',
-    genre_ids: [],
-  };
-}
-
-// Convert a MovieBox RecommendationItem -> Movie shape for CarouselRow/MovieCard
-function recToMovie(item: RecommendationItem): Movie {
-  return {
-    id: item.tmdbId,
-    title: item.title,
-    name: item.title,
-    poster_path: item.posterPath ?? null,
-    backdrop_path: null,
-    vote_average: item.voteAverage ?? 0,
-    vote_count: 0,
-    release_date: item.year ? `${item.year}-01-01` : undefined,
-    first_air_date: item.year ? `${item.year}-01-01` : undefined,
-    media_type: item.mediaType,
-    overview: item.overview ?? '',
     genre_ids: [],
   };
 }
@@ -164,7 +146,7 @@ function SectionSkeleton() {
   return (
     <section aria-hidden="true">
       <div className="px-4 md:px-6 mb-4">
-        <div className="h-4 w-44 rounded bg-white/8 animate-pulse" />
+        <div className="h-4 w-44 rounded bg-white/10 animate-pulse" />
       </div>
       <div className="flex gap-3 overflow-hidden px-4 md:px-6 pb-2">
         {Array.from({ length: 8 }).map((_, i) => (

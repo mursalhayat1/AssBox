@@ -45,6 +45,8 @@ const DEFAULT_API_HOST = 'h5-api.aoneroom.com';
 const DEFAULT_SESSION_TTL_MS = 30 * 60 * 1000;
 const DEFAULT_PAGE = 1;
 const DEFAULT_PER_PAGE = 24;
+/** Every upstream request is bounded so a hung socket cannot hold the function. */
+const UPSTREAM_TIMEOUT_MS = 8000;
 
 // Verbatim from the verified upstream request headers (Host is managed by fetch).
 const BASE_HEADERS: Record<string, string> = {
@@ -226,7 +228,9 @@ export function createMovieboxClient(options: MovieboxClientOptions = {}): Movie
     }
     if (token) headers.set('Authorization', `Bearer ${token}`);
     new Headers(init.headers).forEach((value, name) => headers.set(name, value));
-    return fetchImpl(url, { ...init, headers });
+    const timeout = AbortSignal.timeout(UPSTREAM_TIMEOUT_MS);
+    const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+    return fetchImpl(url, { ...init, headers, signal });
   }
 
   async function drain(response: Response): Promise<void> {

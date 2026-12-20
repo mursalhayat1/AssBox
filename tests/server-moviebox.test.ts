@@ -10,6 +10,7 @@ interface RecordedCall {
   method: string;
   headers: Headers;
   body: string | undefined;
+  signal: AbortSignal | null | undefined;
 }
 
 interface QueuedResponse {
@@ -100,6 +101,7 @@ function fakeUpstream(options: FakeUpstreamOptions = {}) {
       method: (request.method ?? 'GET').toUpperCase(),
       headers: new Headers(request.headers),
       body: typeof request.body === 'string' ? request.body : undefined,
+      signal: request.signal,
     });
 
     if (url.endsWith('/subject/search-suggest')) {
@@ -195,6 +197,20 @@ describe('createMovieboxClient', () => {
     expect(upstream.bootstrapCalls()).toHaveLength(1);
     expect(upstream.appPkgsCalls()).toHaveLength(1);
     expect(upstream.searchCalls()).toHaveLength(2);
+  });
+
+  it('bounds every upstream request with an 8s timeout signal', async () => {
+    const upstream = fakeUpstream();
+    const client = createMovieboxClient({ fetchImpl: upstream.fetchImpl });
+
+    await client.search('Inception');
+    await client.recommend('123');
+
+    expect(upstream.calls.length).toBeGreaterThan(0);
+    for (const call of upstream.calls) {
+      expect(call.signal).toBeInstanceOf(AbortSignal);
+      expect(call.signal?.aborted).toBe(false);
+    }
   });
 
   it('fetches recommendations from the verified detail-rec endpoint', async () => {
