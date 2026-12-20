@@ -8,7 +8,7 @@ import {
 import { createTtlCache } from '../server/cache.js';
 import { loadConfig } from '../server/config.js';
 import { createRateLimiter } from '../server/rate-limit.js';
-import { createRecommendationService } from '../server/recommendations.js';
+import { createRecommendationService, type RecommendationSection } from '../server/recommendations.js';
 import { WatchboxRepository } from '../server/repository.js';
 import { sendJson } from '../server/response.js';
 import { getTmdbDetails, getTmdbTitle, searchTmdb } from '../server/tmdb.js';
@@ -21,6 +21,14 @@ interface VercelRequest extends IncomingMessage {
 const SIMILAR_WINDOW_MS = 60_000;
 const SIMILAR_MAX_REQUESTS = 30;
 const SIMILAR_CACHE_CONTROL = 'public, s-maxage=600, stale-while-revalidate=60';
+/**
+ * Assembled For You sections are expensive (Trakt + TMDB per favorite), so
+ * they are cached per signed-in user for a short window. The key always
+ * includes the verified user id - sections are never shared across users -
+ * and the cache is bounded. `?refresh=1` (the Retry button) bypasses it.
+ */
+const FOR_YOU_CACHE_TTL_MS = 5 * 60 * 1000;
+const FOR_YOU_CACHE_MAX_ENTRIES = 200;
 
 const config = loadConfig();
 const service = createRecommendationService({
@@ -28,6 +36,7 @@ const service = createRecommendationService({
   tmdb: { searchTmdb, getTmdbTitle, getTmdbDetails },
   cache: createTtlCache(),
 });
+const forYouCache = createTtlCache({ ttlMs: FOR_YOU_CACHE_TTL_MS, maxEntries: FOR_YOU_CACHE_MAX_ENTRIES });
 const similarLimiter = createRateLimiter({ windowMs: SIMILAR_WINDOW_MS, max: SIMILAR_MAX_REQUESTS });
 
 function headerValue(value: string | string[] | undefined): string | undefined {
@@ -50,7 +59,7 @@ function retryAfterSeconds(retryAfterMs: number): string {
   return String(Math.max(1, Math.ceil(retryAfterMs / 1000)));
 }
 
-async function handleForYou(req: VercelRequest, res: ServerResponse): Promise<void> {
+async function handleForYou(req: VercelRequest, res: ServerResponse, url: URL): Promise<void> {
   let user: FirstPartyUser;
   try {
     user = await authenticateFirstPartyRequest(req, config);
@@ -58,6 +67,17 @@ async function handleForYou(req: VercelRequest, res: ServerResponse): Promise<vo
     if (!(error instanceof AuthenticationError)) console.warn('[assbox-recommendations] session verification failed');
     sendJson(res, 401, { error: 'Unauthorized', message: 'A valid AssBox session is required.' });
     return;
+  }
+
+  const cacheKey = `for-you:${user.userId}`;
+  // An explicit refresh (Retry) bypasses the section cache entirely.
+  const refresh = url.searchParams.get('refresh') === '1';
+  if (!refresh) {
+    const cached = forYouCache.get<RecommendationSection[]>(cacheKey);
+    if (cached !== undefined) {
+      sendJson(res, 200, { sections: cached }, { 'Cache-Control': 'no-store' });
+      return;
+    }
   }
 
   let signals;
@@ -70,7 +90,20 @@ async function handleForYou(req: VercelRequest, res: ServerResponse): Promise<vo
   }
 
   try {
-    const sections = await service.forYou(signals);
+    // Single-flight collapses concurrent cold requests for the same user; a
+    // rejected flight is never cached, so errors always refetch next time.
+    const sections = refresh
+      ? await service.forYou(signals)
+      : await forYouCache.singleFlight(cacheKey, async () => {
+          // A parallel request may have filled the cache after our read.
+          const existing = forYouCache.get<RecommendationSection[]>(cacheKey);
+          if (existing !== undefined) return existing;
+          const assembled = await service.forYou(signals);
+          forYouCache.set(cacheKey, assembled);
+          return assembled;
+        });
+    // A successful refresh replaces the stale entry it bypassed.
+    if (refresh) forYouCache.set(cacheKey, sections);
     sendJson(res, 200, { sections }, { 'Cache-Control': 'no-store' });
   } catch {
     // Upstream details (status text, tokens, cookies) never reach the client.
@@ -110,7 +143,7 @@ export default async function handler(req: VercelRequest, res: ServerResponse): 
   const url = new URL(req.url ?? '/', 'http://localhost');
   const mode = url.searchParams.get('mode');
   if (mode === 'for-you') {
-    await handleForYou(req, res);
+    await handleForYou(req, res, url);
     return;
   }
   if (mode === 'similar') {

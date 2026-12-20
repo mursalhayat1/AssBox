@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 process.env.NODE_ENV = 'test';
 process.env.SUPABASE_URL = 'https://assbox-fixture.supabase.co';
@@ -46,6 +46,15 @@ const SECTIONS = [
     items: [{ id: 603, mediaType: 'movie', title: 'The Matrix' }],
   },
 ];
+const OTHER_USER_SECTIONS = [
+  {
+    id: 'recommended',
+    title: 'Recommended for You',
+    items: [{ id: 202, mediaType: 'tv', title: 'Another user’s show' }],
+  },
+];
+const FOR_YOU_PATH = '/api/recommendations?mode=for-you';
+const FOR_YOU_AUTH = { Authorization: 'Bearer session-token' };
 const SIMILAR_ITEMS = [{ id: 604, mediaType: 'movie', title: 'The Matrix Reloaded' }];
 const SIMILAR_PATH = '/api/recommendations?mode=similar&tmdbId=603&mediaType=movie';
 
@@ -207,5 +216,80 @@ describe('GET /api/recommendations', () => {
     expect(response.status).toBe(502);
     expect(JSON.parse(response.text)).toEqual({ error: 'upstream_unavailable' });
     expect(response.text).not.toContain('upstream exploded');
+  });
+});
+
+describe('for-you section cache', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('serves a repeated request from the per-user cache without upstream calls', async () => {
+    const handler = await loadHandler();
+
+    const first = await request(handler, FOR_YOU_PATH, { headers: FOR_YOU_AUTH });
+    const second = await request(handler, FOR_YOU_PATH, { headers: FOR_YOU_AUTH });
+
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    expect(JSON.parse(second.text)).toEqual({ sections: SECTIONS });
+    expect(second.headers.get('cache-control')).toBe('no-store');
+    // The cache hit skips both the recommendation assembly and the signals query.
+    expect(mocks.forYou).toHaveBeenCalledTimes(1);
+    expect(mocks.getRecommendationSignals).toHaveBeenCalledTimes(1);
+  });
+
+  it('isolates cached sections per user id', async () => {
+    mocks.getUser.mockImplementation(async (token: string) => ({
+      data: { user: { id: token === 'token-b' ? 'fixture-user-b' : 'fixture-user-a' } },
+      error: null,
+    }));
+    mocks.forYou.mockResolvedValueOnce(SECTIONS).mockResolvedValueOnce(OTHER_USER_SECTIONS);
+    const handler = await loadHandler();
+
+    const userA = await request(handler, FOR_YOU_PATH, { headers: { Authorization: 'Bearer token-a' } });
+    const userB = await request(handler, FOR_YOU_PATH, { headers: { Authorization: 'Bearer token-b' } });
+    // A second request for A must get A's cached sections, not B's.
+    const userAAgain = await request(handler, FOR_YOU_PATH, { headers: { Authorization: 'Bearer token-a' } });
+
+    expect(JSON.parse(userA.text)).toEqual({ sections: SECTIONS });
+    expect(JSON.parse(userB.text)).toEqual({ sections: OTHER_USER_SECTIONS });
+    expect(JSON.parse(userAAgain.text)).toEqual({ sections: SECTIONS });
+    expect(mocks.forYou).toHaveBeenCalledTimes(2);
+  });
+
+  it('bypasses the section cache when refresh=1 is passed', async () => {
+    const handler = await loadHandler();
+
+    await request(handler, FOR_YOU_PATH, { headers: FOR_YOU_AUTH });
+    const refreshed = await request(handler, `${FOR_YOU_PATH}&refresh=1`, { headers: FOR_YOU_AUTH });
+
+    expect(refreshed.status).toBe(200);
+    expect(mocks.forYou).toHaveBeenCalledTimes(2);
+  });
+
+  it('refetches after the cached entry expires', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+    const handler = await loadHandler();
+
+    await request(handler, FOR_YOU_PATH, { headers: FOR_YOU_AUTH });
+    vi.setSystemTime(new Date('2026-01-01T00:05:01Z'));
+    await request(handler, FOR_YOU_PATH, { headers: FOR_YOU_AUTH });
+
+    expect(mocks.forYou).toHaveBeenCalledTimes(2);
+  });
+
+  it('never caches a failed assembly', async () => {
+    mocks.forYou.mockRejectedValueOnce(new Error('upstream down')).mockResolvedValueOnce(SECTIONS);
+    const handler = await loadHandler();
+
+    const failed = await request(handler, FOR_YOU_PATH, { headers: FOR_YOU_AUTH });
+    const retried = await request(handler, FOR_YOU_PATH, { headers: FOR_YOU_AUTH });
+
+    expect(failed.status).toBe(502);
+    expect(retried.status).toBe(200);
+    expect(JSON.parse(retried.text)).toEqual({ sections: SECTIONS });
+    expect(mocks.forYou).toHaveBeenCalledTimes(2);
   });
 });

@@ -85,6 +85,7 @@ describe('useForYouRecommendations auth-aware cache', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -105,7 +106,7 @@ describe('useForYouRecommendations auth-aware cache', () => {
     // Sign out: A's sections must disappear now, not after the 5 minute TTL.
     act(() => auth.emit('SIGNED_OUT', null));
     await waitFor(() => expect(result.current.sections).toEqual([]));
-    expect(result.current.error).toMatch(/sign in/i);
+    await waitFor(() => expect(result.current.error).toMatch(/sign in/i));
 
     // Sign in as B: the hook refetches instead of keeping the stale 401 error.
     act(() => auth.emit('SIGNED_IN', sessionFor('token-b', 'user-b')));
@@ -145,5 +146,51 @@ describe('useForYouRecommendations auth-aware cache', () => {
     fetchMock.mockImplementation(async () => jsonResponse({ sections: API_SECTIONS_B }));
     act(() => auth.emit('SIGNED_IN', sessionFor('token-b', 'user-b')));
     await waitFor(() => expect(result.current.sections).toEqual(SECTIONS_B));
+  });
+
+  it('shows cached sections instantly and revalidates once the cache has expired', async () => {
+    const useForYouRecommendations = await importForYouHook();
+    act(() => auth.emit('INITIAL_SESSION', sessionFor('token-a', 'user-a')));
+
+    const first = renderHook(() => useForYouRecommendations());
+    await waitFor(() => expect(first.result.current.sections).toEqual(SECTIONS_A));
+    first.unmount();
+
+    // Age the module cache entry past its five minute TTL.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.now() + 6 * 60 * 1000);
+
+    let resolveRevalidate: ((response: Response) => void) | undefined;
+    fetchMock.mockImplementationOnce(
+      () => new Promise<Response>((resolve) => { resolveRevalidate = resolve; }),
+    );
+
+    const second = renderHook(() => useForYouRecommendations());
+    // The stale sections render immediately instead of a loading state...
+    expect(second.result.current.sections).toEqual(SECTIONS_A);
+    expect(second.result.current.loading).toBe(false);
+    vi.useRealTimers();
+
+    // ...while a background refetch replaces them when it resolves.
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    act(() => { resolveRevalidate?.(jsonResponse({ sections: API_SECTIONS_B })); });
+    await waitFor(() => expect(second.result.current.sections).toEqual(SECTIONS_B));
+  });
+
+  it('refresh() skips the client cache and asks the server to bypass its cache', async () => {
+    const useForYouRecommendations = await importForYouHook();
+    act(() => auth.emit('INITIAL_SESSION', sessionFor('token-a', 'user-a')));
+
+    const { result } = renderHook(() => useForYouRecommendations());
+    await waitFor(() => expect(result.current.sections).toEqual(SECTIONS_A));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0][0])).not.toContain('refresh=1');
+
+    fetchMock.mockImplementationOnce(async () => jsonResponse({ sections: API_SECTIONS_B }));
+    act(() => result.current.refresh());
+
+    await waitFor(() => expect(result.current.sections).toEqual(SECTIONS_B));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[1][0])).toContain('refresh=1');
   });
 });
