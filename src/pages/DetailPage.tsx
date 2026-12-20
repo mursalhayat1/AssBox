@@ -31,6 +31,7 @@ import {
   type MovieDetails,
 } from '@/services/tmdb';
 import { recToMovie } from '@/lib/recommendations-to-movie';
+import { useLibrarySet, excludeLibrary } from '@/hooks/useLibrarySet';
 import PageMeta from '@/components/common/PageMeta';
 import { generateMovieMetadata, generateTVMetadata } from '@/lib/seo';
 
@@ -727,6 +728,10 @@ export default function DetailPage() {
     isTV ? 'tv' : 'movie'
   );
 
+  // "More Like This" hides titles already in the user's library.
+  const libSet = useLibrarySet();
+  const moreLikeThis = excludeLibrary(similarItems.map(recToMovie), libSet, 'auto');
+
   // Fetch title logo image (English PNG from TMDB /images)
   useEffect(() => {
     const fetchFn = isTV ? getTVImages : getMovieImages;
@@ -1188,11 +1193,11 @@ export default function DetailPage() {
           )}
 
           {/* More Like This */}
-          {!similarError && (similarLoading || similarItems.length > 0) && (
+          {!similarError && (similarLoading || moreLikeThis.length > 0) && (
             <section className="mt-12">
               <CarouselRow
                 title="More Like This"
-                movies={similarItems.map(recToMovie)}
+                movies={moreLikeThis}
                 loading={similarLoading && similarItems.length === 0}
               />
             </section>

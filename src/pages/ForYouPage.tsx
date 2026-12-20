@@ -18,6 +18,7 @@ import { getFavorites, type FavoriteItem } from '@/lib/supabase/favorites';
 import PageMeta from '@/components/common/PageMeta';
 import { noindexMetadata } from '@/lib/seo';
 import { useForYouRecommendations } from '@/hooks/useRecommendations';
+import { useLibrarySet, excludeLibrary } from '@/hooks/useLibrarySet';
 import { recToMovie } from '@/lib/recommendations-to-movie';
 
 // â”€â”€ Convert FavoriteItem â†’ Movie shape â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -163,6 +164,8 @@ function SectionSkeleton() {
 // personalized API is never requested for guests.
 function ForYouSections() {
   const { sections, loading, error, refresh } = useForYouRecommendations();
+  // Hide titles already in the library from the recommendation rows.
+  const libSet = useLibrarySet();
 
   if (loading && sections.length === 0) {
     return (
@@ -197,11 +200,16 @@ function ForYouSections() {
         </p>
       )}
 
-      {sections.map(section => (
-        <div key={section.id} id={`rec-section-${section.id}`} className="scroll-mt-6">
-          <CarouselRow title={section.title} movies={section.items.map(recToMovie)} />
-        </div>
-      ))}
+      {sections.map(section => {
+        const movies = excludeLibrary(section.items.map(recToMovie), libSet, 'auto');
+        // Hide the whole section when every title in it is already in the library.
+        if (movies.length === 0) return null;
+        return (
+          <div key={section.id} id={`rec-section-${section.id}`} className="scroll-mt-6">
+            <CarouselRow title={section.title} movies={movies} />
+          </div>
+        );
+      })}
     </>
   );
 }
