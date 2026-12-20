@@ -1,6 +1,6 @@
 ﻿// â”€â”€ MediaPlayerModal â”€â”€ progress-aware, auto-library, episode tracking â”€â”€â”€â”€â”€â”€â”€â”€â”€
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { X, Tv, Film, Maximize2, RotateCcw, Play, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, Tv, Film, Maximize2, RotateCcw, Play, ChevronDown, ChevronLeft, ChevronRight, VenetianMask } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   saveMovieProgress, saveTVProgress,
@@ -10,6 +10,7 @@ import {
 } from '@/hooks/usePlaybackProgress';
 import { getTVSeason } from '@/services/tmdb';
 import { nextEpisode, prevEpisode, isForwardStep, type EpisodeStep } from '@/lib/episode-nav';
+import { useIncognito } from '@/hooks/useIncognito';
 import {
   buildEmbedUrl, getProviderConfig, isEmbedProvider, PROVIDERS, type EmbedProvider,
 } from '@/lib/embed-providers';
@@ -63,6 +64,7 @@ export default function MediaPlayerModal({
   const [playStartFired, setStarted]     = useState(false);
   const [provider, setProvider]          = useState<EmbedProvider>(getSavedProvider);
   const [providerOpen, setProviderOpen]  = useState(false);
+  const { enabled: incognito }           = useIncognito();
 
   // Season episode counts â†’ drive prev/next episode stepping (TV only)
   const [seasonCounts, setSeasonCounts] = useState<Record<number, number>>({});
@@ -501,6 +503,14 @@ export default function MediaPlayerModal({
               {mediaType === 'tv' && (
                 <span className="shrink-0 text-xs text-white/40 font-medium">
                   S{String(season).padStart(2, '0')} E{String(episode).padStart(2, '0')}
+                </span>
+              )}
+              {incognito && (
+                <span
+                  className="shrink-0 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                  style={{ color: 'rgb(196,181,253)', background: 'rgba(139,92,246,0.15)', border: '1px solid rgba(139,92,246,0.35)' }}
+                >
+                  <VenetianMask className="w-3 h-3" /> Incognito
                 </span>
               )}
             </div>

@@ -5,6 +5,7 @@ import MediaPlayerModal from '../src/components/movie/MediaPlayerModal';
 import {
   getMovieProgress, getTVProgress, saveMovieProgress, saveTVProgress,
 } from '../src/hooks/usePlaybackProgress';
+import { setIncognitoEnabled } from '../src/lib/incognito';
 
 vi.mock('framer-motion', () => ({
   AnimatePresence: ({ children }: { children: ReactNode }) => children,
@@ -151,6 +152,33 @@ describe('MediaPlayerModal provider playback', () => {
     expect(iframe.getAttribute('src')).toBe('https://cinextream.cc/api/embed/movie/550');
     expect(iframe.hasAttribute('sandbox')).toBe(false);
     expect(storage.get('watchbox_embed_provider')).toBe('cinextream');
+  });
+
+  it('shows the Incognito badge only while incognito is on', () => {
+    setIncognitoEnabled(true);
+    const view = render(
+      <MediaPlayerModal
+        open
+        onClose={vi.fn()}
+        tmdbId={550}
+        mediaType="movie"
+        title="Test movie"
+      />,
+    );
+    expect(screen.getByText('Incognito')).toBeInTheDocument();
+    view.unmount();
+
+    setIncognitoEnabled(false);
+    render(
+      <MediaPlayerModal
+        open
+        onClose={vi.fn()}
+        tmdbId={550}
+        mediaType="movie"
+        title="Test movie"
+      />,
+    );
+    expect(screen.queryByText('Incognito')).toBeNull();
   });
 
   it('seeks to saved progress when VidBolt is ready and saves playback events', () => {
