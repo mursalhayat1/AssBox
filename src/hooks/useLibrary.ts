@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
+import { toast } from 'sonner';
+import { isIncognito } from '@/lib/incognito';
 import {
   fetchLibrary, fetchLibraryItem, upsertLibraryItem,
   updateLibraryStatus, updateLibraryNoteRating, removeLibraryItem,
@@ -27,6 +29,7 @@ export function useLibrary() {
   useEffect(() => { void load(); }, [load]);
 
   const changeStatus = useCallback(async (id: string, status: LibraryStatus) => {
+    if (isIncognito()) { toast.info('Incognito is on - nothing was saved'); return; }
     await updateLibraryStatus(id, status);
     setItems(prev => prev.map(it => it.id === id ? { ...it, status } : it));
   }, []);
