@@ -14,6 +14,7 @@
 import { createTtlCache, type TtlCache } from './cache.js';
 import type { TraktTitleItem } from './trakt.js';
 import {
+  getTmdbDetails,
   getTmdbTitle,
   normalizeTitle,
   pickUnambiguousMatch,
@@ -30,7 +31,7 @@ export interface RecommendationSeed {
 }
 
 export interface RecommendationSection {
-  /** Unique per row, e.g. `favorite-<tmdbId>` for a For You favorite row. */
+  /** Unique per row, e.g. `favorite-movie-<tmdbId>` for a For You favorite row. */
   id: string;
   title: string;
   items: TmdbCandidate[];
@@ -57,7 +58,11 @@ export interface RecommendationTraktSource {
 
 export interface RecommendationServiceDeps {
   trakt: RecommendationTraktSource;
-  tmdb: { searchTmdb: typeof searchTmdb; getTmdbTitle: typeof getTmdbTitle };
+  tmdb: {
+    searchTmdb: typeof searchTmdb;
+    getTmdbTitle: typeof getTmdbTitle;
+    getTmdbDetails: typeof getTmdbDetails;
+  };
   cache?: TtlCache;
 }
 
@@ -123,8 +128,8 @@ export function createRecommendationService(deps: RecommendationServiceDeps): Re
 
   /**
    * Resolves one related Trakt item to a TMDB candidate, or null when it cannot
-   * be resolved safely. A TMDB id is trusted directly; without one the title is
-   * searched and must match unambiguously.
+   * be resolved safely. A TMDB id is trusted directly (full display details);
+   * without one the title is searched and must match unambiguously.
    */
   async function resolveRelatedItem(
     item: TraktTitleItem,
@@ -134,10 +139,8 @@ export function createRecommendationService(deps: RecommendationServiceDeps): Re
     const tmdbId = item.ids.tmdb;
     let candidate: TmdbCandidate | null;
     if (tmdbId !== undefined) {
-      const display = await deps.tmdb.getTmdbTitle(tmdbId, mediaType);
-      if (!display) return null;
-      candidate = { id: tmdbId, mediaType, title: display.title };
-      if (display.year !== undefined) candidate.year = display.year;
+      candidate = await deps.tmdb.getTmdbDetails(tmdbId, mediaType);
+      if (!candidate) return null;
     } else {
       const title = stripBracketedSuffix(item.title);
       if (!title) return null;
@@ -211,7 +214,7 @@ export function createRecommendationService(deps: RecommendationServiceDeps): Re
           const row = await collectForFavorite(favorite, context);
           if (row && row.items.length > 0) {
             sections.push({
-              id: `favorite-${favorite.tmdbId}`,
+              id: `favorite-${favorite.mediaType}-${favorite.tmdbId}`,
               title: `Because You Loved "${row.title}"`,
               items: row.items,
             });

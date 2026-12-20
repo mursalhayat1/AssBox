@@ -11,7 +11,7 @@ import { createRateLimiter } from '../server/rate-limit.js';
 import { createRecommendationService } from '../server/recommendations.js';
 import { WatchboxRepository } from '../server/repository.js';
 import { sendJson } from '../server/response.js';
-import { getTmdbTitle, searchTmdb } from '../server/tmdb.js';
+import { getTmdbDetails, getTmdbTitle, searchTmdb } from '../server/tmdb.js';
 import { findTraktId, relatedTitles } from '../server/trakt.js';
 
 interface VercelRequest extends IncomingMessage {
@@ -25,7 +25,7 @@ const SIMILAR_CACHE_CONTROL = 'public, s-maxage=600, stale-while-revalidate=60';
 const config = loadConfig();
 const service = createRecommendationService({
   trakt: { findTraktId, relatedTitles },
-  tmdb: { searchTmdb, getTmdbTitle },
+  tmdb: { searchTmdb, getTmdbTitle, getTmdbDetails },
   cache: createTtlCache(),
 });
 const similarLimiter = createRateLimiter({ windowMs: SIMILAR_WINDOW_MS, max: SIMILAR_MAX_REQUESTS });

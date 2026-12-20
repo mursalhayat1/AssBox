@@ -59,13 +59,16 @@ function fakeTrakt(config: FakeTraktConfig = {}) {
 
 interface FakeTmdbConfig {
   search?: (query: string) => TmdbCandidate[];
-  /** Keyed by `${mediaType}:${tmdbId}`; null simulates a deleted title. */
+  /** Keyed by `${mediaType}:${tmdbId}`; null simulates a deleted title for getTmdbTitle. */
   titles?: Record<string, { title: string; year?: number } | null>;
+  /** Keyed by `${mediaType}:${tmdbId}`; null simulates a deleted title for getTmdbDetails. */
+  details?: Record<string, TmdbCandidate | null>;
 }
 
 function fakeTmdb(config: FakeTmdbConfig = {}) {
   const searchCalls: string[] = [];
   const titleCalls: Array<{ tmdbId: number; mediaType: TmdbMediaType }> = [];
+  const detailsCalls: Array<{ tmdbId: number; mediaType: TmdbMediaType }> = [];
   const idsByName = new Map<string, number>();
   let nextId = 1;
 
@@ -88,9 +91,16 @@ function fakeTmdb(config: FakeTmdbConfig = {}) {
       if (key in titles) return titles[key];
       return { title: `Title ${tmdbId}` };
     },
+    async getTmdbDetails(tmdbId: number, mediaType: TmdbMediaType): Promise<TmdbCandidate | null> {
+      detailsCalls.push({ tmdbId, mediaType });
+      const key = `${mediaType}:${tmdbId}`;
+      const details = config.details ?? {};
+      if (key in details) return details[key];
+      return tmdbCandidate({ id: tmdbId, mediaType, title: `Title ${tmdbId}` });
+    },
   };
 
-  return { tmdb, searchCalls, titleCalls };
+  return { tmdb, searchCalls, titleCalls, detailsCalls };
 }
 
 function createService(options: { trakt?: FakeTraktConfig; tmdb?: FakeTmdbConfig } = {}) {
@@ -112,7 +122,7 @@ describe('forYou', () => {
       }),
     );
 
-    expect(sections.map((section) => section.id)).toEqual(['favorite-1', 'favorite-2']);
+    expect(sections.map((section) => section.id)).toEqual(['favorite-movie-1', 'favorite-movie-2']);
     expect(sections.map((section) => section.title)).toEqual([
       'Because You Loved "Inception"',
       'Because You Loved "Heat"',
@@ -122,10 +132,27 @@ describe('forYou', () => {
       { tmdbId: 1, mediaType: 'movie' },
       { tmdbId: 2, mediaType: 'movie' },
     ]);
-    expect(tmdb.titleCalls).toEqual([
+    expect(tmdb.detailsCalls).toEqual([
       { tmdbId: 101, mediaType: 'movie' },
       { tmdbId: 102, mediaType: 'movie' },
     ]);
+  });
+
+  it('keeps movie and tv rows for the same TMDB id distinct', async () => {
+    const { service } = createService({
+      trakt: { related: (traktId) => [traktItem({ trakt: traktId + 10, tmdb: traktId + 100 })] },
+    });
+
+    const sections = await service.forYou(
+      userData({
+        favorites: [
+          seed({ tmdbId: 1, mediaType: 'movie', title: 'Movie' }),
+          seed({ tmdbId: 1, mediaType: 'tv', title: 'Show' }),
+        ],
+      }),
+    );
+
+    expect(sections.map((section) => section.id)).toEqual(['favorite-movie-1', 'favorite-tv-1']);
   });
 
   it('preserves Trakt ordering within a row', async () => {
@@ -142,21 +169,31 @@ describe('forYou', () => {
     const sections = await service.forYou(userData({ favorites: [seed({ tmdbId: 1, title: 'Inception' })] }));
 
     expect(sections).toHaveLength(1);
-    expect(sections[0].id).toBe('favorite-1');
+    expect(sections[0].id).toBe('favorite-movie-1');
     expect(sections[0].items.map((item) => item.id)).toEqual([3, 1, 2]);
   });
 
-  it('resolves display info from ids.tmdb without searching by title', async () => {
+  it('resolves full display metadata from ids.tmdb without searching by title', async () => {
+    const fightClub = tmdbCandidate({
+      id: 550,
+      mediaType: 'movie',
+      title: 'Fight Club',
+      year: 1999,
+      posterPath: '/fight-club.jpg',
+      overview: 'An insomniac office worker forms an underground fight club.',
+      voteAverage: 8.4,
+    });
     const { service, tmdb } = createService({
       trakt: { related: () => [traktItem({ trakt: 1, tmdb: 550 }, { title: 'Fight Club', year: 1999 })] },
-      tmdb: { titles: { 'movie:550': { title: 'Fight Club', year: 1999 } } },
+      tmdb: { details: { 'movie:550': fightClub } },
     });
 
     const sections = await service.forYou(userData({ favorites: [seed({ tmdbId: 1, title: 'Inception' })] }));
 
-    expect(tmdb.titleCalls).toEqual([{ tmdbId: 550, mediaType: 'movie' }]);
+    expect(tmdb.detailsCalls).toEqual([{ tmdbId: 550, mediaType: 'movie' }]);
+    expect(tmdb.titleCalls).toEqual([]);
     expect(tmdb.searchCalls).toEqual([]);
-    expect(sections[0].items).toEqual([{ id: 550, mediaType: 'movie', title: 'Fight Club', year: 1999 }]);
+    expect(sections[0].items).toEqual([fightClub]);
   });
 
   it('drops related items whose TMDB id no longer resolves', async () => {
@@ -164,7 +201,7 @@ describe('forYou', () => {
       trakt: {
         related: () => [traktItem({ trakt: 1, tmdb: 999 }), traktItem({ trakt: 2, tmdb: 1000 })],
       },
-      tmdb: { titles: { 'movie:999': null } },
+      tmdb: { details: { 'movie:999': null } },
     });
 
     const sections = await service.forYou(userData({ favorites: [seed({ tmdbId: 1, title: 'Inception' })] }));
@@ -215,7 +252,7 @@ describe('forYou', () => {
       }),
     );
 
-    expect(sections.map((section) => section.id)).toEqual(['favorite-1', 'favorite-2']);
+    expect(sections.map((section) => section.id)).toEqual(['favorite-movie-1', 'favorite-movie-2']);
     expect(sections[0].items.map((item) => item.id)).toEqual([10, 12]);
     expect(sections[1].items.map((item) => item.id)).toEqual([13]);
   });
@@ -243,7 +280,7 @@ describe('forYou', () => {
       }),
     );
 
-    expect(sections.map((section) => section.id)).toEqual(['favorite-2']);
+    expect(sections.map((section) => section.id)).toEqual(['favorite-movie-2']);
     expect(sections[0].title).toBe('Because You Loved "Full"');
   });
 
@@ -275,7 +312,7 @@ describe('forYou', () => {
 
     expect(sections).toHaveLength(8);
     expect(sections.map((section) => section.id)).toEqual(
-      Array.from({ length: 8 }, (_, index) => `favorite-${index + 1}`),
+      Array.from({ length: 8 }, (_, index) => `favorite-movie-${index + 1}`),
     );
     expect(trakt.findCalls.map((call) => call.tmdbId)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
@@ -346,23 +383,24 @@ describe('forYou', () => {
       }),
     );
 
-    expect(sections.map((section) => section.id)).toEqual(['favorite-2']);
+    expect(sections.map((section) => section.id)).toEqual(['favorite-movie-2']);
   });
 });
 
 describe('similar', () => {
   it('maps related titles of the seed media type', async () => {
+    const breakingBad = tmdbCandidate({ id: 1400, mediaType: 'tv', title: 'Breaking Bad', year: 2008 });
     const { service, trakt, tmdb } = createService({
       trakt: { related: () => [traktItem({ trakt: 1, tmdb: 1400 }, { title: 'Breaking Bad' })] },
-      tmdb: { titles: { 'tv:1400': { title: 'Breaking Bad', year: 2008 } } },
+      tmdb: { details: { 'tv:1400': breakingBad } },
     });
 
     const items = await service.similar(1399, 'tv');
 
     expect(trakt.findCalls).toEqual([{ tmdbId: 1399, mediaType: 'tv' }]);
     expect(trakt.relatedCalls).toEqual([{ traktId: 1399, mediaType: 'tv', limit: 24 }]);
-    expect(tmdb.titleCalls).toEqual([{ tmdbId: 1400, mediaType: 'tv' }]);
-    expect(items).toEqual([{ id: 1400, mediaType: 'tv', title: 'Breaking Bad', year: 2008 }]);
+    expect(tmdb.detailsCalls).toEqual([{ tmdbId: 1400, mediaType: 'tv' }]);
+    expect(items).toEqual([breakingBad]);
   });
 
   it('excludes the seed itself from similar results', async () => {
@@ -385,7 +423,7 @@ describe('similar', () => {
 
     expect(first).toEqual(second);
     expect(first).toHaveLength(12);
-    expect(tmdb.titleCalls).toHaveLength(12);
+    expect(tmdb.detailsCalls).toHaveLength(12);
     expect(trakt.findCalls).toHaveLength(1);
     expect(trakt.relatedCalls).toHaveLength(1);
   });

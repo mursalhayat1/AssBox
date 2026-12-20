@@ -1,9 +1,10 @@
 /**
- * TMDB display-resolution helpers for the MovieBox recommendations feature.
+ * TMDB display-resolution helpers for the recommendations feature.
  *
- * MovieBox decides what to recommend; TMDB only resolves an item to display
- * metadata (title, year, poster, overview, rating) and a detail route. The API
- * key stays server-side and is never included in errors or responses.
+ * The recommendation source (Trakt) decides what to recommend; TMDB only
+ * resolves an item to display metadata (title, year, poster, overview, rating)
+ * and a detail route. The API key stays server-side and is never included in
+ * errors or responses.
  */
 
 export type TmdbMediaType = 'movie' | 'tv';
@@ -132,10 +133,10 @@ function readYear(value: unknown): number | undefined {
   return year >= 1880 && year <= 2200 ? year : undefined;
 }
 
-function toCandidate(raw: unknown): TmdbCandidate | null {
+function toCandidate(raw: unknown, knownMediaType?: TmdbMediaType): TmdbCandidate | null {
   if (!raw || typeof raw !== 'object') return null;
   const record = raw as Record<string, unknown>;
-  const mediaType = record.media_type;
+  const mediaType = knownMediaType ?? record.media_type;
   if (mediaType !== 'movie' && mediaType !== 'tv') return null;
 
   const id = readNumber(record.id);
@@ -227,4 +228,31 @@ export async function getTmdbTitle(
 
   const year = readYear(mediaType === 'movie' ? record.release_date : record.first_air_date);
   return year === undefined ? { title } : { title, year };
+}
+
+/**
+ * Resolves a TMDB id to the full display candidate (title, year, poster,
+ * overview, rating) that search results also carry, or null when it no longer
+ * exists. The media type is known by the caller, so no search is involved.
+ */
+export async function getTmdbDetails(
+  tmdbId: number,
+  mediaType: TmdbMediaType,
+  opts: TmdbRequestOptions = {},
+): Promise<TmdbCandidate | null> {
+  const apiKey = resolveApiKey(opts.apiKey);
+  const fetchImpl = opts.fetchImpl ?? fetch;
+
+  const url = new URL(`${TMDB_BASE_URL}/${mediaType}/${tmdbId}`);
+  url.searchParams.set('api_key', apiKey);
+
+  const response = await fetchImpl(url.toString(), {
+    headers: { Accept: 'application/json' },
+    signal: requestSignal(opts.signal),
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`TMDB request failed with status ${response.status}`);
+
+  const payload = await readJson(response);
+  return toCandidate(payload, mediaType);
 }
