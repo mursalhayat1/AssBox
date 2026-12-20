@@ -2,6 +2,7 @@
  * usePlaybackProgress
  *
  * Persists playback progress in localStorage, keyed per-title and per-media-type.
+ * Writes are skipped entirely while Incognito mode is on.
  *
  * Movie key  : `progress_movie_{tmdbId}`
  * TV key     : `progress_tv_{tmdbId}`
@@ -10,6 +11,8 @@
  * TV value     : { season, episode, positionSecs, durationSecs, watchedEpisodes, updatedAt }
  *   watchedEpisodes: Set stored as array of "S-E" strings, e.g. ["1-1","1-2"]
  */
+
+import { isIncognito } from '@/lib/incognito';
 
 export interface MovieProgress {
   positionSecs: number;
@@ -38,6 +41,7 @@ function read<T>(key: string): T | null {
 }
 
 function write<T>(key: string, value: T): void {
+  if (isIncognito()) return;
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* quota */ }
 }
 
@@ -59,6 +63,7 @@ export function saveMovieProgress(
 }
 
 export function clearMovieProgress(tmdbId: number): void {
+  if (isIncognito()) return;
   try { localStorage.removeItem(movieKey(tmdbId)); } catch { /* ignore */ }
 }
 

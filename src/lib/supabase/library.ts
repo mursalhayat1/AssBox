@@ -1,4 +1,5 @@
 import { supabase } from './client';
+import { isIncognito } from '@/lib/incognito';
 
 export type LibraryStatus = 'Watching' | 'Completed' | 'Plan to Watch' | 'On Hold' | 'Dropped';
 
@@ -32,6 +33,7 @@ export async function updateLibraryNoteRating(
   note: string | null,
   userRating: number | null,
 ): Promise<void> {
+  if (isIncognito()) return;
   const uid = await currentUserId();
   if (!uid) throw new Error('Not signed in');
   const { error } = await supabase
@@ -78,6 +80,7 @@ export async function getLibraryItem(
 }
 
 export async function addToLibrary(payload: AddPayload): Promise<void> {
+  if (isIncognito()) return;
   const uid = await currentUserId();
   if (!uid) throw new Error('Not signed in');
   const { error } = await supabase
@@ -90,6 +93,7 @@ export async function addToLibrary(payload: AddPayload): Promise<void> {
 }
 
 export async function updateLibraryStatus(id: string, status: LibraryStatus): Promise<void> {
+  if (isIncognito()) return;
   const uid = await currentUserId();
   if (!uid) throw new Error('Not signed in');
   const { error } = await supabase

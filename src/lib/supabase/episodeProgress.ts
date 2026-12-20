@@ -1,4 +1,5 @@
 import { supabase } from './client';
+import { isIncognito } from '@/lib/incognito';
 
 export interface EpisodeProgress {
   id: string;
@@ -103,6 +104,7 @@ export async function markEpisodeWatched(
   positionSecs = 0,
   durationSecs = 0,
 ): Promise<void> {
+  if (isIncognito()) return;
   const uid = await currentUserId();
   if (!uid) return;
   const { error } = await supabase
@@ -130,6 +132,7 @@ export async function saveEpisodePosition(
   positionSecs: number,
   durationSecs: number,
 ): Promise<void> {
+  if (isIncognito()) return;
   const uid = await currentUserId();
   if (!uid) return;
   // Consider watched if more than 90% of the episode has been played
