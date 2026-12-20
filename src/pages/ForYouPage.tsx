@@ -191,6 +191,12 @@ function ForYouSections() {
         </div>
       )}
 
+      {!error && !loading && sections.length === 0 && (
+        <p className="px-4 md:px-6 text-sm text-white/40">
+          No recommendations yet - favorite a few more titles to see suggestions here.
+        </p>
+      )}
+
       {sections.map(section => (
         <div key={section.id} id={`rec-section-${section.id}`} className="scroll-mt-6">
           <CarouselRow title={section.title} movies={section.items.map(recToMovie)} />
@@ -238,7 +244,7 @@ function SignInPrompt() {
 
 // â”€â”€ Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export default function ForYouPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
   const [hydrated, setHydrated]   = useState<FavoriteItem[]>([]);
 
@@ -336,7 +342,16 @@ export default function ForYouPage() {
 
         {/* MovieBox-powered recommendation sections */}
         <div id="for-you-recommendations" className="flex flex-col gap-10 scroll-mt-6">
-          {user ? <ForYouSections /> : <SignInPrompt />}
+          {authLoading ? (
+        <>
+          <SectionSkeleton />
+          <SectionSkeleton />
+        </>
+      ) : user ? (
+        <ForYouSections />
+      ) : (
+        <SignInPrompt />
+      )}
         </div>
 
         {user && hydrated.length === 0 && (

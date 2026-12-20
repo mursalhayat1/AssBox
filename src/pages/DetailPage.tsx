@@ -722,7 +722,7 @@ export default function DetailPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, libraryItem, mediaId, isTV]);
 
-  const { items: similarItems, error: similarError } = useSimilarRecommendations(
+  const { items: similarItems, loading: similarLoading, error: similarError } = useSimilarRecommendations(
     mediaId,
     isTV ? 'tv' : 'movie'
   );
@@ -1188,11 +1188,12 @@ export default function DetailPage() {
           )}
 
           {/* More Like This */}
-          {!similarError && similarItems.length > 0 && (
+          {!similarError && (similarLoading || similarItems.length > 0) && (
             <section className="mt-12">
               <CarouselRow
                 title="More Like This"
                 movies={similarItems.map(recToMovie)}
+                loading={similarLoading && similarItems.length === 0}
               />
             </section>
           )}
