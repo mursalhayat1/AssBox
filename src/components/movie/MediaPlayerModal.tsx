@@ -27,7 +27,7 @@ function getSavedProvider(): EmbedProvider {
     const v = localStorage.getItem(LS_KEY);
     if (isEmbedProvider(v)) return v;
   } catch { /* ignore */ }
-  return 'vidbolt';
+  return 'screenscape';
 }
 
 function saveProvider(p: EmbedProvider) {

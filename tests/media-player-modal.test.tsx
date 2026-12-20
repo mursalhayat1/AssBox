@@ -35,7 +35,7 @@ describe('MediaPlayerModal provider playback', () => {
     vi.restoreAllMocks();
   });
 
-  it('uses VidBolt when no provider preference is saved', () => {
+  it('uses ScreenScape when no provider preference is saved', () => {
     storage.delete('watchbox_embed_provider');
     render(
       <MediaPlayerModal
@@ -48,7 +48,7 @@ describe('MediaPlayerModal provider playback', () => {
     );
 
     const iframe = screen.getByTitle('Test movie player') as HTMLIFrameElement;
-    expect(iframe.getAttribute('src')).toBe('https://vidbolt.pro/movie/550?theme=aab4c0');
+    expect(iframe.getAttribute('src')).toBe('https://screenscape.me/embed?tmdb=550&type=movie');
   });
 
   it.each([
@@ -117,7 +117,7 @@ describe('MediaPlayerModal provider playback', () => {
     );
   });
 
-  it('falls back to VidBolt when the saved provider is unknown', () => {
+  it('falls back to ScreenScape when the saved provider is unknown', () => {
     storage.set('watchbox_embed_provider', 'bogus');
     render(
       <MediaPlayerModal
@@ -130,7 +130,7 @@ describe('MediaPlayerModal provider playback', () => {
     );
 
     const iframe = screen.getByTitle('Test movie player') as HTMLIFrameElement;
-    expect(iframe.getAttribute('src')).toBe('https://vidbolt.pro/movie/550?theme=aab4c0');
+    expect(iframe.getAttribute('src')).toBe('https://screenscape.me/embed?tmdb=550&type=movie');
   });
 
   it('switches providers without restricting the selected iframe', () => {
