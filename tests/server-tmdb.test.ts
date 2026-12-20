@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  getTmdbDetails,
   getTmdbTitle,
   normalizeTitle,
   pickUnambiguousMatch,
@@ -224,6 +225,82 @@ describe('getTmdbTitle', () => {
   });
 });
 
+describe('getTmdbDetails', () => {
+  it('resolves a movie to the same display fields a search result carries', async () => {
+    const upstream = fakeFetch(
+      jsonResponse({
+        id: 27205,
+        title: 'Inception',
+        release_date: '2010-07-15',
+        poster_path: '/inception.jpg',
+        overview: 'A thief who steals corporate secrets through dream-sharing.',
+        vote_average: 8.4,
+      }),
+    );
+
+    await expect(
+      getTmdbDetails(27205, 'movie', { apiKey: 'test-key', fetchImpl: upstream.fetchImpl }),
+    ).resolves.toEqual({
+      id: 27205,
+      mediaType: 'movie',
+      title: 'Inception',
+      year: 2010,
+      posterPath: '/inception.jpg',
+      overview: 'A thief who steals corporate secrets through dream-sharing.',
+      voteAverage: 8.4,
+    });
+
+    const url = new URL(upstream.calls[0]);
+    expect(`${url.origin}${url.pathname}`).toBe('https://api.themoviedb.org/3/movie/27205');
+    expect(url.searchParams.get('api_key')).toBe('test-key');
+  });
+
+  it('resolves TV details from the tv endpoint', async () => {
+    const upstream = fakeFetch(
+      jsonResponse({
+        id: 1399,
+        name: 'Breaking Bad',
+        first_air_date: '2008-01-20',
+        poster_path: null,
+        overview: '',
+        vote_average: 8.9,
+      }),
+    );
+
+    await expect(
+      getTmdbDetails(1399, 'tv', { apiKey: 'test-key', fetchImpl: upstream.fetchImpl }),
+    ).resolves.toEqual({
+      id: 1399,
+      mediaType: 'tv',
+      title: 'Breaking Bad',
+      year: 2008,
+      posterPath: null,
+      overview: '',
+      voteAverage: 8.9,
+    });
+
+    const url = new URL(upstream.calls[0]);
+    expect(`${url.origin}${url.pathname}`).toBe('https://api.themoviedb.org/3/tv/1399');
+  });
+
+  it('returns null on 404', async () => {
+    const upstream = fakeFetch(new Response('', { status: 404 }));
+    await expect(
+      getTmdbDetails(1, 'movie', { apiKey: 'test-key', fetchImpl: upstream.fetchImpl }),
+    ).resolves.toBeNull();
+  });
+
+  it('throws on other non-OK responses without echoing the api key', async () => {
+    const upstream = fakeFetch(new Response('', { status: 503 }));
+    const error = await getTmdbDetails(1, 'movie', { apiKey: 'secret-key', fetchImpl: upstream.fetchImpl }).catch(
+      (caught: unknown) => caught,
+    );
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toContain('503');
+    expect((error as Error).message).not.toContain('secret-key');
+  });
+});
+
 describe('upstream timeouts', () => {
   it('bounds searchTmdb requests with a timeout signal', async () => {
     const upstream = fakeFetch(jsonResponse({ results: [] }));
@@ -236,6 +313,14 @@ describe('upstream timeouts', () => {
   it('bounds getTmdbTitle requests with a timeout signal', async () => {
     const upstream = fakeFetch(jsonResponse({ id: 1, title: 'Inception' }));
     await getTmdbTitle(1, 'movie', { apiKey: 'test-key', fetchImpl: upstream.fetchImpl });
+
+    expect(upstream.signals[0]).toBeInstanceOf(AbortSignal);
+    expect(upstream.signals[0]?.aborted).toBe(false);
+  });
+
+  it('bounds getTmdbDetails requests with a timeout signal', async () => {
+    const upstream = fakeFetch(jsonResponse({ id: 1, title: 'Inception' }));
+    await getTmdbDetails(1, 'movie', { apiKey: 'test-key', fetchImpl: upstream.fetchImpl });
 
     expect(upstream.signals[0]).toBeInstanceOf(AbortSignal);
     expect(upstream.signals[0]?.aborted).toBe(false);

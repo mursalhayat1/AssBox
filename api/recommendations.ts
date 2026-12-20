@@ -7,12 +7,12 @@ import {
 } from '../server/auth.js';
 import { createTtlCache } from '../server/cache.js';
 import { loadConfig } from '../server/config.js';
-import { createMovieboxClient } from '../server/moviebox.js';
 import { createRateLimiter } from '../server/rate-limit.js';
 import { createRecommendationService } from '../server/recommendations.js';
 import { WatchboxRepository } from '../server/repository.js';
 import { sendJson } from '../server/response.js';
-import { getTmdbTitle, searchTmdb } from '../server/tmdb.js';
+import { getTmdbDetails, getTmdbTitle, searchTmdb } from '../server/tmdb.js';
+import { findTraktId, relatedTitles } from '../server/trakt.js';
 
 interface VercelRequest extends IncomingMessage {
   body?: unknown;
@@ -24,8 +24,8 @@ const SIMILAR_CACHE_CONTROL = 'public, s-maxage=600, stale-while-revalidate=60';
 
 const config = loadConfig();
 const service = createRecommendationService({
-  moviebox: createMovieboxClient(),
-  tmdb: { searchTmdb, getTmdbTitle },
+  trakt: { findTraktId, relatedTitles },
+  tmdb: { searchTmdb, getTmdbTitle, getTmdbDetails },
   cache: createTtlCache(),
 });
 const similarLimiter = createRateLimiter({ windowMs: SIMILAR_WINDOW_MS, max: SIMILAR_MAX_REQUESTS });

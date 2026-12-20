@@ -20,6 +20,17 @@ export default defineConfig(({ mode }) => {
       }
     : undefined;
 
+  // Dev-only bridge to the real serverless functions (scripts/dev-api.ts),
+  // since `vercel dev` does not run on this Windows setup. Never part of a build.
+  const apiDevPort = env.VITE_API_DEV_PORT || process.env.VITE_API_DEV_PORT || "3001";
+  const devProxy = {
+    ...proxy,
+    "/api": {
+      target: `http://127.0.0.1:${apiDevPort}`,
+      changeOrigin: true,
+    },
+  };
+
   return {
     plugins: [
       react(),
@@ -45,7 +56,7 @@ export default defineConfig(({ mode }) => {
         "react/jsx-dev-runtime",
       ],
     },
-    server: { proxy },
+    server: { proxy: devProxy },
     preview: { proxy },
   };
 });
