@@ -7,8 +7,8 @@
  * rather than guessed, and results are deduped across sections (first section
  * wins) and excluded against the user's library.
  *
- * Upstream calls run sequentially for a request and are cached in a bounded TTL
- * cache with single-flight, so concurrent identical requests share one chain.
+ * Upstream calls are cached in a bounded TTL cache with single-flight, so
+ * concurrent identical requests share one chain.
  */
 
 import { createTtlCache, type TtlCache } from './cache.js';
@@ -64,19 +64,23 @@ export interface RecommendationServiceDeps {
     getTmdbDetails: typeof getTmdbDetails;
   };
   cache?: TtlCache;
+  /** Clock for the For You time budget; injected by tests. */
+  now?: () => number;
 }
 
 const SECTION_LIMIT = 12;
 /** One related page of 24 is enough to fill a 12-item row after TMDB mapping. */
 const RELATED_LIMIT = 24;
 /**
- * For You builds one row per favorite, and every row costs several sequential
- * upstream calls (Trakt id resolution, related titles, then a TMDB lookup per
- * item), each bounded by an 8s timeout. Processing at most 8 favorites per
- * request keeps the function under its maxDuration; favorites beyond that are
- * ignored for now.
+ * For You builds one row per favorite, and every row costs several upstream
+ * calls (Trakt id resolution, related titles, then a TMDB lookup per item),
+ * each bounded by an 8s timeout. The function has a 60s maxDuration, so work is
+ * time-boxed instead of favorite-capped: once this budget is spent no new
+ * favorite row is started and the rows completed so far are returned.
  */
-const MAX_FOR_YOU_FAVORITES = 8;
+const FOR_YOU_TIME_BUDGET_MS = 45_000;
+/** TMDB resolutions in flight while mapping one row; commits stay in order. */
+const MAP_CONCURRENCY = 4;
 
 /** Shared per-request state: library exclusions plus cross-section dedupe. */
 interface AssemblyContext {
@@ -103,6 +107,7 @@ function stripBracketedSuffix(title: string): string {
 
 export function createRecommendationService(deps: RecommendationServiceDeps): RecommendationService {
   const cache = deps.cache ?? createTtlCache();
+  const now = deps.now ?? Date.now;
 
   /** TMDB search shared across sections and requests; key per the design. */
   async function searchTmdbCached(title: string): Promise<TmdbCandidate[]> {
@@ -131,40 +136,65 @@ export function createRecommendationService(deps: RecommendationServiceDeps): Re
    * be resolved safely. A TMDB id is trusted directly (full display details);
    * without one the title is searched and must match unambiguously.
    */
-  async function resolveRelatedItem(
+  async function resolveRelatedCandidate(
     item: TraktTitleItem,
     mediaType: TmdbMediaType,
-    context: AssemblyContext,
   ): Promise<TmdbCandidate | null> {
     const tmdbId = item.ids.tmdb;
-    let candidate: TmdbCandidate | null;
-    if (tmdbId !== undefined) {
-      candidate = await deps.tmdb.getTmdbDetails(tmdbId, mediaType);
-      if (!candidate) return null;
-    } else {
-      const title = stripBracketedSuffix(item.title);
-      if (!title) return null;
-      candidate = pickUnambiguousMatch(await searchTmdbCached(title), { title, year: item.year, mediaType });
-      if (!candidate) return null;
-    }
+    if (tmdbId !== undefined) return deps.tmdb.getTmdbDetails(tmdbId, mediaType);
 
+    const title = stripBracketedSuffix(item.title);
+    if (!title) return null;
+    return pickUnambiguousMatch(await searchTmdbCached(title), { title, year: item.year, mediaType });
+  }
+
+  /**
+   * Claims a resolved candidate for the current row unless it is excluded or
+   * already used. Committing in Trakt order keeps the first occurrence.
+   */
+  function claimRelatedCandidate(
+    candidate: TmdbCandidate | null,
+    context: AssemblyContext,
+  ): TmdbCandidate | null {
+    if (!candidate) return null;
     const key = idKey(candidate.mediaType, candidate.id);
     if (context.excluded.has(key) || context.seen.has(key)) return null;
     context.seen.add(key);
     return candidate;
   }
 
-  /** Maps Trakt related items to TMDB candidates in order, dropping anything unsafe. */
+  /**
+   * Maps Trakt related items to TMDB candidates in order, dropping anything
+   * unsafe. A small pool resolves items ahead of the commit point, but results
+   * are committed strictly in Trakt order and an item is only resolved while
+   * the row could still need it, so output, upstream calls and failures match
+   * a sequential pass.
+   */
   async function mapRelatedItems(
     items: TraktTitleItem[],
     mediaType: TmdbMediaType,
     context: AssemblyContext,
   ): Promise<TmdbCandidate[]> {
     const mapped: TmdbCandidate[] = [];
-    for (const item of items) {
-      if (mapped.length >= SECTION_LIMIT) break;
-      const candidate = await resolveRelatedItem(item, mediaType, context);
+    const pending: Array<Promise<TmdbCandidate | null>> = [];
+    let next = 0;
+
+    function startNext(): void {
+      if (next >= items.length || mapped.length + pending.length >= SECTION_LIMIT) return;
+      const promise = resolveRelatedCandidate(items[next], mediaType);
+      // Rejections surface when the item is awaited; mark them handled now so
+      // a failing read-ahead is never an unhandled rejection.
+      void promise.catch(() => {});
+      pending.push(promise);
+      next += 1;
+    }
+
+    for (let started = 0; started < MAP_CONCURRENCY; started += 1) startNext();
+    while (pending.length > 0) {
+      const candidate = claimRelatedCandidate((await pending.shift()) ?? null, context);
       if (candidate) mapped.push(candidate);
+      if (mapped.length >= SECTION_LIMIT) break;
+      startNext();
     }
     return mapped;
   }
@@ -206,10 +236,12 @@ export function createRecommendationService(deps: RecommendationServiceDeps): Re
         seen: new Set(),
       };
 
-      // One row per favorite, in the user's order, capped per request.
+      // One row per favorite, in the user's order, until the time budget is spent.
+      const startedAt = now();
       const sections: RecommendationSection[] = [];
       let firstError: unknown;
-      for (const favorite of data.favorites.slice(0, MAX_FOR_YOU_FAVORITES)) {
+      for (const favorite of data.favorites) {
+        if (now() - startedAt >= FOR_YOU_TIME_BUDGET_MS) break;
         try {
           const row = await collectForFavorite(favorite, context);
           if (row && row.items.length > 0) {

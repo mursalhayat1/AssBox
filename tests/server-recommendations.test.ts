@@ -103,10 +103,12 @@ function fakeTmdb(config: FakeTmdbConfig = {}) {
   return { tmdb, searchCalls, titleCalls, detailsCalls };
 }
 
-function createService(options: { trakt?: FakeTraktConfig; tmdb?: FakeTmdbConfig } = {}) {
+function createService(
+  options: { trakt?: FakeTraktConfig; tmdb?: FakeTmdbConfig; now?: () => number } = {},
+) {
   const trakt = fakeTrakt(options.trakt);
   const tmdb = fakeTmdb(options.tmdb);
-  const service = createRecommendationService({ trakt: trakt.trakt, tmdb: tmdb.tmdb });
+  const service = createRecommendationService({ trakt: trakt.trakt, tmdb: tmdb.tmdb, now: options.now });
   return { service, trakt, tmdb };
 }
 
@@ -300,7 +302,7 @@ describe('forYou', () => {
     expect(trakt.relatedCalls).toEqual([]);
   });
 
-  it('processes at most 8 favorites per request', async () => {
+  it('builds a row for every favorite, not just the 8 most recent', async () => {
     const { service, trakt } = createService({
       trakt: { related: (traktId) => [traktItem({ trakt: traktId * 10, tmdb: traktId * 10 })] },
     });
@@ -310,11 +312,32 @@ describe('forYou', () => {
     );
     const sections = await service.forYou(userData({ favorites }));
 
-    expect(sections).toHaveLength(8);
+    expect(sections).toHaveLength(10);
     expect(sections.map((section) => section.id)).toEqual(
-      Array.from({ length: 8 }, (_, index) => `favorite-movie-${index + 1}`),
+      Array.from({ length: 10 }, (_, index) => `favorite-movie-${index + 1}`),
     );
-    expect(trakt.findCalls.map((call) => call.tmdbId)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(trakt.findCalls.map((call) => call.tmdbId)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+
+  it('stops starting new favorite rows once the time budget is spent, keeping finished rows', async () => {
+    let clock = 0;
+    const { service, trakt } = createService({
+      now: () => clock,
+      trakt: {
+        related: (traktId) => {
+          clock += 46_000; // the first row alone outlives the 45s budget
+          return [traktItem({ trakt: traktId * 10, tmdb: traktId * 10 })];
+        },
+      },
+    });
+
+    const favorites = Array.from({ length: 10 }, (_, index) =>
+      seed({ tmdbId: index + 1, title: `Favorite ${index}` }),
+    );
+    const sections = await service.forYou(userData({ favorites }));
+
+    expect(sections.map((section) => section.id)).toEqual(['favorite-movie-1']);
+    expect(trakt.findCalls.map((call) => call.tmdbId)).toEqual([1]);
   });
 
   it('passes each seed media type to Trakt', async () => {

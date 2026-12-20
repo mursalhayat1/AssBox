@@ -107,7 +107,7 @@ export function pickUnambiguousMatch(
 }
 
 function resolveApiKey(apiKey: string | undefined): string {
-  const resolved = apiKey ?? process.env.TMDB_API_KEY;
+  const resolved = apiKey ?? process.env.TMDB_API_KEY ?? process.env.VITE_TMDB_API_KEY;
   if (!resolved || !resolved.trim()) throw new Error('TMDB API key is not configured.');
   return resolved.trim();
 }

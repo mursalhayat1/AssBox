@@ -15,6 +15,7 @@ import type { Movie } from '@/services/tmdb';
 import { GlassButton, GlassIconButton, GlassFilterDef } from '@/components/ui/liquid-glass';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import Dock, { type DockItemData } from '@/components/ui/Dock';
+import IncognitoToggle from '@/components/layouts/IncognitoToggle';
 import { useAuth, getAvatarUrl, getDisplayName, hasProviderAvatar, getNameInitial } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
@@ -504,6 +505,9 @@ export default function Navbar() {
 
           {/* Right actions */}
           <div className="flex items-center gap-2">
+            {/* Incognito toggle — visible at every breakpoint */}
+            <IncognitoToggle />
+
             {/* Search — always visible */}
             <GlassIconButton onClick={() => setSearchOpen(true)} size={36} aria-label="Open search">
               <Search className="w-4 h-4" />

@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import { toggleFavorite, isFavorited } from '@/lib/supabase/favorites';
 import { getLibraryItem, addToLibrary } from '@/lib/supabase/library';
+import { isIncognito } from '@/lib/incognito';
 import { useAuth } from '@/contexts/AuthContext';
 import Navbar from '@/components/layouts/Navbar';
 import Footer from '@/components/layouts/Footer';
@@ -31,6 +32,7 @@ import {
   type MovieDetails,
 } from '@/services/tmdb';
 import { recToMovie } from '@/lib/recommendations-to-movie';
+import { useLibrarySet, excludeLibrary } from '@/hooks/useLibrarySet';
 import PageMeta from '@/components/common/PageMeta';
 import { generateMovieMetadata, generateTVMetadata } from '@/lib/seo';
 
@@ -65,18 +67,20 @@ function FavoriteButton({
       if (next) {
         toast.success('Added to favorites');
         // Auto-add to Plan to Watch if not already in library
-        try {
-          const existing = await getLibraryItem(tmdbId, mediaType);
-          if (!existing) {
-            await addToLibrary({
-              tmdb_id: tmdbId, media_type: mediaType, title,
-              poster_path: posterPath, backdrop_path: backdropPath,
-              vote_average: voteAverage, release_date: releaseDate,
-              status: 'Plan to Watch', note: null, user_rating: null,
-            });
-            toast.success('Added to Plan to Watch');
-          }
-        } catch { /* silently ignore library error */ }
+        if (!isIncognito()) {
+          try {
+            const existing = await getLibraryItem(tmdbId, mediaType);
+            if (!existing) {
+              await addToLibrary({
+                tmdb_id: tmdbId, media_type: mediaType, title,
+                poster_path: posterPath, backdrop_path: backdropPath,
+                vote_average: voteAverage, release_date: releaseDate,
+                status: 'Plan to Watch', note: null, user_rating: null,
+              });
+              toast.success('Added to Plan to Watch');
+            }
+          } catch { /* silently ignore library error */ }
+        }
       } else {
         toast.success('Removed from favorites');
       }
@@ -497,6 +501,7 @@ function LibraryRow({
   const [busy, setBusy] = useState(false);
 
   const handleAdd = async (status: LibraryStatus) => {
+    if (isIncognito()) { toast.info('Incognito is on - nothing was saved'); return; }
     if (!user) return;
     setBusy(true);
     setPickerOpen(false);
@@ -541,7 +546,11 @@ function LibraryRow({
               <div className="absolute left-0 top-full mt-1 z-50 rounded-xl overflow-hidden py-1 min-w-[160px]"
                 style={{ background: 'rgba(10,22,26,0.98)', border: '1px solid rgba(255,255,255,0.14)', backdropFilter: 'blur(14px)', boxShadow: '0 8px 32px rgba(0,0,0,0.55)' }}>
                 {LIBRARY_STATUSES.map(s => (
-                  <button key={s} onClick={() => { void changeStatus(s); setPickerOpen(false); }}
+                  <button key={s} onClick={() => {
+                    if (isIncognito()) { toast.info('Incognito is on - nothing was saved'); }
+                    else { void changeStatus(s); }
+                    setPickerOpen(false);
+                  }}
                     className="w-full text-left px-3 py-1.5 text-xs font-medium hover:bg-white/10 transition-colors flex items-center gap-2"
                     style={{ color: item.status === s ? '#fff' : 'rgba(255,255,255,0.6)' }}>
                     {item.status === s ? <Check className="w-3 h-3 shrink-0" /> : <span className="w-3 shrink-0" />}
@@ -612,6 +621,7 @@ function OverviewNotesCard({
 
   const handleBlur = async () => {
     if (!item) return;
+    if (isIncognito()) { toast.info('Incognito is on - nothing was saved'); return; }
     const trimmed = noteDraft.trim() || null;
     // Skip if nothing changed
     if (trimmed === (item.note ?? null)) return;
@@ -698,6 +708,7 @@ export default function DetailPage() {
     _title: string, _posterPath: string | null, _backdropPath: string | null,
     _voteAverage: number, _releaseDate: string,
   ) => {
+    if (isIncognito()) return;
     if (!user) return;
     try {
       if (!libraryItem) {
@@ -726,6 +737,10 @@ export default function DetailPage() {
     mediaId,
     isTV ? 'tv' : 'movie'
   );
+
+  // "More Like This" hides titles already in the user's library.
+  const libSet = useLibrarySet();
+  const moreLikeThis = excludeLibrary(similarItems.map(recToMovie), libSet, 'auto');
 
   // Fetch title logo image (English PNG from TMDB /images)
   useEffect(() => {
@@ -1188,11 +1203,11 @@ export default function DetailPage() {
           )}
 
           {/* More Like This */}
-          {!similarError && (similarLoading || similarItems.length > 0) && (
+          {!similarError && (similarLoading || moreLikeThis.length > 0) && (
             <section className="mt-12">
               <CarouselRow
                 title="More Like This"
-                movies={similarItems.map(recToMovie)}
+                movies={moreLikeThis}
                 loading={similarLoading && similarItems.length === 0}
               />
             </section>

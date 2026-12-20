@@ -11,6 +11,7 @@ import CarouselRow from '@/components/movie/CarouselRow';
 import MovieCard from '@/components/movie/MovieCard';
 import MovieCardSkeleton from '@/components/movie/MovieCardSkeleton';
 import { useTMDBList } from '@/hooks/useTMDB';
+import { useLibrarySet, excludeLibrary } from '@/hooks/useLibrarySet';
 import {
   getTrending, getUpcomingMovies, getTopRated, getPopularTV, getAnime,
   discoverFiltered, getMovieGenres, getTVGenres,
@@ -555,6 +556,22 @@ function SearchSuggestions({ suggestions, onSelect, visible }: {
 }
 
 // â”€â”€ Default carousel rows per tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Suggestion row: hides library titles and disappears once nothing is left.
+function SuggestionRow({
+  title, movies, loading, mediaType, libSet,
+}: {
+  title: string;
+  movies: Movie[];
+  loading: boolean;
+  mediaType: 'movie' | 'tv';
+  libSet: ReturnType<typeof useLibrarySet>;
+}) {
+  const filtered = excludeLibrary(movies, libSet, mediaType);
+  // Keep the skeleton while loading; hide the whole row when it is empty.
+  if (!loading && filtered.length === 0) return null;
+  return <CarouselRow title={title} movies={filtered} loading={loading} mediaType={mediaType} />;
+}
+
 function AllRows()    {
   const t  = useCallback(() => getTrending('all'),                            []);
   const th = useCallback(() => discoverFiltered({ mediaType: 'movie', sortBy: 'popularity.desc' }), []);
@@ -566,13 +583,15 @@ function AllRows()    {
   const { movies: topRated, loading: l3 } = useTMDBList(tr, []);
   const { movies: popular,  loading: l4 } = useTMDBList(tv, []);
   const { movies: upcoming, loading: l5 } = useTMDBList(up, []);
+  // Hide titles already in the library from the suggestion rows.
+  const libSet = useLibrarySet();
   return (
     <div className="flex flex-col gap-8">
-      <CarouselRow title="Trending Now"      movies={trending}  loading={l1} mediaType="movie" />
-      <CarouselRow title="Now In Theaters"   movies={theaters}  loading={l2} mediaType="movie" />
-      <CarouselRow title="Top Rated Movies"  movies={topRated}  loading={l3} mediaType="movie" />
-      <CarouselRow title="Popular TV Shows"  movies={popular}   loading={l4} mediaType="tv"    />
-      <CarouselRow title="Upcoming Releases" movies={upcoming}  loading={l5} mediaType="movie" />
+      <SuggestionRow title="Trending Now"      movies={trending}  loading={l1} mediaType="movie" libSet={libSet} />
+      <SuggestionRow title="Now In Theaters"   movies={theaters}  loading={l2} mediaType="movie" libSet={libSet} />
+      <SuggestionRow title="Top Rated Movies"  movies={topRated}  loading={l3} mediaType="movie" libSet={libSet} />
+      <SuggestionRow title="Popular TV Shows"  movies={popular}   loading={l4} mediaType="tv"    libSet={libSet} />
+      <SuggestionRow title="Upcoming Releases" movies={upcoming}  loading={l5} mediaType="movie" libSet={libSet} />
     </div>
   );
 }
@@ -583,11 +602,12 @@ function MoviesRows() {
   const { movies: trending, loading: l1 } = useTMDBList(t, []);
   const { movies: topRated, loading: l2 } = useTMDBList(r, []);
   const { movies: upcoming, loading: l3 } = useTMDBList(u, []);
+  const libSet = useLibrarySet();
   return (
     <div className="flex flex-col gap-8">
-      <CarouselRow title="Trending Movies"   movies={trending} loading={l1} mediaType="movie" />
-      <CarouselRow title="Top Rated Movies"  movies={topRated} loading={l2} mediaType="movie" />
-      <CarouselRow title="Upcoming Releases" movies={upcoming} loading={l3} mediaType="movie" />
+      <SuggestionRow title="Trending Movies"   movies={trending} loading={l1} mediaType="movie" libSet={libSet} />
+      <SuggestionRow title="Top Rated Movies"  movies={topRated} loading={l2} mediaType="movie" libSet={libSet} />
+      <SuggestionRow title="Upcoming Releases" movies={upcoming} loading={l3} mediaType="movie" libSet={libSet} />
     </div>
   );
 }
@@ -598,11 +618,12 @@ function SeriesRows() {
   const { movies: trending, loading: l1 } = useTMDBList(t, []);
   const { movies: popular,  loading: l2 } = useTMDBList(p, []);
   const { movies: topRated, loading: l3 } = useTMDBList(r, []);
+  const libSet = useLibrarySet();
   return (
     <div className="flex flex-col gap-8">
-      <CarouselRow title="Trending Series"  movies={trending} loading={l1} mediaType="tv" />
-      <CarouselRow title="Popular TV Shows" movies={popular}  loading={l2} mediaType="tv" />
-      <CarouselRow title="Top Rated Shows"  movies={topRated} loading={l3} mediaType="tv" />
+      <SuggestionRow title="Trending Series"  movies={trending} loading={l1} mediaType="tv" libSet={libSet} />
+      <SuggestionRow title="Popular TV Shows" movies={popular}  loading={l2} mediaType="tv" libSet={libSet} />
+      <SuggestionRow title="Top Rated Shows"  movies={topRated} loading={l3} mediaType="tv" libSet={libSet} />
     </div>
   );
 }
@@ -611,10 +632,11 @@ function AnimeRows() {
   const r = useCallback(() => getAnime('1', { sort_by: 'vote_average.desc', 'vote_count.gte': '200' }), []);
   const { movies: popular,  loading: l1 } = useTMDBList(p, []);
   const { movies: topRated, loading: l2 } = useTMDBList(r, []);
+  const libSet = useLibrarySet();
   return (
     <div className="flex flex-col gap-8">
-      <CarouselRow title="Popular Anime"   movies={popular}  loading={l1} mediaType="tv" />
-      <CarouselRow title="Top Rated Anime" movies={topRated} loading={l2} mediaType="tv" />
+      <SuggestionRow title="Popular Anime"   movies={popular}  loading={l1} mediaType="tv" libSet={libSet} />
+      <SuggestionRow title="Top Rated Anime" movies={topRated} loading={l2} mediaType="tv" libSet={libSet} />
     </div>
   );
 }

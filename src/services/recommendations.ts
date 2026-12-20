@@ -128,10 +128,19 @@ async function requestRecommendations<T>(query: URLSearchParams, init?: RequestI
   return body;
 }
 
-export async function fetchForYouRecommendations(): Promise<RecommendationSectionData[]> {
+export interface FetchForYouOptions {
+  /** Explicit refresh: ask the API to bypass its server-side section cache. */
+  refresh?: boolean;
+}
+
+export async function fetchForYouRecommendations(
+  options: FetchForYouOptions = {},
+): Promise<RecommendationSectionData[]> {
   const token = await getAccessToken();
+  const query = new URLSearchParams({ mode: 'for-you' });
+  if (options.refresh) query.set('refresh', '1');
   const body = await requestRecommendations<ForYouResponse>(
-    new URLSearchParams({ mode: 'for-you' }),
+    query,
     // Personalized data must never be served from a browser/shared cache.
     { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' },
   );

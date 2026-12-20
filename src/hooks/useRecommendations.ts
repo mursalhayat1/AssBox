@@ -2,11 +2,13 @@
  * React hooks for the AssBox recommendations API.
  *
  * Results are cached in memory for five minutes per key (`for-you`,
- * `similar:<mediaType>:<id>`); `useForYouRecommendations().refresh()` clears
- * the entry and refetches. Personalized entries are dropped whenever the
- * signed-in user changes, and mounted hooks clear what they render and
- * refetch. Each hook ignores responses that arrive after it unmounts or after
- * its inputs changed.
+ * `similar:<mediaType>:<id>`). For You is stale-while-revalidate: a cached
+ * entry renders immediately even after it expires, and is refetched in the
+ * background and replaced when fresh data arrives. `useForYouRecommendations()
+ * .refresh()` clears the entry and refetches with the server cache bypassed.
+ * Personalized entries are dropped whenever the signed-in user changes, and
+ * mounted hooks clear what they render and refetch. Each hook ignores
+ * responses that arrive after it unmounts or after its inputs changed.
  */
 
 import { useCallback, useEffect, useState } from 'react';
@@ -37,6 +39,16 @@ function readCache<T>(key: string): T | undefined {
   const entry = cache.get(key);
   if (!entry || entry.expiresAt <= Date.now()) return undefined;
   return entry.data as T;
+}
+
+/**
+ * Reads a cache entry whether or not it is still fresh. Stale entries are kept
+ * so a hook can render them instantly and revalidate in the background.
+ */
+function readCacheEntry<T>(key: string): { data: T; fresh: boolean } | undefined {
+  const entry = cache.get(key);
+  if (!entry) return undefined;
+  return { data: entry.data as T, fresh: entry.expiresAt > Date.now() };
 }
 
 function writeCache(key: string, data: unknown): void {
@@ -79,6 +91,12 @@ supabase.auth.onAuthStateChange((event, session) => {
   for (const listener of authChangeListeners) listener();
 });
 
+/** A For You refetch request: `bypassCache` is set by an explicit refresh. */
+interface ForYouRequest {
+  id: number;
+  bypassCache: boolean;
+}
+
 export function useForYouRecommendations(): {
   sections: RecommendationSectionData[];
   loading: boolean;
@@ -86,22 +104,23 @@ export function useForYouRecommendations(): {
   refresh: () => void;
 } {
   const [sections, setSections] = useState<RecommendationSectionData[]>(
-    () => readCache<RecommendationSectionData[]>(FOR_YOU_KEY) ?? [],
+    () => readCacheEntry<RecommendationSectionData[]>(FOR_YOU_KEY)?.data ?? [],
   );
   const [loading, setLoading] = useState(
-    () => readCache<RecommendationSectionData[]>(FOR_YOU_KEY) === undefined,
+    () => readCacheEntry<RecommendationSectionData[]>(FOR_YOU_KEY) === undefined,
   );
   const [error, setError] = useState<string | null>(null);
-  const [refreshCount, setRefreshCount] = useState(0);
+  const [request, setRequest] = useState<ForYouRequest>({ id: 0, bypassCache: false });
 
   // The module cache is already cleared when auth changes; drop what is on
-  // screen too and refetch for the new user.
+  // screen too and refetch for the new user (without bypassing the server
+  // cache - the new user has no server entry yet).
   useEffect(() => {
     const listener = () => {
       setSections([]);
       setError(null);
       setLoading(true);
-      setRefreshCount((count) => count + 1);
+      setRequest((current) => ({ id: current.id + 1, bypassCache: false }));
     };
     authChangeListeners.add(listener);
     return () => {
@@ -111,22 +130,28 @@ export function useForYouRecommendations(): {
 
   useEffect(() => {
     let active = true;
-    // refresh() clears the cache and bumps the counter, so a refresh always
-    // hits the network instead of re-reading the cached entry.
-    const cached = refreshCount === 0 ? readCache<RecommendationSectionData[]>(FOR_YOU_KEY) : undefined;
-    if (cached) {
-      setSections(cached);
+    // An explicit refresh skips the client cache entirely. Otherwise any
+    // cached entry (fresh or stale) renders at once; only stale entries
+    // revalidate in the background.
+    const entry = request.bypassCache
+      ? undefined
+      : readCacheEntry<RecommendationSectionData[]>(FOR_YOU_KEY);
+    if (entry) {
+      setSections(entry.data);
       setLoading(false);
       setError(null);
-      return () => {
-        active = false;
-      };
+      if (entry.fresh) {
+        return () => {
+          active = false;
+        };
+      }
+    } else {
+      setLoading(true);
+      setError(null);
     }
 
     const epoch = authEpoch;
-    setLoading(true);
-    setError(null);
-    fetchForYouRecommendations()
+    fetchForYouRecommendations({ refresh: request.bypassCache })
       .then((data) => {
         // Discard a response that belongs to the previous signed-in user.
         if (!active || epoch !== authEpoch) return;
@@ -144,11 +169,11 @@ export function useForYouRecommendations(): {
     return () => {
       active = false;
     };
-  }, [refreshCount]);
+  }, [request]);
 
   const refresh = useCallback(() => {
     cache.delete(FOR_YOU_KEY);
-    setRefreshCount((count) => count + 1);
+    setRequest((current) => ({ id: current.id + 1, bypassCache: true }));
   }, []);
 
   return { sections, loading, error, refresh };

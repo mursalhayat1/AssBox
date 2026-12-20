@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Play, CheckCircle2, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getTVSeason, tmdbImageUrl, type TvEpisode } from '@/services/tmdb';
 import { getShowProgress, markEpisodeWatched, type EpisodeProgress } from '@/lib/supabase/episodeProgress';
+import { isIncognito } from '@/lib/incognito';
+import { toast } from 'sonner';
 import { isEpisodeWatchedLocal } from '@/hooks/usePlaybackProgress';
 import { useAuth } from '@/contexts/AuthContext';
 import { GlassIconButton } from '@/components/ui/liquid-glass';
@@ -179,6 +181,7 @@ export default function EpisodesSection({
 
   const handleMarkWatched = async (ep: TvEpisode) => {
     if (!user) return;
+    if (isIncognito()) { toast.info('Incognito is on - nothing was saved'); return; }
     const key = progressKey(ep.season_number, ep.episode_number);
     const current = progressMap[key]?.watched ?? false;
     // Toggle: if already watched, do nothing special — we still keep it watched

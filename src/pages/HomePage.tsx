@@ -129,7 +129,7 @@ function DynamicSectionRow({
   section: Section;
   libSet: Set<string>;
 }) {
-  const [movies, setMovies]   = useState<Movie[]>([]);
+  const [resolved, setResolved] = useState<Movie[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);
   const mountedRef            = useRef(true);
@@ -142,13 +142,7 @@ function DynamicSectionRow({
     resolveSection(section)
       .then(result => {
         if (!mountedRef.current) return;
-        // Strip items already in library
-        const mediaHint =
-          section.content_type === 'movie' ? 'movie'
-          : section.content_type === 'tv'  ? 'tv'
-          : 'auto';
-        const filtered = excludeLibrary(result, libSet, mediaHint as 'movie' | 'tv' | 'auto');
-        setMovies(filtered);
+        setResolved(result);
       })
       .catch(e => {
         if (!mountedRef.current) return;
@@ -161,6 +155,18 @@ function DynamicSectionRow({
     return () => { mountedRef.current = false; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [section.id, section.updated_at]);
+
+  const mediaHint: 'movie' | 'tv' | 'auto' =
+    section.content_type === 'movie' ? 'movie'
+    : section.content_type === 'tv'  ? 'tv'
+    : 'auto';
+
+  // Strip items already in the library. Derived at render time so the row
+  // updates when the (async) library set arrives after the section resolves.
+  const movies = useMemo(
+    () => excludeLibrary(resolved, libSet, mediaHint),
+    [resolved, libSet, mediaHint],
+  );
 
   // Don't render an empty resolved section (not an error, just no results)
   if (!loading && !error && movies.length === 0) return null;
