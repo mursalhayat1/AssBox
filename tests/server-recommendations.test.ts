@@ -100,7 +100,34 @@ function createService(options: { moviebox?: FakeMovieboxConfig; tmdb?: FakeTmdb
 }
 
 describe('forYou', () => {
-  it('preserves MovieBox ordering within a section', async () => {
+  it('builds one row per favorite, in order, labeled with the favorite title', async () => {
+    const { service, moviebox, tmdb } = createService({
+      moviebox: {
+        recommend: (subjectId, opts) =>
+          opts?.page === 1 ? [boxItem({ subjectId: `${subjectId}-rec`, title: `From ${subjectId}` })] : [],
+      },
+    });
+
+    const sections = await service.forYou(
+      userData({
+        favorites: [seed({ tmdbId: 1, title: 'Inception' }), seed({ tmdbId: 2, title: 'Heat' })],
+      }),
+    );
+
+    expect(sections.map((section) => section.id)).toEqual(['favorite-1', 'favorite-2']);
+    expect(sections.map((section) => section.title)).toEqual([
+      'Because You Loved "Inception"',
+      'Because You Loved "Heat"',
+    ]);
+    expect(sections.map((section) => section.items.map((item) => item.title))).toEqual([
+      ['From subject-Inception'],
+      ['From subject-Heat'],
+    ]);
+    expect(moviebox.searchCalls.map((call) => call.query)).toEqual(['Inception', 'Heat']);
+    expect(tmdb.titleCalls).toEqual([]);
+  });
+
+  it('preserves MovieBox ordering within a row', async () => {
     const { service } = createService({
       moviebox: {
         recommend: (_subjectId, opts) =>
@@ -117,8 +144,8 @@ describe('forYou', () => {
     const sections = await service.forYou(userData({ favorites: [seed({ tmdbId: 1, title: 'Inception' })] }));
 
     expect(sections).toHaveLength(1);
-    expect(sections[0].id).toBe('recommended');
-    expect(sections[0].title).toBe('Recommended for You');
+    expect(sections[0].id).toBe('favorite-1');
+    expect(sections[0].title).toBe('Because You Loved "Inception"');
     expect(sections[0].items.map((item) => item.title)).toEqual(['Zulu', 'Alpha', 'Mike']);
   });
 
@@ -146,7 +173,7 @@ describe('forYou', () => {
     expect(sections).toEqual([]);
   });
 
-  it('excludes library ids and keeps a duplicate only in the first section', async () => {
+  it('excludes library ids and keeps a duplicate only in the first row', async () => {
     const ids: Record<string, number> = { Shared: 10, Excluded: 11, 'Only A': 12, 'Only B': 13 };
     const { service } = createService({
       moviebox: {
@@ -166,18 +193,17 @@ describe('forYou', () => {
 
     const sections = await service.forYou(
       userData({
-        favorites: [seed({ tmdbId: 1, title: 'A' })],
-        recentlyWatched: [seed({ tmdbId: 2, title: 'B' })],
+        favorites: [seed({ tmdbId: 1, title: 'A' }), seed({ tmdbId: 2, title: 'B' })],
         excludeTmdbIds: ['movie:11'],
       }),
     );
 
-    expect(sections.map((section) => section.id)).toEqual(['recommended', 'because-watched']);
+    expect(sections.map((section) => section.id)).toEqual(['favorite-1', 'favorite-2']);
     expect(sections[0].items.map((item) => item.id)).toEqual([10, 12]);
     expect(sections[1].items.map((item) => item.id)).toEqual([13]);
   });
 
-  it('caps a section at 12 items and does not request page 2 once full', async () => {
+  it('caps a row at 12 items and requests one Recommend page of 24', async () => {
     const many = Array.from({ length: 15 }, (_, index) =>
       boxItem({ subjectId: String(index), title: `Title ${index}` }),
     );
@@ -188,51 +214,67 @@ describe('forYou', () => {
     const sections = await service.forYou(userData({ favorites: [seed({ tmdbId: 1, title: 'Inception' })] }));
 
     expect(sections[0].items).toHaveLength(12);
-    expect(moviebox.recommendCalls.map((call) => call.opts?.page)).toEqual([1]);
+    expect(moviebox.recommendCalls).toEqual([
+      { subjectId: 'subject-Inception', opts: { page: 1, perPage: 24 } },
+    ]);
   });
 
-  it('requests page 2 only when fewer than 12 items were mapped', async () => {
-    const { service, moviebox } = createService({
-      moviebox: {
-        recommend: (_subjectId, opts) =>
-          opts?.page === 1
-            ? Array.from({ length: 5 }, (_, index) => boxItem({ subjectId: `a${index}`, title: `Page One ${index}` }))
-            : Array.from({ length: 5 }, (_, index) => boxItem({ subjectId: `b${index}`, title: `Page Two ${index}` })),
-      },
-    });
-
-    const sections = await service.forYou(userData({ favorites: [seed({ tmdbId: 1, title: 'Inception' })] }));
-
-    expect(moviebox.recommendCalls.map((call) => call.opts?.page)).toEqual([1, 2]);
-    expect(sections[0].items).toHaveLength(10);
-  });
-
-  it('uses favorites[0], recentlyWatched[0] and favorites[1] as the three seeds', async () => {
-    const { service, moviebox } = createService({
+  it('skips favorites that yield no recommendations', async () => {
+    const { service } = createService({
       moviebox: {
         recommend: (subjectId, opts) =>
-          opts?.page === 1 ? [boxItem({ subjectId: 'rec', title: `From ${subjectId}` })] : [],
+          opts?.page === 1 && subjectId === 'subject-Full'
+            ? [boxItem({ subjectId: '1', title: 'A Result' })]
+            : [],
       },
     });
 
     const sections = await service.forYou(
       userData({
-        favorites: [seed({ tmdbId: 1, title: 'Fav One' }), seed({ tmdbId: 2, title: 'Fav Two' })],
-        recentlyWatched: [seed({ tmdbId: 3, title: 'Recent' })],
+        favorites: [seed({ tmdbId: 1, title: 'Empty' }), seed({ tmdbId: 2, title: 'Full' })],
       }),
     );
 
-    expect(moviebox.searchCalls.map((call) => call.query)).toEqual(['Fav One', 'Recent', 'Fav Two']);
-    expect(sections.map((section) => section.id)).toEqual([
-      'recommended',
-      'because-watched',
-      'similar-favorites',
-    ]);
-    expect(sections.map((section) => section.title)).toEqual([
-      'Recommended for You',
-      'Because You Watched',
-      'Similar to Your Favorites',
-    ]);
+    expect(sections.map((section) => section.id)).toEqual(['favorite-2']);
+    expect(sections[0].title).toBe('Because You Loved "Full"');
+  });
+
+  it('returns no rows when the user has no favorites', async () => {
+    const { service, moviebox } = createService();
+
+    await expect(
+      service.forYou(
+        userData({
+          rated: [seed({ tmdbId: 1 })],
+          recentlyWatched: [seed({ tmdbId: 2 })],
+          watched: [seed({ tmdbId: 3 })],
+        }),
+      ),
+    ).resolves.toEqual([]);
+    expect(moviebox.searchCalls).toEqual([]);
+    expect(moviebox.recommendCalls).toEqual([]);
+  });
+
+  it('processes at most 8 favorites per request', async () => {
+    const { service, moviebox } = createService({
+      moviebox: {
+        recommend: (subjectId, opts) =>
+          opts?.page === 1 ? [boxItem({ subjectId: `${subjectId}-rec`, title: `From ${subjectId}` })] : [],
+      },
+    });
+
+    const favorites = Array.from({ length: 10 }, (_, index) =>
+      seed({ tmdbId: index + 1, title: `Favorite ${index}` }),
+    );
+    const sections = await service.forYou(userData({ favorites }));
+
+    expect(sections).toHaveLength(8);
+    expect(sections.map((section) => section.id)).toEqual(
+      Array.from({ length: 8 }, (_, index) => `favorite-${index + 1}`),
+    );
+    expect(moviebox.searchCalls.map((call) => call.query)).toEqual(
+      Array.from({ length: 8 }, (_, index) => `Favorite ${index}`),
+    );
   });
 
   it('filters the seed search by media type', async () => {
@@ -240,23 +282,30 @@ describe('forYou', () => {
 
     await service.forYou(
       userData({
-        favorites: [seed({ tmdbId: 1, mediaType: 'movie', title: 'Movie Seed' })],
-        recentlyWatched: [seed({ tmdbId: 2, mediaType: 'tv', title: 'TV Seed' })],
+        favorites: [
+          seed({ tmdbId: 1, mediaType: 'movie', title: 'Movie Seed' }),
+          seed({ tmdbId: 2, mediaType: 'tv', title: 'TV Seed' }),
+        ],
       }),
     );
 
     expect(moviebox.searchCalls.map((call) => call.opts?.subjectType)).toEqual([1, 2]);
   });
 
-  it('falls back to getTmdbTitle when a seed has no title', async () => {
+  it('falls back to getTmdbTitle when a favorite has no title', async () => {
     const { service, moviebox, tmdb } = createService({
       tmdb: { titles: { 'movie:550': { title: 'Fight Club', year: 1999 } } },
+      moviebox: {
+        recommend: (_subjectId, opts) =>
+          opts?.page === 1 ? [boxItem({ subjectId: '1', title: 'A Result' })] : [],
+      },
     });
 
-    await service.forYou(userData({ favorites: [{ tmdbId: 550, mediaType: 'movie' }] }));
+    const sections = await service.forYou(userData({ favorites: [{ tmdbId: 550, mediaType: 'movie' }] }));
 
     expect(tmdb.titleCalls).toEqual([{ tmdbId: 550, mediaType: 'movie' }]);
     expect(moviebox.searchCalls[0]?.query).toBe('Fight Club');
+    expect(sections[0].title).toBe('Because You Loved "Fight Club"');
   });
 
   it('drops MovieBox items of non movie/tv subject types without querying TMDB', async () => {
@@ -293,7 +342,7 @@ describe('forYou', () => {
     expect(sections[0]?.items.map((item) => item.title)).toEqual(['Inception']);
   });
 
-  it('rejects when the only seeded section fails upstream', async () => {
+  it('rejects when the only favorite row fails upstream', async () => {
     const { service } = createService({
       moviebox: {
         search: () => {
@@ -307,7 +356,7 @@ describe('forYou', () => {
     );
   });
 
-  it('keeps other sections when one seed fails upstream', async () => {
+  it('keeps other rows when one favorite fails upstream', async () => {
     const { service } = createService({
       moviebox: {
         search: (query) => {
@@ -321,12 +370,11 @@ describe('forYou', () => {
 
     const sections = await service.forYou(
       userData({
-        favorites: [seed({ tmdbId: 1, title: 'Broken' })],
-        recentlyWatched: [seed({ tmdbId: 2, title: 'Working' })],
+        favorites: [seed({ tmdbId: 1, title: 'Broken' }), seed({ tmdbId: 2, title: 'Working' })],
       }),
     );
 
-    expect(sections.map((section) => section.id)).toEqual(['because-watched']);
+    expect(sections.map((section) => section.id)).toEqual(['favorite-2']);
   });
 });
 
