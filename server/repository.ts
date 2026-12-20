@@ -239,7 +239,7 @@ export class WatchboxRepository {
         .select('tmdb_id,media_type,title,release_date')
         .eq('user_id', userId)
         .order('added_at', { ascending: false })
-        .limit(50),
+        .limit(100),
       this.db
         .from('library_items')
         .select('tmdb_id,media_type,title,release_date')
