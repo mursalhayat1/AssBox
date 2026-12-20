@@ -1,15 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { MovieboxClient, MovieboxItem } from '../server/moviebox';
 import {
   createRecommendationService,
   type ForYouUserData,
   type RecommendationSeed,
 } from '../server/recommendations';
-import type { TmdbCandidate } from '../server/tmdb';
-
-function boxItem(overrides: Partial<MovieboxItem> & { subjectId: string; title: string }): MovieboxItem {
-  return { subjectType: 1, ...overrides };
-}
+import type { TmdbCandidate, TmdbMediaType } from '../server/tmdb';
+import type { TraktIds, TraktTitleItem } from '../server/trakt';
 
 function tmdbCandidate(overrides: Partial<TmdbCandidate> & { id: number; title: string }): TmdbCandidate {
   return { mediaType: 'movie', ...overrides };
@@ -23,37 +19,42 @@ function userData(overrides: Partial<ForYouUserData> = {}): ForYouUserData {
   return { favorites: [], rated: [], recentlyWatched: [], watched: [], excludeTmdbIds: [], ...overrides };
 }
 
-interface SearchCall {
-  query: string;
-  opts?: { subjectType?: number; page?: number; perPage?: number };
+function traktItem(ids: TraktIds, overrides: Partial<TraktTitleItem> = {}): TraktTitleItem {
+  return { ids, title: `Title ${ids.trakt}`, ...overrides };
 }
 
-interface RecommendCall {
-  subjectId: string;
-  opts?: { page?: number; perPage?: number };
+interface FindTraktIdCall {
+  tmdbId: number;
+  mediaType: TmdbMediaType;
 }
 
-interface FakeMovieboxConfig {
-  search?: (query: string, opts?: { subjectType?: number; page?: number; perPage?: number }) => MovieboxItem[];
-  recommend?: (subjectId: string, opts?: { page?: number; perPage?: number }) => MovieboxItem[];
+interface RelatedTitlesCall {
+  traktId: number;
+  mediaType: TmdbMediaType;
+  limit: number;
 }
 
-function fakeMoviebox(config: FakeMovieboxConfig = {}) {
-  const searchCalls: SearchCall[] = [];
-  const recommendCalls: RecommendCall[] = [];
+interface FakeTraktConfig {
+  find?: (tmdbId: number, mediaType: TmdbMediaType) => number | null;
+  related?: (traktId: number, mediaType: TmdbMediaType, limit: number) => TraktTitleItem[];
+}
 
-  const client: Pick<MovieboxClient, 'search' | 'recommend'> = {
-    async search(query, opts) {
-      searchCalls.push({ query, opts });
-      return config.search ? config.search(query, opts) : [boxItem({ subjectId: `subject-${query}`, title: query })];
+function fakeTrakt(config: FakeTraktConfig = {}) {
+  const findCalls: FindTraktIdCall[] = [];
+  const relatedCalls: RelatedTitlesCall[] = [];
+
+  const trakt = {
+    async findTraktId(tmdbId: number, mediaType: TmdbMediaType): Promise<number | null> {
+      findCalls.push({ tmdbId, mediaType });
+      return config.find ? config.find(tmdbId, mediaType) : tmdbId;
     },
-    async recommend(subjectId, opts) {
-      recommendCalls.push({ subjectId, opts });
-      return config.recommend ? config.recommend(subjectId, opts) : [];
+    async relatedTitles(traktId: number, mediaType: TmdbMediaType, limit: number): Promise<TraktTitleItem[]> {
+      relatedCalls.push({ traktId, mediaType, limit });
+      return config.related ? config.related(traktId, mediaType, limit) : [];
     },
   };
 
-  return { client, searchCalls, recommendCalls };
+  return { trakt, findCalls, relatedCalls };
 }
 
 interface FakeTmdbConfig {
@@ -64,7 +65,7 @@ interface FakeTmdbConfig {
 
 function fakeTmdb(config: FakeTmdbConfig = {}) {
   const searchCalls: string[] = [];
-  const titleCalls: Array<{ tmdbId: number; mediaType: 'movie' | 'tv' }> = [];
+  const titleCalls: Array<{ tmdbId: number; mediaType: TmdbMediaType }> = [];
   const idsByName = new Map<string, number>();
   let nextId = 1;
 
@@ -80,7 +81,7 @@ function fakeTmdb(config: FakeTmdbConfig = {}) {
       searchCalls.push(query);
       return (config.search ?? defaultSearch)(query);
     },
-    async getTmdbTitle(tmdbId: number, mediaType: 'movie' | 'tv') {
+    async getTmdbTitle(tmdbId: number, mediaType: TmdbMediaType) {
       titleCalls.push({ tmdbId, mediaType });
       const key = `${mediaType}:${tmdbId}`;
       const titles = config.titles ?? {};
@@ -92,20 +93,17 @@ function fakeTmdb(config: FakeTmdbConfig = {}) {
   return { tmdb, searchCalls, titleCalls };
 }
 
-function createService(options: { moviebox?: FakeMovieboxConfig; tmdb?: FakeTmdbConfig } = {}) {
-  const moviebox = fakeMoviebox(options.moviebox);
+function createService(options: { trakt?: FakeTraktConfig; tmdb?: FakeTmdbConfig } = {}) {
+  const trakt = fakeTrakt(options.trakt);
   const tmdb = fakeTmdb(options.tmdb);
-  const service = createRecommendationService({ moviebox: moviebox.client, tmdb: tmdb.tmdb });
-  return { service, moviebox, tmdb };
+  const service = createRecommendationService({ trakt: trakt.trakt, tmdb: tmdb.tmdb });
+  return { service, trakt, tmdb };
 }
 
 describe('forYou', () => {
   it('builds one row per favorite, in order, labeled with the favorite title', async () => {
-    const { service, moviebox, tmdb } = createService({
-      moviebox: {
-        recommend: (subjectId, opts) =>
-          opts?.page === 1 ? [boxItem({ subjectId: `${subjectId}-rec`, title: `From ${subjectId}` })] : [],
-      },
+    const { service, trakt, tmdb } = createService({
+      trakt: { related: (traktId) => [traktItem({ trakt: traktId, tmdb: traktId + 100 })] },
     });
 
     const sections = await service.forYou(
@@ -119,25 +117,25 @@ describe('forYou', () => {
       'Because You Loved "Inception"',
       'Because You Loved "Heat"',
     ]);
-    expect(sections.map((section) => section.items.map((item) => item.title))).toEqual([
-      ['From subject-Inception'],
-      ['From subject-Heat'],
+    expect(sections.map((section) => section.items.map((item) => item.id))).toEqual([[101], [102]]);
+    expect(trakt.findCalls).toEqual([
+      { tmdbId: 1, mediaType: 'movie' },
+      { tmdbId: 2, mediaType: 'movie' },
     ]);
-    expect(moviebox.searchCalls.map((call) => call.query)).toEqual(['Inception', 'Heat']);
-    expect(tmdb.titleCalls).toEqual([]);
+    expect(tmdb.titleCalls).toEqual([
+      { tmdbId: 101, mediaType: 'movie' },
+      { tmdbId: 102, mediaType: 'movie' },
+    ]);
   });
 
-  it('preserves MovieBox ordering within a row', async () => {
+  it('preserves Trakt ordering within a row', async () => {
     const { service } = createService({
-      moviebox: {
-        recommend: (_subjectId, opts) =>
-          opts?.page === 1
-            ? [
-                boxItem({ subjectId: '1', title: 'Zulu' }),
-                boxItem({ subjectId: '2', title: 'Alpha' }),
-                boxItem({ subjectId: '3', title: 'Mike' }),
-              ]
-            : [],
+      trakt: {
+        related: () => [
+          traktItem({ trakt: 1, tmdb: 3 }),
+          traktItem({ trakt: 2, tmdb: 1 }),
+          traktItem({ trakt: 3, tmdb: 2 }),
+        ],
       },
     });
 
@@ -145,51 +143,70 @@ describe('forYou', () => {
 
     expect(sections).toHaveLength(1);
     expect(sections[0].id).toBe('favorite-1');
-    expect(sections[0].title).toBe('Because You Loved "Inception"');
-    expect(sections[0].items.map((item) => item.title)).toEqual(['Zulu', 'Alpha', 'Mike']);
+    expect(sections[0].items.map((item) => item.id)).toEqual([3, 1, 2]);
   });
 
-  it('drops MovieBox items that do not map unambiguously to TMDB', async () => {
+  it('resolves display info from ids.tmdb without searching by title', async () => {
+    const { service, tmdb } = createService({
+      trakt: { related: () => [traktItem({ trakt: 1, tmdb: 550 }, { title: 'Fight Club', year: 1999 })] },
+      tmdb: { titles: { 'movie:550': { title: 'Fight Club', year: 1999 } } },
+    });
+
+    const sections = await service.forYou(userData({ favorites: [seed({ tmdbId: 1, title: 'Inception' })] }));
+
+    expect(tmdb.titleCalls).toEqual([{ tmdbId: 550, mediaType: 'movie' }]);
+    expect(tmdb.searchCalls).toEqual([]);
+    expect(sections[0].items).toEqual([{ id: 550, mediaType: 'movie', title: 'Fight Club', year: 1999 }]);
+  });
+
+  it('drops related items whose TMDB id no longer resolves', async () => {
     const { service } = createService({
-      moviebox: {
-        recommend: (_subjectId, opts) =>
-          opts?.page === 1
-            ? [boxItem({ subjectId: '1', title: 'Dune', year: 2010 }), boxItem({ subjectId: '2', title: 'Unfindable' })]
-            : [],
+      trakt: {
+        related: () => [traktItem({ trakt: 1, tmdb: 999 }), traktItem({ trakt: 2, tmdb: 1000 })],
+      },
+      tmdb: { titles: { 'movie:999': null } },
+    });
+
+    const sections = await service.forYou(userData({ favorites: [seed({ tmdbId: 1, title: 'Inception' })] }));
+
+    expect(sections[0].items.map((item) => item.id)).toEqual([1000]);
+  });
+
+  it('falls back to the normalized title search when ids.tmdb is missing, rejecting ambiguity', async () => {
+    const { service, tmdb } = createService({
+      trakt: {
+        related: () => [
+          traktItem({ trakt: 1 }, { title: 'Dune', year: 2010 }),
+          traktItem({ trakt: 2 }, { title: 'Unfindable' }),
+          traktItem({ trakt: 3 }, { title: 'Heat', year: 1995 }),
+        ],
       },
       tmdb: {
-        search: (query) =>
-          query === 'Dune'
-            ? [
-                tmdbCandidate({ id: 1, title: 'Dune', year: 2009 }),
-                tmdbCandidate({ id: 2, title: 'Dune', year: 2011 }),
-              ]
-            : [],
+        search: (query) => {
+          if (query === 'Dune') {
+            return [
+              tmdbCandidate({ id: 1, title: 'Dune', year: 2009 }),
+              tmdbCandidate({ id: 2, title: 'Dune', year: 2011 }),
+            ];
+          }
+          if (query === 'Heat') return [tmdbCandidate({ id: 3, title: 'Heat', year: 1995 })];
+          return [];
+        },
       },
     });
 
     const sections = await service.forYou(userData({ favorites: [seed({ tmdbId: 1, title: 'Inception' })] }));
 
-    expect(sections).toEqual([]);
+    expect(tmdb.searchCalls).toEqual(['Dune', 'Unfindable', 'Heat']);
+    expect(sections[0].items.map((item) => item.id)).toEqual([3]);
   });
 
   it('excludes library ids and keeps a duplicate only in the first row', async () => {
-    const ids: Record<string, number> = { Shared: 10, Excluded: 11, 'Only A': 12, 'Only B': 13 };
-    const { service } = createService({
-      moviebox: {
-        recommend: (subjectId, opts) => {
-          if (opts?.page !== 1) return [];
-          return subjectId === 'subject-A'
-            ? [
-                boxItem({ subjectId: '1', title: 'Shared' }),
-                boxItem({ subjectId: '2', title: 'Excluded' }),
-                boxItem({ subjectId: '3', title: 'Only A' }),
-              ]
-            : [boxItem({ subjectId: '4', title: 'Shared' }), boxItem({ subjectId: '5', title: 'Only B' })];
-        },
-      },
-      tmdb: { search: (query) => [tmdbCandidate({ id: ids[query] ?? 0, title: query })] },
-    });
+    const related: Record<number, TraktTitleItem[]> = {
+      1: [traktItem({ trakt: 1, tmdb: 10 }), traktItem({ trakt: 2, tmdb: 11 }), traktItem({ trakt: 3, tmdb: 12 })],
+      2: [traktItem({ trakt: 4, tmdb: 10 }), traktItem({ trakt: 5, tmdb: 13 })],
+    };
+    const { service } = createService({ trakt: { related: (traktId) => related[traktId] ?? [] } });
 
     const sections = await service.forYou(
       userData({
@@ -203,29 +220,20 @@ describe('forYou', () => {
     expect(sections[1].items.map((item) => item.id)).toEqual([13]);
   });
 
-  it('caps a row at 12 items and requests one Recommend page of 24', async () => {
-    const many = Array.from({ length: 15 }, (_, index) =>
-      boxItem({ subjectId: String(index), title: `Title ${index}` }),
-    );
-    const { service, moviebox } = createService({
-      moviebox: { recommend: (_subjectId, opts) => (opts?.page === 1 ? many : []) },
-    });
+  it('caps a row at 12 items and requests one related page of 24', async () => {
+    const many = Array.from({ length: 15 }, (_, index) => traktItem({ trakt: index + 1, tmdb: 100 + index }));
+    const { service, trakt } = createService({ trakt: { related: () => many } });
 
     const sections = await service.forYou(userData({ favorites: [seed({ tmdbId: 1, title: 'Inception' })] }));
 
     expect(sections[0].items).toHaveLength(12);
-    expect(moviebox.recommendCalls).toEqual([
-      { subjectId: 'subject-Inception', opts: { page: 1, perPage: 24 } },
-    ]);
+    expect(trakt.relatedCalls).toEqual([{ traktId: 1, mediaType: 'movie', limit: 24 }]);
   });
 
   it('skips favorites that yield no recommendations', async () => {
     const { service } = createService({
-      moviebox: {
-        recommend: (subjectId, opts) =>
-          opts?.page === 1 && subjectId === 'subject-Full'
-            ? [boxItem({ subjectId: '1', title: 'A Result' })]
-            : [],
+      trakt: {
+        related: (traktId) => (traktId === 2 ? [traktItem({ trakt: 20, tmdb: 200 })] : []),
       },
     });
 
@@ -240,7 +248,7 @@ describe('forYou', () => {
   });
 
   it('returns no rows when the user has no favorites', async () => {
-    const { service, moviebox } = createService();
+    const { service, trakt } = createService();
 
     await expect(
       service.forYou(
@@ -251,16 +259,13 @@ describe('forYou', () => {
         }),
       ),
     ).resolves.toEqual([]);
-    expect(moviebox.searchCalls).toEqual([]);
-    expect(moviebox.recommendCalls).toEqual([]);
+    expect(trakt.findCalls).toEqual([]);
+    expect(trakt.relatedCalls).toEqual([]);
   });
 
   it('processes at most 8 favorites per request', async () => {
-    const { service, moviebox } = createService({
-      moviebox: {
-        recommend: (subjectId, opts) =>
-          opts?.page === 1 ? [boxItem({ subjectId: `${subjectId}-rec`, title: `From ${subjectId}` })] : [],
-      },
+    const { service, trakt } = createService({
+      trakt: { related: (traktId) => [traktItem({ trakt: traktId * 10, tmdb: traktId * 10 })] },
     });
 
     const favorites = Array.from({ length: 10 }, (_, index) =>
@@ -272,13 +277,11 @@ describe('forYou', () => {
     expect(sections.map((section) => section.id)).toEqual(
       Array.from({ length: 8 }, (_, index) => `favorite-${index + 1}`),
     );
-    expect(moviebox.searchCalls.map((call) => call.query)).toEqual(
-      Array.from({ length: 8 }, (_, index) => `Favorite ${index}`),
-    );
+    expect(trakt.findCalls.map((call) => call.tmdbId)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
-  it('filters the seed search by media type', async () => {
-    const { service, moviebox } = createService({ moviebox: { search: () => [] } });
+  it('passes each seed media type to Trakt', async () => {
+    const { service, trakt } = createService();
 
     await service.forYou(
       userData({
@@ -289,82 +292,51 @@ describe('forYou', () => {
       }),
     );
 
-    expect(moviebox.searchCalls.map((call) => call.opts?.subjectType)).toEqual([1, 2]);
+    expect(trakt.findCalls).toEqual([
+      { tmdbId: 1, mediaType: 'movie' },
+      { tmdbId: 2, mediaType: 'tv' },
+    ]);
   });
 
   it('falls back to getTmdbTitle when a favorite has no title', async () => {
-    const { service, moviebox, tmdb } = createService({
+    const { service, tmdb } = createService({
       tmdb: { titles: { 'movie:550': { title: 'Fight Club', year: 1999 } } },
-      moviebox: {
-        recommend: (_subjectId, opts) =>
-          opts?.page === 1 ? [boxItem({ subjectId: '1', title: 'A Result' })] : [],
-      },
+      trakt: { related: () => [traktItem({ trakt: 1, tmdb: 551 })] },
     });
 
     const sections = await service.forYou(userData({ favorites: [{ tmdbId: 550, mediaType: 'movie' }] }));
 
-    expect(tmdb.titleCalls).toEqual([{ tmdbId: 550, mediaType: 'movie' }]);
-    expect(moviebox.searchCalls[0]?.query).toBe('Fight Club');
+    expect(tmdb.titleCalls[0]).toEqual({ tmdbId: 550, mediaType: 'movie' });
     expect(sections[0].title).toBe('Because You Loved "Fight Club"');
   });
 
-  it('drops MovieBox items of non movie/tv subject types without querying TMDB', async () => {
-    const { service, tmdb } = createService({
-      moviebox: {
-        recommend: (_subjectId, opts) =>
-          opts?.page === 1
-            ? [
-                boxItem({ subjectId: '1', title: 'A Music Video', subjectType: 3 }),
-                boxItem({ subjectId: '2', title: 'A Real Movie', subjectType: 1 }),
-              ]
-            : [],
-      },
-    });
+  it('returns no row when the seed is not on Trakt', async () => {
+    const { service } = createService({ trakt: { find: () => null } });
 
-    const sections = await service.forYou(userData({ favorites: [seed({ tmdbId: 1, title: 'Inception' })] }));
-
-    expect(tmdb.searchCalls).toEqual(['A Real Movie']);
-    expect(sections[0].items.map((item) => item.title)).toEqual(['A Real Movie']);
-  });
-
-  it('matches MovieBox search titles carrying a bracketed language suffix', async () => {
-    const { service, moviebox } = createService({
-      moviebox: {
-        search: (query) => [boxItem({ subjectId: 'subject-inception', title: `${query} [Hindi]` })],
-        recommend: (_subjectId, opts) =>
-          opts?.page === 1 ? [boxItem({ subjectId: '1', title: 'Inception [Hindi]' })] : [],
-      },
-    });
-
-    const sections = await service.forYou(userData({ favorites: [seed({ tmdbId: 27205, title: 'Inception' })] }));
-
-    expect(moviebox.recommendCalls[0]?.subjectId).toBe('subject-inception');
-    expect(sections[0]?.items.map((item) => item.title)).toEqual(['Inception']);
+    await expect(
+      service.forYou(userData({ favorites: [seed({ tmdbId: 1, title: 'Inception' })] })),
+    ).resolves.toEqual([]);
   });
 
   it('rejects when the only favorite row fails upstream', async () => {
     const { service } = createService({
-      moviebox: {
-        search: () => {
+      trakt: {
+        related: () => {
           throw new Error('upstream down');
         },
       },
     });
 
-    await expect(service.forYou(userData({ favorites: [seed({ tmdbId: 1 })] }))).rejects.toThrow(
-      'upstream down',
-    );
+    await expect(service.forYou(userData({ favorites: [seed({ tmdbId: 1 })] }))).rejects.toThrow('upstream down');
   });
 
   it('keeps other rows when one favorite fails upstream', async () => {
     const { service } = createService({
-      moviebox: {
-        search: (query) => {
-          if (query === 'Broken') throw new Error('upstream down');
-          return [boxItem({ subjectId: `subject-${query}`, title: query })];
+      trakt: {
+        related: (traktId) => {
+          if (traktId === 1) throw new Error('upstream down');
+          return [traktItem({ trakt: 20, tmdb: 200 })];
         },
-        recommend: (_subjectId, opts) =>
-          opts?.page === 1 ? [boxItem({ subjectId: '1', title: 'Working Result' })] : [],
       },
     });
 
@@ -379,79 +351,52 @@ describe('forYou', () => {
 });
 
 describe('similar', () => {
-  it('maps only candidates of the MovieBox item media type for a TV seed', async () => {
-    const movieCandidate = tmdbCandidate({ id: 27205, mediaType: 'movie', title: 'Inception', year: 2010 });
-    const tvCandidate = tmdbCandidate({ id: 999, mediaType: 'tv', title: 'Inception', year: 2010 });
-
-    const { service, moviebox, tmdb } = createService({
-      moviebox: {
-        search: (query) => [boxItem({ subjectId: 'subject-inception', title: query, subjectType: 2 })],
-        recommend: (_subjectId, opts) =>
-          opts?.page === 1 ? [boxItem({ subjectId: '1', title: 'Inception', subjectType: 2 })] : [],
-      },
-      tmdb: {
-        search: (query) => (query === 'Inception' ? [movieCandidate, tvCandidate] : []),
-        titles: { 'tv:1399': { title: 'Inception' } },
-      },
+  it('maps related titles of the seed media type', async () => {
+    const { service, trakt, tmdb } = createService({
+      trakt: { related: () => [traktItem({ trakt: 1, tmdb: 1400 }, { title: 'Breaking Bad' })] },
+      tmdb: { titles: { 'tv:1400': { title: 'Breaking Bad', year: 2008 } } },
     });
 
     const items = await service.similar(1399, 'tv');
 
-    expect(moviebox.searchCalls[0]?.opts?.subjectType).toBe(2);
-    expect(tmdb.titleCalls).toEqual([{ tmdbId: 1399, mediaType: 'tv' }]);
-    expect(items).toEqual([tvCandidate]);
+    expect(trakt.findCalls).toEqual([{ tmdbId: 1399, mediaType: 'tv' }]);
+    expect(trakt.relatedCalls).toEqual([{ traktId: 1399, mediaType: 'tv', limit: 24 }]);
+    expect(tmdb.titleCalls).toEqual([{ tmdbId: 1400, mediaType: 'tv' }]);
+    expect(items).toEqual([{ id: 1400, mediaType: 'tv', title: 'Breaking Bad', year: 2008 }]);
   });
 
   it('excludes the seed itself from similar results', async () => {
-    const self = tmdbCandidate({ id: 603, mediaType: 'movie', title: 'The Matrix', year: 1999 });
-    const other = tmdbCandidate({ id: 604, mediaType: 'movie', title: 'The Matrix Reloaded', year: 2003 });
     const { service } = createService({
-      moviebox: {
-        recommend: (_subjectId, opts) =>
-          opts?.page === 1
-            ? [
-                boxItem({ subjectId: '1', title: 'The Matrix' }),
-                boxItem({ subjectId: '2', title: 'The Matrix Reloaded' }),
-              ]
-            : [],
-      },
-      tmdb: {
-        titles: { 'movie:603': { title: 'The Matrix', year: 1999 } },
-        search: (query) =>
-          query === 'The Matrix' ? [self] : query === 'The Matrix Reloaded' ? [other] : [],
+      trakt: {
+        related: () => [traktItem({ trakt: 1, tmdb: 603 }), traktItem({ trakt: 2, tmdb: 604 })],
       },
     });
 
-    await expect(service.similar(603, 'movie')).resolves.toEqual([other]);
+    await expect(service.similar(603, 'movie')).resolves.toEqual([
+      { id: 604, mediaType: 'movie', title: 'Title 604' },
+    ]);
   });
 
   it('shares one upstream chain between parallel calls for the same title', async () => {
-    const { service, moviebox, tmdb } = createService({
-      moviebox: {
-        recommend: (_subjectId, opts) =>
-          opts?.page === 1
-            ? Array.from({ length: 12 }, (_, index) =>
-                boxItem({ subjectId: String(index), title: `Item ${index}` }),
-              )
-            : [],
-      },
-    });
+    const many = Array.from({ length: 12 }, (_, index) => traktItem({ trakt: index + 1, tmdb: 100 + index }));
+    const { service, trakt, tmdb } = createService({ trakt: { related: () => many } });
 
     const [first, second] = await Promise.all([service.similar(603, 'movie'), service.similar(603, 'movie')]);
 
     expect(first).toEqual(second);
     expect(first).toHaveLength(12);
-    expect(tmdb.titleCalls).toHaveLength(1);
-    expect(moviebox.searchCalls).toHaveLength(1);
-    expect(moviebox.recommendCalls).toHaveLength(1);
+    expect(tmdb.titleCalls).toHaveLength(12);
+    expect(trakt.findCalls).toHaveLength(1);
+    expect(trakt.relatedCalls).toHaveLength(1);
   });
 
   it('serves a repeated similar() call from the cache', async () => {
-    const { service, moviebox } = createService();
+    const { service, trakt } = createService();
 
     await service.similar(603, 'movie');
     await service.similar(603, 'movie');
 
-    expect(moviebox.searchCalls).toHaveLength(1);
+    expect(trakt.findCalls).toHaveLength(1);
+    expect(trakt.relatedCalls).toHaveLength(1);
   });
 });

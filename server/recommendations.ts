@@ -1,9 +1,9 @@
 /**
- * MovieBox-powered recommendation assembly for AssBox.
+ * Trakt-powered recommendation assembly for AssBox.
  *
- * MovieBox decides what is recommended; TMDB only resolves each MovieBox item
- * to display metadata (title, year, poster, overview, rating) and a detail
- * route. Items are kept in MovieBox order, ambiguous TMDB matches are dropped
+ * Trakt decides what is recommended (the related titles of a seed); TMDB only
+ * resolves each Trakt item to display metadata (title, year) and a detail
+ * route. Items are kept in Trakt order, ambiguous TMDB matches are dropped
  * rather than guessed, and results are deduped across sections (first section
  * wins) and excluded against the user's library.
  *
@@ -12,7 +12,7 @@
  */
 
 import { createTtlCache, type TtlCache } from './cache.js';
-import type { MovieboxClient, MovieboxItem } from './moviebox.js';
+import type { TraktTitleItem } from './trakt.js';
 import {
   getTmdbTitle,
   normalizeTitle,
@@ -49,22 +49,27 @@ export interface RecommendationService {
   similar(tmdbId: number, mediaType: TmdbMediaType): Promise<TmdbCandidate[]>;
 }
 
+/** The Trakt calls the service needs; injected so tests can fake upstream. */
+export interface RecommendationTraktSource {
+  findTraktId(tmdbId: number, mediaType: TmdbMediaType): Promise<number | null>;
+  relatedTitles(traktId: number, mediaType: TmdbMediaType, limit: number): Promise<TraktTitleItem[]>;
+}
+
 export interface RecommendationServiceDeps {
-  moviebox: Pick<MovieboxClient, 'search' | 'recommend'>;
+  trakt: RecommendationTraktSource;
   tmdb: { searchTmdb: typeof searchTmdb; getTmdbTitle: typeof getTmdbTitle };
   cache?: TtlCache;
 }
 
 const SECTION_LIMIT = 12;
-const MAX_RECOMMEND_PAGES = 2;
-/** One Recommend page of 24 is enough to fill a favorite row after TMDB mapping. */
-const FAVORITE_RECOMMEND_PER_PAGE = 24;
+/** One related page of 24 is enough to fill a 12-item row after TMDB mapping. */
+const RELATED_LIMIT = 24;
 /**
  * For You builds one row per favorite, and every row costs several sequential
- * upstream calls (seed search, Recommend, then a TMDB search per item), each
- * bounded by an 8s timeout. Processing at most 8 favorites per request keeps
- * the function under its maxDuration; favorites beyond that are ignored for
- * now.
+ * upstream calls (Trakt id resolution, related titles, then a TMDB lookup per
+ * item), each bounded by an 8s timeout. Processing at most 8 favorites per
+ * request keeps the function under its maxDuration; favorites beyond that are
+ * ignored for now.
  */
 const MAX_FOR_YOU_FAVORITES = 8;
 
@@ -76,16 +81,6 @@ interface AssemblyContext {
 
 function idKey(mediaType: TmdbMediaType, tmdbId: number): string {
   return `${mediaType}:${tmdbId}`;
-}
-
-function subjectTypeFor(mediaType: TmdbMediaType): number {
-  return mediaType === 'movie' ? 1 : 2;
-}
-
-function mediaTypeFor(subjectType: number): TmdbMediaType | null {
-  if (subjectType === 1) return 'movie';
-  if (subjectType === 2) return 'tv';
-  return null;
 }
 
 /**
@@ -101,43 +96,6 @@ function stripBracketedSuffix(title: string): string {
   return stripped || title.trim();
 }
 
-function comparableTitle(title: string): string {
-  return normalizeTitle(stripBracketedSuffix(title));
-}
-
-/**
- * Picks the MovieBox search hit for a seed. Title equality and the same media
- * kind come first; a year within one year disambiguates remakes, and anything
- * still ambiguous yields null instead of the wrong subject.
- */
-function pickMovieboxItem(
-  items: MovieboxItem[],
-  want: { mediaType: TmdbMediaType; year?: number },
-  title: string,
-): MovieboxItem | null {
-  const subjectType = subjectTypeFor(want.mediaType);
-  const pool = items.filter((item) => item.subjectType === subjectType);
-  if (pool.length === 0) return null;
-
-  const wanted = normalizeTitle(title);
-  const exact = pool.filter((item) => normalizeTitle(item.title) === wanted);
-  const matches =
-    exact.length > 0 ? exact : pool.filter((item) => comparableTitle(item.title) === comparableTitle(title));
-  if (matches.length === 0) return null;
-  if (matches.length === 1) return matches[0];
-
-  const year = want.year;
-  const viable = matches.filter(
-    (item) => year === undefined || item.year === undefined || Math.abs(item.year - year) <= 1,
-  );
-  if (viable.length === 1) return viable[0];
-  if (year !== undefined) {
-    const exactYear = viable.filter((item) => item.year === year);
-    if (exactYear.length === 1) return exactYear[0];
-  }
-  return null;
-}
-
 export function createRecommendationService(deps: RecommendationServiceDeps): RecommendationService {
   const cache = deps.cache ?? createTtlCache();
 
@@ -151,87 +109,91 @@ export function createRecommendationService(deps: RecommendationServiceDeps): Re
     return result;
   }
 
-  /** Maps MovieBox items to TMDB candidates in order, dropping anything unsafe. */
-  async function mapItems(items: MovieboxItem[], context: AssemblyContext): Promise<TmdbCandidate[]> {
+  /** Resolves a seed to its Trakt id once per cache window. */
+  async function findTraktIdCached(seed: RecommendationSeed): Promise<number | null> {
+    const key = `trakt:${seed.mediaType}:${seed.tmdbId}`;
+    const hit = cache.get<number | null>(key);
+    if (hit !== undefined) return hit;
+    return cache.singleFlight(key, async () => {
+      const traktId = await deps.trakt.findTraktId(seed.tmdbId, seed.mediaType);
+      cache.set(key, traktId);
+      return traktId;
+    });
+  }
+
+  /**
+   * Resolves one related Trakt item to a TMDB candidate, or null when it cannot
+   * be resolved safely. A TMDB id is trusted directly; without one the title is
+   * searched and must match unambiguously.
+   */
+  async function resolveRelatedItem(
+    item: TraktTitleItem,
+    mediaType: TmdbMediaType,
+    context: AssemblyContext,
+  ): Promise<TmdbCandidate | null> {
+    const tmdbId = item.ids.tmdb;
+    let candidate: TmdbCandidate | null;
+    if (tmdbId !== undefined) {
+      const display = await deps.tmdb.getTmdbTitle(tmdbId, mediaType);
+      if (!display) return null;
+      candidate = { id: tmdbId, mediaType, title: display.title };
+      if (display.year !== undefined) candidate.year = display.year;
+    } else {
+      const title = stripBracketedSuffix(item.title);
+      if (!title) return null;
+      candidate = pickUnambiguousMatch(await searchTmdbCached(title), { title, year: item.year, mediaType });
+      if (!candidate) return null;
+    }
+
+    const key = idKey(candidate.mediaType, candidate.id);
+    if (context.excluded.has(key) || context.seen.has(key)) return null;
+    context.seen.add(key);
+    return candidate;
+  }
+
+  /** Maps Trakt related items to TMDB candidates in order, dropping anything unsafe. */
+  async function mapRelatedItems(
+    items: TraktTitleItem[],
+    mediaType: TmdbMediaType,
+    context: AssemblyContext,
+  ): Promise<TmdbCandidate[]> {
     const mapped: TmdbCandidate[] = [];
     for (const item of items) {
       if (mapped.length >= SECTION_LIMIT) break;
-      const mediaType = mediaTypeFor(item.subjectType);
-      if (!mediaType) continue;
-
-      const title = stripBracketedSuffix(item.title);
-      const candidates = await searchTmdbCached(title);
-      const match = pickUnambiguousMatch(candidates, { title, year: item.year, mediaType });
-      if (!match) continue;
-
-      const key = idKey(match.mediaType, match.id);
-      if (context.excluded.has(key) || context.seen.has(key)) continue;
-      context.seen.add(key);
-      mapped.push(match);
+      const candidate = await resolveRelatedItem(item, mediaType, context);
+      if (candidate) mapped.push(candidate);
     }
     return mapped;
   }
 
-  /** Resolves a seed's title and year, falling back to TMDB when the seed has no title. */
-  async function resolveSeed(seed: RecommendationSeed): Promise<{ title: string; year?: number } | null> {
-    let title = seed.title?.trim() ?? '';
-    let year = seed.year;
-    if (!title) {
-      const display = await deps.tmdb.getTmdbTitle(seed.tmdbId, seed.mediaType);
-      if (!display) return null;
-      title = display.title.trim();
-      year ??= display.year;
-    }
-    if (!title) return null;
-    return { title, year };
+  /** Trakt id for a seed, then its related titles mapped to TMDB candidates. */
+  async function collectRelated(seed: RecommendationSeed, context: AssemblyContext): Promise<TmdbCandidate[]> {
+    const traktId = await findTraktIdCached(seed);
+    if (traktId === null) return [];
+    const related = await deps.trakt.relatedTitles(traktId, seed.mediaType, RELATED_LIMIT);
+    return mapRelatedItems(related, seed.mediaType, context);
   }
 
-  /** Finds the MovieBox subject for a resolved seed, or null when it is ambiguous. */
-  async function findMovieboxSubject(
-    seed: RecommendationSeed,
-    resolved: { title: string; year?: number },
-  ): Promise<MovieboxItem | null> {
-    const searchResults = await deps.moviebox.search(resolved.title, {
-      subjectType: subjectTypeFor(seed.mediaType),
-    });
-    return pickMovieboxItem(searchResults, { mediaType: seed.mediaType, year: resolved.year }, resolved.title);
-  }
-
-  /** Resolves a seed to a MovieBox subject, then maps its Recommend items. */
-  async function collectForSeed(seed: RecommendationSeed, context: AssemblyContext): Promise<TmdbCandidate[]> {
-    const resolved = await resolveSeed(seed);
-    if (!resolved) return [];
-    const item = await findMovieboxSubject(seed, resolved);
-    if (!item) return [];
-
-    const collected: TmdbCandidate[] = [];
-    for (let page = 1; page <= MAX_RECOMMEND_PAGES; page += 1) {
-      const recommendations = await deps.moviebox.recommend(item.subjectId, { page });
-      collected.push(...(await mapItems(recommendations, context)));
-      if (collected.length >= SECTION_LIMIT || recommendations.length === 0) break;
-    }
-    return collected.slice(0, SECTION_LIMIT);
+  /** Resolves a seed's title, falling back to TMDB when the seed has no title. */
+  async function resolveSeedTitle(seed: RecommendationSeed): Promise<string | null> {
+    const title = seed.title?.trim();
+    if (title) return title;
+    const display = await deps.tmdb.getTmdbTitle(seed.tmdbId, seed.mediaType);
+    return display?.title.trim() || null;
   }
 
   /**
-   * Builds one favorite row: a single Recommend page of 24 items, mapped with
-   * the same TMDB resolution, cross-row dedupe and library exclusions as every
-   * other section. Returns null when the seed cannot be resolved.
+   * Builds one favorite row, or null when the seed title or its related titles
+   * resolve to nothing.
    */
   async function collectForFavorite(
     seed: RecommendationSeed,
     context: AssemblyContext,
   ): Promise<{ title: string; items: TmdbCandidate[] } | null> {
-    const resolved = await resolveSeed(seed);
-    if (!resolved) return null;
-    const item = await findMovieboxSubject(seed, resolved);
-    if (!item) return null;
-
-    const recommendations = await deps.moviebox.recommend(item.subjectId, {
-      page: 1,
-      perPage: FAVORITE_RECOMMEND_PER_PAGE,
-    });
-    return { title: resolved.title, items: await mapItems(recommendations, context) };
+    const title = await resolveSeedTitle(seed);
+    if (!title) return null;
+    const items = await collectRelated(seed, context);
+    return { title, items };
   }
 
   return {
@@ -274,7 +236,7 @@ export function createRecommendationService(deps: RecommendationServiceDeps): Re
           excluded: new Set([idKey(mediaType, tmdbId)]),
           seen: new Set(),
         };
-        const items = await collectForSeed({ tmdbId, mediaType }, context);
+        const items = await collectRelated({ tmdbId, mediaType }, context);
         cache.set(key, items);
         return items;
       });
