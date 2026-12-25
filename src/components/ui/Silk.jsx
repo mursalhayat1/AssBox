@@ -1,7 +1,45 @@
 /* eslint-disable react/no-unknown-property */
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { forwardRef, useRef, useMemo, useLayoutEffect, useEffect } from 'react';
+import { Component, forwardRef, useRef, useMemo, useLayoutEffect, useEffect, useState } from 'react';
 import { Color } from 'three';
+
+export function isWebGLAvailable() {
+  if (typeof document === 'undefined') return false;
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    if (!gl) return false;
+    gl.getExtension?.('WEBGL_lose_context')?.loseContext?.();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function SilkFallback({ color, lightMode }) {
+  const background = lightMode
+    ? `radial-gradient(ellipse at 25% 25%, ${color} 0%, #d8dce2 75%)`
+    : `radial-gradient(ellipse at 25% 25%, ${color} 0%, #0b0d10 75%)`;
+  return (
+    <div
+      aria-hidden="true"
+      data-silk-fallback="true"
+      style={{ width: '100%', height: '100%', background }}
+    />
+  );
+}
+
+class SilkErrorBoundary extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
 
 const hexToNormalizedRGB = hex => {
   hex = hex.replace('#', '');
@@ -110,7 +148,7 @@ const SilkPlane = forwardRef(function SilkPlane({ uniforms }, ref) {
 });
 SilkPlane.displayName = 'SilkPlane';
 
-const Silk = ({
+const SilkCanvas = ({
   speed = 5,
   scale = 1,
   color = '#7B7481',
@@ -150,6 +188,33 @@ const Silk = ({
     >
       <SilkPlane ref={meshRef} uniforms={uniforms} />
     </Canvas>
+  );
+};
+
+const Silk = ({
+  speed = 5,
+  scale = 1,
+  color = '#7B7481',
+  noiseIntensity = 1.5,
+  rotation = 0,
+  lightMode = false,
+}) => {
+  const [webglAvailable] = useState(isWebGLAvailable);
+  const fallback = <SilkFallback color={color} lightMode={lightMode} />;
+
+  if (!webglAvailable) return fallback;
+
+  return (
+    <SilkErrorBoundary fallback={fallback}>
+      <SilkCanvas
+        speed={speed}
+        scale={scale}
+        color={color}
+        noiseIntensity={noiseIntensity}
+        rotation={rotation}
+        lightMode={lightMode}
+      />
+    </SilkErrorBoundary>
   );
 };
 
